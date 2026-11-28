@@ -43,7 +43,7 @@ describe('reviewed upstream provenance', () => {
       expect(collectUpstreamProvenanceErrors(fixture)).toContain('retro: origin commit must match its reviewed skill pin');
       lock.skillPins.retro = 'wrong';
       fs.writeFileSync(path.join(fixture, 'docs', 'upstream', 'upstream-lock.json'), JSON.stringify(lock));
-      expect(collectUpstreamProvenanceErrors(fixture)).toContain('upstream skillPins must match the reviewed implement-spec and retro commits');
+      expect(collectUpstreamProvenanceErrors(fixture)).toContain('upstream skillPins must match the reviewed implement-spec, retro and to-tickets commits');
     } finally {
       fs.rmSync(fixture, { recursive: true, force: true });
     }

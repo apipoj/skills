@@ -24,6 +24,7 @@ const EXPECTED_PROMOTED_SKILLS = 26;
 const REVIEWED_SKILL_COMMITS = {
   'implement-spec': '49dd158d1076134a641b33efb035946536778336',
   retro: '49dd158d1076134a641b33efb035946536778336',
+  'to-tickets': 'bbadaa631c37af594e5a05c9cefacd9956136b18',
 };
 const EXCLUDED_BUCKETS = ['misc', 'personal', 'in-progress', 'deprecated'];
 
@@ -57,7 +58,7 @@ function collectUpstreamProvenanceErrors(rootDir = REPO_ROOT) {
   if (!skillPins || typeof skillPins !== 'object' || Array.isArray(skillPins)
     || Object.keys(skillPins).length !== Object.keys(REVIEWED_SKILL_COMMITS).length
     || Object.entries(REVIEWED_SKILL_COMMITS).some(([id, commit]) => skillPins[id] !== commit)) {
-    errors.push('upstream skillPins must match the reviewed implement-spec and retro commits');
+    errors.push('upstream skillPins must match the reviewed implement-spec, retro and to-tickets commits');
   }
   if (JSON.stringify(lock.promotedBuckets) !== JSON.stringify(EXPECTED_BUCKETS)) {
     errors.push(`promoted buckets must be ${EXPECTED_BUCKETS.join(', ')}`);

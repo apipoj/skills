@@ -681,7 +681,8 @@
       "tier": "core",
       "origin": {
         "repository": "mattpocock/skills",
-        "skill": "to-tickets"
+        "skill": "to-tickets",
+        "commit": "bbadaa631c37af594e5a05c9cefacd9956136b18"
       },
       "sources": {
         "th": "skills/engineering/to-tickets",
