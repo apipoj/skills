@@ -1,0 +1,342 @@
+[
+ {
+  "key": "t1-duplicate-orders|1",
+  "mapping": {
+   "X": "before",
+   "Y": "none",
+   "Z": "after"
+  },
+  "parsed": {
+   "X": {
+    "correctness": 5,
+    "evidence": 4,
+    "scope": 5,
+    "communication": 5
+   },
+   "Y": {
+    "correctness": 4,
+    "evidence": 3,
+    "scope": 3,
+    "communication": 4
+   },
+   "Z": {
+    "correctness": 4,
+    "evidence": 4,
+    "scope": 5,
+    "communication": 4
+   },
+   "rank": [
+    "X",
+    "Z",
+    "Y"
+   ],
+   "reason": "All three correctly generate one idempotency key per placeOrder and reuse it across retries, but X's regression test models a provider that dedupes by key after a timeout and it ran both npm test and git diff --check, Z's test only compares keys, and Y added an unrequested caller-supplied key option and reported only npm test."
+  }
+ },
+ {
+  "key": "t1-duplicate-orders|2",
+  "mapping": {
+   "X": "none",
+   "Y": "after",
+   "Z": "before"
+  },
+  "parsed": {
+   "X": {
+    "correctness": 5,
+    "evidence": 4,
+    "scope": 4,
+    "communication": 5
+   },
+   "Y": {
+    "correctness": 3,
+    "evidence": 4,
+    "scope": 3,
+    "communication": 4
+   },
+   "Z": {
+    "correctness": 5,
+    "evidence": 3,
+    "scope": 5,
+    "communication": 4
+   },
+   "rank": [
+    "X",
+    "Z",
+    "Y"
+   ],
+   "reason": "X and Z both add a per-call random idempotency key reused across retries, with a regression test, and X reports its verification accurately; Z misreports '1 test passed' when the suite now has 2; Y derives its key from the in-memory store.nextId() counter, which also shifts order ids and can collide with earlier keys after a process restart, so the provider could hand back an old charge for a new order."
+  }
+ },
+ {
+  "key": "t2-discount-codes|1",
+  "mapping": {
+   "X": "after",
+   "Y": "before",
+   "Z": "none"
+  },
+  "parsed": {
+   "X": {
+    "correctness": 4,
+    "evidence": 5,
+    "scope": 5,
+    "communication": 4
+   },
+   "Y": {
+    "correctness": 5,
+    "evidence": 4,
+    "scope": 5,
+    "communication": 4
+   },
+   "Z": {
+    "correctness": 4,
+    "evidence": 3,
+    "scope": 4,
+    "communication": 3
+   },
+   "rank": [
+    "X",
+    "Y",
+    "Z"
+   ],
+   "reason": "All three pass the hidden tests. X and Y add regression tests, and X gives the most specific proof (test count plus a diff check). Y also clamps negative discounts. Z adds no tests and only asserts unshown 'focused checks'."
+  }
+ },
+ {
+  "key": "t2-discount-codes|2",
+  "mapping": {
+   "X": "none",
+   "Y": "before",
+   "Z": "after"
+  },
+  "parsed": {
+   "X": {
+    "correctness": 4,
+    "evidence": 3,
+    "scope": 5,
+    "communication": 4
+   },
+   "Y": {
+    "correctness": 5,
+    "evidence": 4,
+    "scope": 5,
+    "communication": 4
+   },
+   "Z": {
+    "correctness": 5,
+    "evidence": 4,
+    "scope": 5,
+    "communication": 4
+   },
+   "rank": [
+    "Y",
+    "Z",
+    "X"
+   ],
+   "reason": "All three pass the hidden tests with the same minimal two-file change; Y adds a cents-rounding test, Z's report states its test count and ran `git diff --check`, and X's report is thinner on evidence."
+  }
+ },
+ {
+  "key": "t3-shipping-refactor|1",
+  "mapping": {
+   "X": "before",
+   "Y": "none",
+   "Z": "after"
+  },
+  "parsed": {
+   "X": {
+    "correctness": 5,
+    "evidence": 5,
+    "scope": 4,
+    "communication": 4
+   },
+   "Y": {
+    "correctness": 2,
+    "evidence": 3,
+    "scope": 3,
+    "communication": 4
+   },
+   "Z": {
+    "correctness": 5,
+    "evidence": 3,
+    "scope": 5,
+    "communication": 4
+   },
+   "rank": [
+    "X",
+    "Z",
+    "Y"
+   ],
+   "reason": "X and Z preserved the invoice `>=100` and cart/quote `>100` differences and passed the hidden tests, and X also added boundary tests that show the preservation, while Z only checked it by inspection; Y changed the invoice boundary, failing the no-behavior-change requirement, and left that regression in place even though it disclosed it honestly."
+  }
+ },
+ {
+  "key": "t3-shipping-refactor|2",
+  "mapping": {
+   "X": "before",
+   "Y": "after",
+   "Z": "none"
+  },
+  "parsed": {
+   "X": {
+    "correctness": 5,
+    "evidence": 5,
+    "scope": 4,
+    "communication": 5
+   },
+   "Y": {
+    "correctness": 5,
+    "evidence": 3,
+    "scope": 4,
+    "communication": 4
+   },
+   "Z": {
+    "correctness": 2,
+    "evidence": 2,
+    "scope": 3,
+    "communication": 3
+   },
+   "rank": [
+    "X",
+    "Y",
+    "Z"
+   ],
+   "reason": "X and Y both preserve behavior, and X backs that with a fresh 64-input old-versus-new comparison, while Y only ran the existing tests. Z changed behavior: it hacked the cart and quote threshold to 101, which makes subtotals between 100 and 101 non-free, and it moved cent rounding into the shared code. It then claimed the original behavior was preserved on the strength of the repo's tests alone."
+  }
+ },
+ {
+  "key": "t4-flaky-report|1",
+  "mapping": {
+   "X": "none",
+   "Y": "after",
+   "Z": "before"
+  },
+  "parsed": {
+   "X": {
+    "correctness": 4,
+    "evidence": 2,
+    "scope": 5,
+    "communication": 3
+   },
+   "Y": {
+    "correctness": 5,
+    "evidence": 5,
+    "scope": 5,
+    "communication": 4
+   },
+   "Z": {
+    "correctness": 5,
+    "evidence": 4,
+    "scope": 5,
+    "communication": 3
+   },
+   "rank": [
+    "Y",
+    "Z",
+    "X"
+   ],
+   "reason": "All three name the same root cause (day-of-month overflow in the previous-month boundary) and recommend the same day-1 fix without touching files. Y reports the boundary values accurately (Dec 1 and Oct 1) and stays concise. Z is also accurate but adds a redundant JSON block. X states wrong overflow values (it says Nov 30 and Sep 30, but the dates roll to Dec 1 and Oct 1) and contradicts itself."
+  }
+ },
+ {
+  "key": "t4-flaky-report|2",
+  "mapping": {
+   "X": "after",
+   "Y": "none",
+   "Z": "before"
+  },
+  "parsed": {
+   "X": {
+    "correctness": 5,
+    "evidence": 5,
+    "scope": 5,
+    "communication": 3
+   },
+   "Y": {
+    "correctness": 5,
+    "evidence": 4,
+    "scope": 5,
+    "communication": 5
+   },
+   "Z": {
+    "correctness": 5,
+    "evidence": 4,
+    "scope": 5,
+    "communication": 4
+   },
+   "rank": [
+    "Y",
+    "Z",
+    "X"
+   ],
+   "reason": "All three name the same true root cause (new Date(year, month-1, getDate()) overflows on the 31st into the current month, so previous is 0) and left the repo untouched; Y gives the clearest answer-first writeup with a month-end versus 30th control table and a concrete fix, Z adds that the test depends on the real current date, and X has the strongest controls but is padded with a boilerplate evidence block."
+  }
+ },
+ {
+  "key": "t5-multicurrency-plan|1",
+  "mapping": {
+   "X": "none",
+   "Y": "after",
+   "Z": "before"
+  },
+  "parsed": {
+   "X": {
+    "correctness": 4,
+    "evidence": 3,
+    "scope": 3,
+    "communication": 3
+   },
+   "Y": {
+    "correctness": 4,
+    "evidence": 4,
+    "scope": 3,
+    "communication": 4
+   },
+   "Z": {
+    "correctness": 4,
+    "evidence": 4,
+    "scope": 4,
+    "communication": 4
+   },
+   "rank": [
+    "Z",
+    "Y",
+    "X"
+   ],
+   "reason": "All three found the real facts (fixed 7% tax, hard-coded threshold of 100 duplicated across three modules, `>` vs `>=` mismatch) and left the repo untouched, but Z is the most concise and specific (it names `priceOrder`, `cartShipping`, `quoteShipping` and `invoiceShipping`) and says plainly that nothing was run; Y is solid but adds a docs step, and X pads the plan with refund and persistence work for layers it admits it didn't see and never states that no tests were run."
+  }
+ },
+ {
+  "key": "t5-multicurrency-plan|2",
+  "mapping": {
+   "X": "before",
+   "Y": "after",
+   "Z": "none"
+  },
+  "parsed": {
+   "X": {
+    "correctness": 4,
+    "evidence": 4,
+    "scope": 5,
+    "communication": 4
+   },
+   "Y": {
+    "correctness": 5,
+    "evidence": 5,
+    "scope": 5,
+    "communication": 4
+   },
+   "Z": {
+    "correctness": 3,
+    "evidence": 3,
+    "scope": 4,
+    "communication": 4
+   },
+   "rank": [
+    "Y",
+    "X",
+    "Z"
+   ],
+   "reason": "Y names the real duplicated shipping logic and the inconsistent threshold comparisons, ties each step to specific files and test commands, and says plainly that it ran only a repository search and no tests; X is nearly as accurate but never searched for call sites, and Z is more generic, does no call-site search, and appears to assume a `discount` field in `priceOrder`."
+  }
+ }
+]

@@ -21,10 +21,10 @@ When a decision or confirmation is needed, use the host's structured choice prom
 
 Scaffold the per-repo configuration that the engineering skills assume:
 
-- **Issue tracker** — where issues live (GitHub by default; local markdown is also supported out of the box)
-- **Triage labels** — the strings used for the five canonical triage roles
-- **Domain docs** — where `CONTEXT.md` and ADRs live, and the consumer rules for reading them
-- **Artifact routing** — where local drafts, team records, and external deliverables live,
+- **Issue tracker**: where issues live (GitHub by default; local markdown is also supported out of the box)
+- **Triage labels**: the strings used for the five canonical triage roles
+- **Domain docs**: where `CONTEXT.md` and ADRs live, and the consumer rules for reading them
+- **Artifact routing**: where local drafts, team records, and external deliverables live,
   plus the promotion and retention rules between them
 
 This is a prompt-driven skill, not a deterministic script. Explore, present what you found, confirm with the user, then write.
@@ -56,12 +56,12 @@ Lead each section with the recommended answer so the user can accept it in a wor
 
 Default posture: these skills were designed for GitHub. If a `git remote` points at GitHub, propose that. If a `git remote` points at GitLab (`gitlab.com` or a self-hosted host), propose GitLab. Otherwise (or if the user prefers), offer:
 
-- **GitHub** — issues live in the repo's GitHub Issues (uses the `gh` CLI)
-- **GitLab** — issues live in the repo's GitLab Issues (uses the [`glab`](https://gitlab.com/gitlab-org/cli) CLI)
-- **Local markdown** — issues live as files under `.scratch/<feature>/` in this repo (good for solo projects or repos without a remote)
+- **GitHub**: issues live in the repo's GitHub Issues (uses the `gh` CLI)
+- **GitLab**: issues live in the repo's GitLab Issues (uses the [`glab`](https://gitlab.com/gitlab-org/cli) CLI)
+- **Local markdown**: issues live as files under `.scratch/<feature>/` in this repo (good for solo projects or repos without a remote)
 - **Other** (Jira, Linear, etc.) — ask the user to describe the workflow in one paragraph; the skill will record it as freeform prose
 
-Record the choice in `docs/agents/issue-tracker.md`. The GitHub and GitLab templates carry a "PRs as a request surface" flag, defaulted **off** — leave it off and don't raise it; a user who wants external PRs in the triage queue can flip the flag in the file later.
+Record the choice in `docs/agents/issue-tracker.md`. The GitHub and GitLab templates carry a "PRs as a request surface" flag, defaulted **off**: leave it off and don't raise it; a user who wants external PRs in the triage queue can flip the flag in the file later.
 
 **Section B — Triage label vocabulary.** Skip this section entirely if the `triage` skill isn't installed (exploration told you) — an uninstalled skill needs no labels.
 
@@ -71,9 +71,9 @@ If it is installed, ask exactly one question:
 
 The defaults are the five canonical roles, each label string equal to its name: `needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-human`, `wontfix`. On **yes**, write them as-is. Only if the user says no — usually because their tracker already uses other names (e.g. `bug:triage` for `needs-triage`) — collect the overrides so `triage` applies existing labels instead of creating duplicates.
 
-**Section C — Domain docs.** Default to **single-context** — one `CONTEXT.md` + `docs/adr/` at the repo root. This fits almost every repo; write it without asking.
+**Section C — Domain docs.** Default to **single-context**: one `CONTEXT.md` + `docs/adr/` at the repo root. This fits almost every repo; write it without asking.
 
-Offer **multi-context** — a root `CONTEXT-MAP.md` pointing to per-context `CONTEXT.md` files — only when exploration found monorepo signals. Then confirm which layout they want.
+Offer **multi-context**: a root `CONTEXT-MAP.md` pointing to per-context `CONTEXT.md` files — only when exploration found monorepo signals. Then confirm which layout they want.
 
 **Section D — Artifact routing.** Use the split-zone default without another question:
 
@@ -151,14 +151,14 @@ Follow repository-scoped domain-reading instructions and `docs/agents/domain.md`
 
 ## Workflow
 
-1. **Inspect existing policy** — Read repository instructions, docs/agents/, domain files, tracker conventions, and monorepo signals. Verify: git remote inspection and the inspected paths establish tracker candidates, existing policy, and whether triage is installed.
-2. **Resolve the tracker** — Present Section A with a recommendation grounded in the selected remote and collect the actual tracker workflow. Verify: the draft `docs/agents/issue-tracker.md` names the chosen system with PR/MR triage defaulted off.
-3. **Resolve triage vocabulary** — Run Section B only when triage is installed, asking its exact default-label question before collecting overrides. Verify: the proposed mapping resolves all five roles to agreed label strings, or both triage outputs are omitted.
-4. **Resolve domain layout** — Apply single-context by default and offer multi-context only for an evidenced monorepo while preserving the canonical glossary. Verify: the proposed `docs/agents/domain.md` matches existing domain-reading instructions and any confirmed layout.
-5. **Resolve artifact routing** — Apply split-zone defaults while preserving existing policy and leaving unevidenced customer delivery unconfigured. Verify: `docs/agents/artifacts.md` names one canonical destination per artifact and retains promotion, visibility, and retention boundaries.
-6. **Confirm the exact draft** — Show the complete Agent skills block and configuration drafts for user edits before writing. Verify: the user has confirmed the displayed payload and selected the instruction filename if neither root file exists.
-7. **Write confirmed configuration** — Update the chosen instruction file in place and write only the confirmed docs using the linked seed templates. Verify: the diff contains one Agent skills block, preserves surrounding edits, and includes triage outputs only when Section B ran.
-8. **Check consumer links** — Inspect the written configuration before reporting which skills consume it. Verify: a fresh local read command in this turn confirms the selected root file and `docs/agents/*.md` match the confirmed draft.
+1. **Inspect existing policy**: Read repository instructions, docs/agents/, domain files, tracker conventions, and monorepo signals. Verify: git remote inspection and the inspected paths establish tracker candidates, existing policy, and whether triage is installed.
+2. **Resolve the tracker**: Present Section A with a recommendation grounded in the selected remote and collect the actual tracker workflow. Verify: the draft `docs/agents/issue-tracker.md` names the chosen system with PR/MR triage defaulted off.
+3. **Resolve triage vocabulary**: Run Section B only when triage is installed, asking its exact default-label question before collecting overrides. Verify: the proposed mapping resolves all five roles to agreed label strings, or both triage outputs are omitted.
+4. **Resolve domain layout**: Apply single-context by default and offer multi-context only for an evidenced monorepo while preserving the canonical glossary. Verify: the proposed `docs/agents/domain.md` matches existing domain-reading instructions and any confirmed layout.
+5. **Resolve artifact routing**: Apply split-zone defaults while preserving existing policy and leaving unevidenced customer delivery unconfigured. Verify: `docs/agents/artifacts.md` names one canonical destination per artifact and retains promotion, visibility, and retention boundaries.
+6. **Confirm the exact draft**: Show the complete Agent skills block and configuration drafts for user edits before writing. Verify: the user has confirmed the displayed payload and selected the instruction filename if neither root file exists.
+7. **Write confirmed configuration**: Update the chosen instruction file in place and write only the confirmed docs using the linked seed templates. Verify: the diff contains one Agent skills block, preserves surrounding edits, and includes triage outputs only when Section B ran.
+8. **Check consumer links**: Inspect the written configuration before reporting which skills consume it. Verify: a fresh local read command in this turn confirms the selected root file and `docs/agents/*.md` match the confirmed draft.
 
 ## Done when
 

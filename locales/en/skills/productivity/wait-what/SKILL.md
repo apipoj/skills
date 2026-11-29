@@ -29,11 +29,11 @@ The existing SPK `CONTEXT.md` default applies only when no glossary exists.
 
 ## Workflow
 
-1. **Locate the confusion** — Identify the last message that did not land and the knowledge it assumed. Verify: the conversation supplies the exact claim, term or missing transition to explain rather than a new topic.
-2. **Resolve project vocabulary** — Read the authoritative domain documents for this scope using the map precedence above. Verify: `CONTEXT-MAP.md` or `GLOSSARY-MAP.md`, when present, points to the vocabulary actually used in the explanation; missing documents remain an explicit gap.
-3. **Check the premise** — Compare the confusing claim with the conversation and available project evidence before deciding that wording alone caused the problem. Verify: a mistaken assumption is identified and corrected plainly, while an unsupported claim remains uncertain.
-4. **Re-pitch the message** — Put the missing context first and explain the same point with short sentences and the project's own terms, glossing an unfamiliar term once. Verify: the explanation connects the user's current situation to the original conclusion without relying on the opaque phrase it replaces.
-5. **Deliver only the clarification** — Return the clearer explanation without a structured receipt or separate evidence report. Verify: every factual correction traces to evidence inspected in this turn and no file change, implementation step or new permission is implied.
+1. **Locate the confusion**: Identify the last message that did not land and the knowledge it assumed. Verify: the conversation supplies the exact claim, term or missing transition to explain rather than a new topic.
+2. **Resolve project vocabulary**: Read the authoritative domain documents for this scope using the map precedence above. Verify: `CONTEXT-MAP.md` or `GLOSSARY-MAP.md`, when present, points to the vocabulary actually used in the explanation; missing documents remain an explicit gap.
+3. **Check the premise**: Compare the confusing claim with the conversation and available project evidence before deciding that wording alone caused the problem. Verify: a mistaken assumption is identified and corrected plainly, while an unsupported claim remains uncertain.
+4. **Re-pitch the message**: Put the missing context first and explain the same point with short sentences and the project's own terms, glossing an unfamiliar term once. Verify: the explanation connects the user's current situation to the original conclusion without relying on the opaque phrase it replaces.
+5. **Deliver only the clarification**: Return the clearer explanation without a structured receipt or separate evidence report. Verify: every factual correction traces to evidence inspected in this turn and no file change, implementation step or new permission is implied.
 
 ## Done when
 

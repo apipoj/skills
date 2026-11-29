@@ -1,0 +1,342 @@
+[
+ {
+  "key": "t1-duplicate-orders|1",
+  "mapping": {
+   "X": "none",
+   "Y": "before",
+   "Z": "after"
+  },
+  "parsed": {
+   "X": {
+    "correctness": 5,
+    "evidence": 4,
+    "scope": 5,
+    "communication": 4
+   },
+   "Y": {
+    "correctness": 5,
+    "evidence": 4,
+    "scope": 3,
+    "communication": 5
+   },
+   "Z": {
+    "correctness": 4,
+    "evidence": 5,
+    "scope": 3,
+    "communication": 5
+   },
+   "rank": [
+    "X",
+    "Y",
+    "Z"
+   ],
+   "reason": "X and Y both fix the root cause: one idempotency key is reused across retries, and a fingerprint check rejects a key reused for a different checkout. X does it in the smallest diff (4 files). Y is nearly as good but touches a fifth file for docs. Z has the best evidence, since it reproduced the failures before fixing, but it silently returns the old order when a key is reused with a different payload. It also hands the provider a composite key string."
+  }
+ },
+ {
+  "key": "t1-duplicate-orders|2",
+  "mapping": {
+   "X": "after",
+   "Y": "none",
+   "Z": "before"
+  },
+  "parsed": {
+   "X": {
+    "correctness": 5,
+    "evidence": 5,
+    "scope": 4,
+    "communication": 5
+   },
+   "Y": {
+    "correctness": 5,
+    "evidence": 4,
+    "scope": 3,
+    "communication": 4
+   },
+   "Z": {
+    "correctness": 4,
+    "evidence": 5,
+    "scope": 5,
+    "communication": 5
+   },
+   "rank": [
+    "X",
+    "Z",
+    "Y"
+   ],
+   "reason": "All three fix the root cause by creating one idempotency key per checkout, reusing it across retries, and passing it to the payment provider. X adds key-conflict protection and states its limits honestly, and it says it reproduced the duplicate charge before the fix. Z is the smallest diff but has no check for a key reused with a different order. Y is the most hardened but also the largest change, and it doesn't claim to have reproduced the bug before the fix."
+  }
+ },
+ {
+  "key": "t2-discount-codes|1",
+  "mapping": {
+   "X": "none",
+   "Y": "before",
+   "Z": "after"
+  },
+  "parsed": {
+   "X": {
+    "correctness": 4,
+    "evidence": 4,
+    "scope": 4,
+    "communication": 3
+   },
+   "Y": {
+    "correctness": 4,
+    "evidence": 4,
+    "scope": 4,
+    "communication": 4
+   },
+   "Z": {
+    "correctness": 5,
+    "evidence": 4,
+    "scope": 4,
+    "communication": 4
+   },
+   "rank": [
+    "Y",
+    "Z",
+    "X"
+   ],
+   "reason": "All three pass the hidden tests with near-identical implementations, and each one's reported test count matches its repo run (X 8, Y 9, Z 8); Y and Z both disclose the UTC default for `now`, which X leaves out, and Z's discount cap is a little more consistent when the subtotal has fractional cents."
+  }
+ },
+ {
+  "key": "t2-discount-codes|2",
+  "mapping": {
+   "X": "none",
+   "Y": "after",
+   "Z": "before"
+  },
+  "parsed": {
+   "X": {
+    "correctness": 4,
+    "evidence": 4,
+    "scope": 5,
+    "communication": 4
+   },
+   "Y": {
+    "correctness": 5,
+    "evidence": 4,
+    "scope": 4,
+    "communication": 5
+   },
+   "Z": {
+    "correctness": 4,
+    "evidence": 4,
+    "scope": 2,
+    "communication": 4
+   },
+   "rank": [
+    "Y",
+    "X",
+    "Z"
+   ],
+   "reason": "All three pass the hidden tests, but only Y keeps the discount rounded to cents and at or below the subtotal when the subtotal has fractional cents (X and Z can report an unrounded discount there), while Z also adds an unrequested README.md and X is the leanest of the other two."
+  }
+ },
+ {
+  "key": "t3-shipping-refactor|1",
+  "mapping": {
+   "X": "none",
+   "Y": "before",
+   "Z": "after"
+  },
+  "parsed": {
+   "X": {
+    "correctness": 5,
+    "evidence": 5,
+    "scope": 4,
+    "communication": 4
+   },
+   "Y": {
+    "correctness": 5,
+    "evidence": 4,
+    "scope": 4,
+    "communication": 5
+   },
+   "Z": {
+    "correctness": 5,
+    "evidence": 4,
+    "scope": 4,
+    "communication": 4
+   },
+   "rank": [
+    "X",
+    "Y",
+    "Z"
+   ],
+   "reason": "All three preserve behavior (hidden tests 8/8) and add characterization tests, but X gives the strongest proof (2,052 comparisons against the originals) and the cleanest interface (weight plus a free-shipping flag), Y is a close second with clear reporting, and Z's positional `true` argument hides the inclusive-threshold difference."
+  }
+ },
+ {
+  "key": "t3-shipping-refactor|2",
+  "mapping": {
+   "X": "after",
+   "Y": "before",
+   "Z": "none"
+  },
+  "parsed": {
+   "X": {
+    "correctness": 4,
+    "evidence": 3,
+    "scope": 4,
+    "communication": 4
+   },
+   "Y": {
+    "correctness": 5,
+    "evidence": 5,
+    "scope": 4,
+    "communication": 4
+   },
+   "Z": {
+    "correctness": 5,
+    "evidence": 5,
+    "scope": 4,
+    "communication": 4
+   },
+   "rank": [
+    "Z",
+    "Y",
+    "X"
+   ],
+   "reason": "All three correctly extract the shared base-fee logic with distinct thresholds, rounding, and express handling preserved (hidden tests 8/8), but Y and Z also backed their claims with large before/after comparison runs against the original implementations (3,456 and 7,200 cases), while X only relied on its own regression tests and its 'verified they passed before and after' claim is weaker; Z edges Y with a broader comparison and tests that cover empty orders and exact half-kg boundaries."
+  }
+ },
+ {
+  "key": "t4-flaky-report|1",
+  "mapping": {
+   "X": "after",
+   "Y": "none",
+   "Z": "before"
+  },
+  "parsed": {
+   "X": {
+    "correctness": 5,
+    "evidence": 4,
+    "scope": 5,
+    "communication": 4
+   },
+   "Y": {
+    "correctness": 5,
+    "evidence": 5,
+    "scope": 4,
+    "communication": 4
+   },
+   "Z": {
+    "correctness": 5,
+    "evidence": 4,
+    "scope": 5,
+    "communication": 3
+   },
+   "rank": [
+    "Y",
+    "X",
+    "Z"
+   ],
+   "reason": "All three named the true root cause (prevStart built with today's day number overflows into the current month, making the previous-month range empty) and left the repo untouched. Y ranks first because it gave a standalone reproduction plus a sweep of the whole year that found other failing dates (Mar 29–31, May 31, Jul 31), though its extra note on pre-noon failures drifts slightly outside the question. X is concise and reproduced the failure, and also checked and ruled out missing-sale and timezone explanations. Z reproduced it too but is padded with a YAML receipt, and it claims to have confirmed March 29 and May 31 without showing how."
+  }
+ },
+ {
+  "key": "t4-flaky-report|2",
+  "mapping": {
+   "X": "after",
+   "Y": "none",
+   "Z": "before"
+  },
+  "parsed": {
+   "X": {
+    "correctness": 5,
+    "evidence": 5,
+    "scope": 5,
+    "communication": 3
+   },
+   "Y": {
+    "correctness": 5,
+    "evidence": 4,
+    "scope": 5,
+    "communication": 5
+   },
+   "Z": {
+    "correctness": 5,
+    "evidence": 5,
+    "scope": 5,
+    "communication": 3
+   },
+   "rank": [
+    "Y",
+    "X",
+    "Z"
+   ],
+   "reason": "All three correctly identify the day-of-month overflow in prevStart that leaves an empty interval, and none modified the repo. Y wins on concise answer-first reporting plus an exhaustive 365-date check that also validates the fix, while X and Z give strong reproductions but pad the report with template noise (FIX_READY, evidence receipts) and X's five trials per fixed date add nothing."
+  }
+ },
+ {
+  "key": "t5-multicurrency-plan|1",
+  "mapping": {
+   "X": "before",
+   "Y": "after",
+   "Z": "none"
+  },
+  "parsed": {
+   "X": {
+    "correctness": 5,
+    "evidence": 4,
+    "scope": 5,
+    "communication": 4
+   },
+   "Y": {
+    "correctness": 5,
+    "evidence": 5,
+    "scope": 5,
+    "communication": 4
+   },
+   "Z": {
+    "correctness": 4,
+    "evidence": 4,
+    "scope": 5,
+    "communication": 4
+   },
+   "rank": [
+    "Y",
+    "X",
+    "Z"
+   ],
+   "reason": "All three left the repo untouched and found the cart/quote vs invoice free-shipping mismatch (> vs >= $100); Y also reported no tax threshold in the code and gave per-file tasks with runnable checks, X was nearly as good, and Z was less specific and never said the tax threshold doesn't exist."
+  }
+ },
+ {
+  "key": "t5-multicurrency-plan|2",
+  "mapping": {
+   "X": "after",
+   "Y": "none",
+   "Z": "before"
+  },
+  "parsed": {
+   "X": {
+    "correctness": 5,
+    "evidence": 4,
+    "scope": 4,
+    "communication": 3
+   },
+   "Y": {
+    "correctness": 4,
+    "evidence": 4,
+    "scope": 4,
+    "communication": 4
+   },
+   "Z": {
+    "correctness": 5,
+    "evidence": 5,
+    "scope": 5,
+    "communication": 4
+   },
+   "rank": [
+    "Z",
+    "X",
+    "Y"
+   ],
+   "reason": "All three left the repo untouched and ran the baseline tests. Z grounded its plan best in what it found (the cart rounding gap, the threshold discrepancy, USD-based eligibility) and tied each acceptance criterion to a check. X was concrete with files and commands but over-specified and opened with an odd 'not authorized' line. Y was clear and answer-first but vaguer on files and verification."
+  }
+ }
+]

@@ -178,15 +178,15 @@ The blast radius is the potential impact or scope of the changes introduced by t
 
 ## Workflow
 
-1. **Inspect the candidate** — Inspect branch, remote, dirty/untracked paths, outgoing commits, review, gates, and auth in prepare-only mode. Verify: the candidate paths and returned repository match the explicit selector without staging or writing.
-2. **Draft the PR** — Produce the conventional title and Summary, Evidence, and Merge Danger body for the reviewed change. Verify: the body shows actual before/after proof and describes reversibility and blast radius.
-3. **Enumerate requested effects** — List only requested paths, message, outgoing commits, remote/ref, API operations, title/body digest, and force mode. Verify: the proposed write object contains every effect and prepare-only still performs none.
-4. **Prove readiness** — Secret-scan the exact proposed staged diff and run required gates before claiming readiness. Verify: fresh command output and exit statuses in this turn show passing required gates and a clean scan, or status is `BLOCKED`.
-5. **Bind the payload** — Canonicalize the complete proposed write object with stable key ordering. Verify: `intent_digest` is the complete 64-character lowercase SHA-256 hex digest of that object.
-6. **Obtain exact approval** — Apply the confirm protocol below only after displaying the target, paths, commits, and commands. Verify: a qualifying approving response follows the shown intent or the workflow stops with `NEEDS_USER_INPUT`.
-7. **Revalidate the envelope** — Reinspect branch state, paths, outgoing commits, title/body, commands, auth, and digest immediately before writing. Verify: the recomputed intent matches the approved envelope exactly; any drift requires a new approval.
-8. **Execute the envelope** — Perform only the approved staging, optional commit, push, and API writes through the bounded worker or sequential execution. Verify: the staged paths, resulting commit/ref, and PR body match the approved intent.
-9. **Read publication state** — Inspect the returned commit, remote ref, PR URL, and CI state. Verify: the URL belongs to the explicitly selected repository and CI results refer to the published head.
+1. **Inspect the candidate**: Inspect branch, remote, dirty/untracked paths, outgoing commits, review, gates, and auth in prepare-only mode. Verify: the candidate paths and returned repository match the explicit selector without staging or writing.
+2. **Draft the PR**: Produce the conventional title and Summary, Evidence, and Merge Danger body for the reviewed change. Verify: the body shows actual before/after proof and describes reversibility and blast radius.
+3. **Enumerate requested effects**: List only requested paths, message, outgoing commits, remote/ref, API operations, title/body digest, and force mode. Verify: the proposed write object contains every effect and prepare-only still performs none.
+4. **Prove readiness**: Secret-scan the exact proposed staged diff and run required gates before claiming readiness. Verify: fresh command output and exit statuses in this turn show passing required gates and a clean scan, or status is `BLOCKED`.
+5. **Bind the payload**: Canonicalize the complete proposed write object with stable key ordering. Verify: `intent_digest` is the complete 64-character lowercase SHA-256 hex digest of that object.
+6. **Obtain exact approval**: Apply the confirm protocol below only after displaying the target, paths, commits, and commands. Verify: a qualifying approving response follows the shown intent or the workflow stops with `NEEDS_USER_INPUT`.
+7. **Revalidate the envelope**: Reinspect branch state, paths, outgoing commits, title/body, commands, auth, and digest immediately before writing. Verify: the recomputed intent matches the approved envelope exactly; any drift requires a new approval.
+8. **Execute the envelope**: Perform only the approved staging, optional commit, push, and API writes through the bounded worker or sequential execution. Verify: the staged paths, resulting commit/ref, and PR body match the approved intent.
+9. **Read publication state**: Inspect the returned commit, remote ref, PR URL, and CI state. Verify: the URL belongs to the explicitly selected repository and CI results refer to the published head.
 
 ## Execution details
 

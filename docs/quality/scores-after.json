@@ -1,0 +1,378 @@
+{
+  "skills": 48,
+  "mean": 90.8,
+  "perfect": 33,
+  "rows": [
+    {
+      "skill": "add-knowledge",
+      "score": 68,
+      "failing": [
+        {
+          "check": 4,
+          "reason": "1/6 steps pass (line 36: 3 sentences; line 40: 3 sentences; line 45: 3 sentences, no concrete command or check)"
+        },
+        {
+          "check": 5,
+          "reason": "no table with failure/error and fix/action headers"
+        }
+      ]
+    },
+    {
+      "skill": "ask-me",
+      "score": 68,
+      "failing": [
+        {
+          "check": 4,
+          "reason": "1/7 steps pass (line 29: no concrete command or check; line 30: no concrete command or check; line 32: no concrete command or check)"
+        },
+        {
+          "check": 5,
+          "reason": "no table with failure/error and fix/action headers"
+        }
+      ]
+    },
+    {
+      "skill": "ask-project",
+      "score": 69,
+      "failing": [
+        {
+          "check": 4,
+          "reason": "1/5 steps pass (line 33: 3 sentences; line 36: 3 sentences, no concrete command or check; line 41: no concrete command or check)"
+        },
+        {
+          "check": 5,
+          "reason": "no table with failure/error and fix/action headers"
+        }
+      ]
+    },
+    {
+      "skill": "ask-with-docs",
+      "score": 100,
+      "failing": []
+    },
+    {
+      "skill": "asking",
+      "score": 69,
+      "failing": [
+        {
+          "check": 4,
+          "reason": "1/5 steps pass (line 28: no concrete command or check; line 45: 4 sentences; line 48: 4 sentences, no concrete command or check)"
+        },
+        {
+          "check": 5,
+          "reason": "no table with failure/error and fix/action headers"
+        }
+      ]
+    },
+    {
+      "skill": "bala",
+      "score": 65,
+      "failing": [
+        {
+          "check": 4,
+          "reason": "0/5 steps pass (line 29: no concrete command or check; line 31: no concrete command or check; line 32: no concrete command or check)"
+        },
+        {
+          "check": 5,
+          "reason": "no table with failure/error and fix/action headers"
+        }
+      ]
+    },
+    {
+      "skill": "check-release",
+      "score": 100,
+      "failing": []
+    },
+    {
+      "skill": "check-wiki",
+      "score": 75,
+      "failing": [
+        {
+          "check": 4,
+          "reason": "3/6 steps pass (line 33: 3 sentences; line 45: no concrete command or check; line 47: 3 sentences)"
+        },
+        {
+          "check": 5,
+          "reason": "no table with failure/error and fix/action headers"
+        }
+      ]
+    },
+    {
+      "skill": "code-review",
+      "score": 100,
+      "failing": []
+    },
+    {
+      "skill": "codebase-design",
+      "score": 100,
+      "failing": []
+    },
+    {
+      "skill": "create-formal-verification-skill",
+      "score": 100,
+      "failing": []
+    },
+    {
+      "skill": "create-verification-skill",
+      "score": 100,
+      "failing": []
+    },
+    {
+      "skill": "debug",
+      "score": 100,
+      "failing": []
+    },
+    {
+      "skill": "deploy",
+      "score": 100,
+      "failing": []
+    },
+    {
+      "skill": "design-options",
+      "score": 100,
+      "failing": []
+    },
+    {
+      "skill": "doctor",
+      "score": 77,
+      "failing": [
+        {
+          "check": 4,
+          "reason": "3/5 steps pass (line 24: 3 sentences; line 28: 3 sentences)"
+        },
+        {
+          "check": 5,
+          "reason": "no table with failure/error and fix/action headers"
+        }
+      ]
+    },
+    {
+      "skill": "domain-modeling",
+      "score": 100,
+      "failing": []
+    },
+    {
+      "skill": "eli5",
+      "score": 65,
+      "failing": [
+        {
+          "check": 4,
+          "reason": "0/5 steps pass (line 24: 3 sentences; line 25: 3 sentences; line 26: 3 sentences)"
+        },
+        {
+          "check": 5,
+          "reason": "no table with failure/error and fix/action headers"
+        }
+      ]
+    },
+    {
+      "skill": "fix-conflicts",
+      "score": 100,
+      "failing": []
+    },
+    {
+      "skill": "guide-me",
+      "score": 100,
+      "failing": []
+    },
+    {
+      "skill": "handoff",
+      "score": 69,
+      "failing": [
+        {
+          "check": 4,
+          "reason": "1/5 steps pass (line 38: no concrete command or check; line 39: no concrete command or check; line 40: no concrete command or check)"
+        },
+        {
+          "check": 5,
+          "reason": "no table with failure/error and fix/action headers"
+        }
+      ]
+    },
+    {
+      "skill": "implement-spec",
+      "score": 100,
+      "failing": []
+    },
+    {
+      "skill": "improve-codebase",
+      "score": 100,
+      "failing": []
+    },
+    {
+      "skill": "load-project",
+      "score": 78,
+      "failing": [
+        {
+          "check": 4,
+          "reason": "4/6 steps pass (line 33: no concrete command or check; line 35: no concrete command or check)"
+        },
+        {
+          "check": 5,
+          "reason": "no table with failure/error and fix/action headers"
+        }
+      ]
+    },
+    {
+      "skill": "no-comments",
+      "score": 100,
+      "failing": []
+    },
+    {
+      "skill": "plan",
+      "score": 100,
+      "failing": []
+    },
+    {
+      "skill": "poteto-mode",
+      "score": 100,
+      "failing": []
+    },
+    {
+      "skill": "pr",
+      "score": 100,
+      "failing": []
+    },
+    {
+      "skill": "prototype",
+      "score": 100,
+      "failing": []
+    },
+    {
+      "skill": "research",
+      "score": 100,
+      "failing": []
+    },
+    {
+      "skill": "retro",
+      "score": 100,
+      "failing": []
+    },
+    {
+      "skill": "setup",
+      "score": 100,
+      "failing": []
+    },
+    {
+      "skill": "show-me",
+      "score": 100,
+      "failing": []
+    },
+    {
+      "skill": "start",
+      "score": 100,
+      "failing": []
+    },
+    {
+      "skill": "sunzi",
+      "score": 65,
+      "failing": [
+        {
+          "check": 4,
+          "reason": "0/10 steps pass (line 27: no concrete command or check; line 28: no concrete command or check; line 29: no concrete command or check)"
+        },
+        {
+          "check": 5,
+          "reason": "no table with failure/error and fix/action headers"
+        }
+      ]
+    },
+    {
+      "skill": "task-to-pr",
+      "score": 100,
+      "failing": []
+    },
+    {
+      "skill": "tdd",
+      "score": 100,
+      "failing": []
+    },
+    {
+      "skill": "teach",
+      "score": 81,
+      "failing": [
+        {
+          "check": 5,
+          "reason": "no table with failure/error and fix/action headers"
+        }
+      ]
+    },
+    {
+      "skill": "test-changes",
+      "score": 100,
+      "failing": []
+    },
+    {
+      "skill": "to-questionnaire",
+      "score": 65,
+      "failing": [
+        {
+          "check": 4,
+          "reason": "0/3 steps pass (line 35: 3 sentences, no concrete command or check; line 38: no concrete command or check; line 40: 4 sentences)"
+        },
+        {
+          "check": 5,
+          "reason": "no table with failure/error and fix/action headers"
+        }
+      ]
+    },
+    {
+      "skill": "to-spec",
+      "score": 100,
+      "failing": []
+    },
+    {
+      "skill": "to-tickets",
+      "score": 100,
+      "failing": []
+    },
+    {
+      "skill": "triage",
+      "score": 100,
+      "failing": []
+    },
+    {
+      "skill": "uninstall",
+      "score": 74,
+      "failing": [
+        {
+          "check": 4,
+          "reason": "3/7 steps pass (line 25: 5 sentences; line 38: 5 sentences; line 45: 3 sentences, no concrete command or check)"
+        },
+        {
+          "check": 5,
+          "reason": "no table with failure/error and fix/action headers"
+        }
+      ]
+    },
+    {
+      "skill": "wait-what",
+      "score": 100,
+      "failing": []
+    },
+    {
+      "skill": "wayfinder",
+      "score": 100,
+      "failing": []
+    },
+    {
+      "skill": "wizard",
+      "score": 100,
+      "failing": []
+    },
+    {
+      "skill": "write-skills",
+      "score": 69,
+      "failing": [
+        {
+          "check": 4,
+          "reason": "1/5 steps pass (line 29: no concrete command or check; line 32: 5 sentences; line 39: 4 sentences, no concrete command or check)"
+        },
+        {
+          "check": 5,
+          "reason": "no table with failure/error and fix/action headers"
+        }
+      ]
+    }
+  ]
+}

@@ -29,16 +29,16 @@ to perform a network write.
 
 ## Workflow
 
-1. **Resolve immutable target** — Inspect environment, revision, provider/project, deploy command, URL, gates, probes, rollback command, dirty state, and auth without mutation. Verify: `git log -1 --format='%H %s'` and `git branch --show-current` identify available Git context, or missing Git context is explicit.
-2. **Prove readiness** — Run required local gates against the resolved revision while requiring a clean working tree. Verify: fresh command output and exit statuses in this turn prove passing gates, or deployment is blocked absent a documented exception in a new request.
-3. **Bind deployment intent** — Canonicalize the complete object listed below with stable key ordering. Verify: `intent_digest` is its complete 64-character lowercase SHA-256 hex digest and binds the exact environment and rollback command.
-4. **Obtain bound approval** — Show the exact intent and apply the bound-token protocol below. Verify: the consenting message carries a qualifying digest after intent display, or `NEEDS_USER_INPUT` stops execution without delegation.
-5. **Revalidate before writing** — Repeat preflight and recompute the full digest immediately before any write. Verify: revision, environment, commands, scope, provider, and dirty state match the approved envelope; any drift requires a new envelope.
-6. **Deploy once** — Pass the full approved intent and token to the bounded deployment worker or execute sequentially. Verify: the single deployment attempt targets only the listed revision, provider/project, and environment with actual exit status recorded.
-7. **Probe deployed health** — Run the approved health/API smoke probes only after deploy success. Verify: the single smoke pass records actual results and any failed probe halts the workflow before UI checks.
-8. **Check visible behavior** — Run optional approved UI checks only after smoke passes. Verify: the single UI pass records observed behavior at the expected URL without expanding scope.
-9. **Verify final state** — Run the final verifier node over revision, URL, probes, and rollback readiness. Verify: fresh verifier output identifies the deployed revision and evidence for each required probe and rollback path.
-10. **Prepare separate rollback intent** — If rollback is needed, return a new envelope bound to its command and deployed revision without executing it. Verify: the receipt identifies the halted deployment state and separate approval requirement; no automatic rollback or retry occurred.
+1. **Resolve immutable target**: Inspect environment, revision, provider/project, deploy command, URL, gates, probes, rollback command, dirty state, and auth without mutation. Verify: `git log -1 --format='%H %s'` and `git branch --show-current` identify available Git context, or missing Git context is explicit.
+2. **Prove readiness**: Run required local gates against the resolved revision while requiring a clean working tree. Verify: fresh command output and exit statuses in this turn prove passing gates, or deployment is blocked absent a documented exception in a new request.
+3. **Bind deployment intent**: Canonicalize the complete object listed below with stable key ordering. Verify: `intent_digest` is its complete 64-character lowercase SHA-256 hex digest and binds the exact environment and rollback command.
+4. **Obtain bound approval**: Show the exact intent and apply the bound-token protocol below. Verify: the consenting message carries a qualifying digest after intent display, or `NEEDS_USER_INPUT` stops execution without delegation.
+5. **Revalidate before writing**: Repeat preflight and recompute the full digest immediately before any write. Verify: revision, environment, commands, scope, provider, and dirty state match the approved envelope; any drift requires a new envelope.
+6. **Deploy once**: Pass the full approved intent and token to the bounded deployment worker or execute sequentially. Verify: the single deployment attempt targets only the listed revision, provider/project, and environment with actual exit status recorded.
+7. **Probe deployed health**: Run the approved health/API smoke probes only after deploy success. Verify: the single smoke pass records actual results and any failed probe halts the workflow before UI checks.
+8. **Check visible behavior**: Run optional approved UI checks only after smoke passes. Verify: the single UI pass records observed behavior at the expected URL without expanding scope.
+9. **Verify final state**: Run the final verifier node over revision, URL, probes, and rollback readiness. Verify: fresh verifier output identifies the deployed revision and evidence for each required probe and rollback path.
+10. **Prepare separate rollback intent**: If rollback is needed, return a new envelope bound to its command and deployed revision without executing it. Verify: the receipt identifies the halted deployment state and separate approval requirement; no automatic rollback or retry occurred.
 
 ## Execution details
 

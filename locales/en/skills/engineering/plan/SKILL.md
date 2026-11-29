@@ -22,19 +22,19 @@ plan-and-implement intent before handing off work.
 
 ## Workflow
 
-1. **Resolve the requested outcome** — Distinguish plan-only from plan-and-implement intent using the current conversation and record scope, non-goals, and assumptions. Verify: the plan explicitly names the requested outcome and whether implementation is authorized.
+1. **Resolve the requested outcome**: Distinguish plan-only from plan-and-implement intent using the current conversation and record scope, non-goals, and assumptions. Verify: the plan explicitly names the requested outcome and whether implementation is authorized.
 
-2. **Inspect the implementation surface** — Read applicable repository instructions, relevant source and tests, and constraints before choosing task boundaries. Verify: every affected file has an exact inspected path or a bounded discovery step, with existing interfaces and dependencies identified.
+2. **Inspect the implementation surface**: Read applicable repository instructions, relevant source and tests, and constraints before choosing task boundaries. Verify: every affected file has an exact inspected path or a bounded discovery step, with existing interfaces and dependencies identified.
 
-3. **Define acceptance criteria** — Translate requirements into observable behavior and preserve material product choices for the user. Verify: each criterion names an expected result, and any unresolved user-owned decision states its effect on scope, risk, cost, or success.
+3. **Define acceptance criteria**: Translate requirements into observable behavior and preserve material product choices for the user. Verify: each criterion names an expected result, and any unresolved user-owned decision states its effect on scope, risk, cost, or success.
 
-4. **Decompose the work** — Write dependency-ordered tasks that each deliver one coherent outcome, naming exact paths, interface changes, and any architecture or rollout/rollback decision that affects execution. Verify: each task has one clear objective and downstream tasks use the same interface names and types as their prerequisites.
+4. **Decompose the work**: Write dependency-ordered tasks that each deliver one coherent outcome, naming exact paths, interface changes, and any architecture or rollout/rollback decision that affects execution. Verify: each task has one clear objective and downstream tasks use the same interface names and types as their prerequisites.
 
-5. **Attach verification** — Pair each task with a concrete proving command and expected output, choosing focused checks for small changes, reliable bug regressions, and strict TDD when explicitly requested or justified by a high-risk stable seam, consistent with poteto-mode. Verify: every acceptance criterion maps to an implementation task and check, with a full suite included when policy, release requirements, or insufficient narrower coverage requires it.
+5. **Attach verification**: Pair each task with a concrete proving command and expected output, choosing focused checks for small changes, reliable bug regressions, and strict TDD when explicitly requested or justified by a high-risk stable seam, consistent with poteto-mode. Verify: every acceptance criterion maps to an implementation task and check, with a full suite included when policy, release requirements, or insufficient narrower coverage requires it.
 
-6. **Review the plan** — Compare the complete task list against the requirements and repository evidence, resolving unsupported assumptions within current authority. Verify: a fresh read or search command in this turn supports the named paths and constraints, while planned test commands remain labeled as proposed rather than passed.
+6. **Review the plan**: Compare the complete task list against the requirements and repository evidence, resolving unsupported assumptions within current authority. Verify: a fresh read or search command in this turn supports the named paths and constraints, while planned test commands remain labeled as proposed rather than passed.
 
-7. **Deliver the plan** — Use the destination policy below to return one canonical plan with material risks, unresolved decisions, and the smallest next action. Verify: the saved file or inline plan contains the reviewed tasks and acceptance checks, without a duplicate editable wiki body.
+7. **Deliver the plan**: Use the destination policy below to return one canonical plan with material risks, unresolved decisions, and the smallest next action. Verify: the saved file or inline plan contains the reviewed tasks and acceptance checks, without a duplicate editable wiki body.
 
 Before saving, read the target project's `docs/agents/artifacts.md` when present.
 Default to `ai_context/work/plans/YYYY-MM-DD-<slug>.md`; promote to `docs/plans/` only

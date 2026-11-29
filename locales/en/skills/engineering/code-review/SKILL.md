@@ -34,17 +34,17 @@ For a comment-focused review, trace each claimed constraint to its caller, spec,
 
 ## Workflow
 
-1. **Pin the review scope** — Use the user's paths or comparison ref, defaulting an unspecified diff review to tracked and untracked changes; for a branch comparison, resolve the ref before using the merge-base diff. Verify: `git status --short` and the chosen diff identify the reviewed files, with invalid refs or empty diffs explicitly reported.
+1. **Pin the review scope**: Use the user's paths or comparison ref, defaulting an unspecified diff review to tracked and untracked changes; for a branch comparison, resolve the ref before using the merge-base diff. Verify: `git status --short` and the chosen diff identify the reviewed files, with invalid refs or empty diffs explicitly reported.
 
-2. **Establish the standards** — Locate applicable repository instructions, CODING_STANDARDS.md, and CONTRIBUTING.md, giving documented conventions priority over maintainability heuristics. Verify: each proposed standards finding cites an inspected rule or labels the concrete change cost as a judgment call.
+2. **Establish the standards**: Locate applicable repository instructions, CODING_STANDARDS.md, and CONTRIBUTING.md, giving documented conventions priority over maintainability heuristics. Verify: each proposed standards finding cites an inspected rule or labels the concrete change cost as a judgment call.
 
-3. **Map the requirements** — Compare the supplied or discoverable spec against missing, unintended, and incorrectly implemented behavior, using [REVIEW-LENSES.md](REVIEW-LENSES.md) for complex reviews. Verify: each requirements finding points to a source requirement, or the report explicitly states that no spec was available.
+3. **Map the requirements**: Compare the supplied or discoverable spec against missing, unintended, and incorrectly implemented behavior, using [REVIEW-LENSES.md](REVIEW-LENSES.md) for complex reviews. Verify: each requirements finding points to a source requirement, or the report explicitly states that no spec was available.
 
-4. **Trace candidate defects** — Inspect the changed logic and its callers for correctness, security, tests, and documentation risks proportional to the change. Verify: each candidate has a file/line, reachable triggering condition, and concrete consequence rather than a style preference.
+4. **Trace candidate defects**: Inspect the changed logic and its callers for correctness, security, tests, and documentation risks proportional to the change. Verify: each candidate has a file/line, reachable triggering condition, and concrete consequence rather than a style preference.
 
-5. **Validate the findings** — Check candidates against actual callers, contracts, and existing tests before recommending a fix, executing checks only when known not to write project files. Verify: fresh command output supports every claimed check result, and unrun checks remain recommendations with an explicit evidence gap.
+5. **Validate the findings**: Check candidates against actual callers, contracts, and existing tests before recommending a fix, executing checks only when known not to write project files. Verify: fresh command output supports every claimed check result, and unrun checks remain recommendations with an explicit evidence gap.
 
-6. **Deliver the review** — Deduplicate by root cause and rank actionable findings by impact, retaining standards/spec labels where useful and waiting for any delegated reports. Verify: every finding has an actionable fix, the report states scope and coverage limits, and Critical or Important issues receive HOLD unless fixed or explicitly accepted.
+6. **Deliver the review**: Deduplicate by root cause and rank actionable findings by impact, retaining standards/spec labels where useful and waiting for any delegated reports. Verify: every finding has an actionable fix, the report states scope and coverage limits, and Critical or Important issues receive HOLD unless fixed or explicitly accepted.
 
 Read [UPSTREAM.md](UPSTREAM.md) for the source review rationale; the current scope, single-review default, aggregation, and guardrails above take precedence over its historical procedure.
 
