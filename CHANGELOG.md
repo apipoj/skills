@@ -1,5 +1,11 @@
 # Apipoj Skills
 
+## 7.3.0 - 2026-11-29
+
+- Add `/spk:be-delusional` (`$spk:be-delusional` in Codex), a read-only prompt escalation skill that names the tame ceiling of a task, pushes the same axis by 10x–100x (quantitative leap, radical subtraction, total systematization, or exhaustive proof/counterexample) paired with a hard invariant and objective proof bar plus honest floor, rewrites the prompt in one copyable block, and stops for user confirmation.
+- Ship `be-delusional` across the Thai and English sources (`skills/productivity/be-delusional` and `locales/en/skills/productivity/be-delusional`), the Claude Code and Codex payloads, the `start` router, user guides, and SkillLab corpus (now 49 public commands).
+- Provenance: adapted from `DannyMac180/skills@ab09f6af925c2105bfbe54fe652f61a933e316e8` (MIT License, Copyright (c) 2026 Dan McAteer), inspired by Lauren Tan (`@poteto`).
+
 ## 7.2.1 - 2026-11-24
 
 - Fix the SPK doctor inventory check in Claude Code and Codex. Each plugin now ships the release manifest. Doctor reads its skill and agent counts and reports an installation error when the packaged roster is missing or the installed counts differ.

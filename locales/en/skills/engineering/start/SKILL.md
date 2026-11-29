@@ -46,6 +46,7 @@ read its actual `SKILL.md`. Router summaries are orientation, not execution cont
 4. Route by outcome:
    - unsure what to do next before implementation → read-only `guide-me`; give one evidence-backed next action
    - sharpen an idea or decision → `ask-me`, `asking`, or `ask-with-docs`; turn a decision only an absent expert can answer into a questionnaire for them → `to-questionnaire`
+   - escalate a tame task or improvement prompt by 10x–100x with a hard invariant and proof bar → `be-delusional`
    - the last reply didn't land, or the user says "wait, what?" (or "งง") → `wait-what`
    - explain relationships visually → `show-me`; teach one difficult idea to a beginner with a visual lesson → `eli5`
    - create an engineering plan → `plan`; publish an existing discussion as a spec → `to-spec`

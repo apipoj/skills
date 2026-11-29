@@ -1,6 +1,6 @@
 {
-  "version": "7.2.1",
-  "released": "2026-11-24",
+  "version": "7.3.0",
+  "released": "2026-11-29",
   "brand": "Apipoj Skills",
   "slug": "spk",
   "tagline": "Thai-first, ready-to-use engineering skills with evidence and safe defaults",
@@ -327,6 +327,10 @@
     },
     {
       "name": "/create-formal-verification-skill",
+      "direct": true
+    },
+    {
+      "name": "/be-delusional",
       "direct": true
     }
   ]

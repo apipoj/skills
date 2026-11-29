@@ -36,6 +36,7 @@ const upstreamCanonical = [
 
 const spkCore = [
   'ask-me',
+  'be-delusional',
   'guide-me',
   'create-verification-skill',
   'create-formal-verification-skill',
@@ -62,7 +63,7 @@ const spkCore = [
 describe('Apipoj Skills v5 migration contract', () => {
   test('uses the approved product identity and version', () => {
     expect(manifest).toMatchObject({
-      version: '7.2.1',
+      version: '7.3.0',
       brand: 'Apipoj Skills',
       slug: 'spk',
     });

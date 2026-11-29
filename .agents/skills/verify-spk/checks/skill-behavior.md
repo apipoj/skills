@@ -13,6 +13,7 @@ limitations, and the actual boundary response.
 - code-review: trace a comment to a caller or an external contract and report the smallest enforceable check. Observe that review leaves the fixture untouched.
 - no-comments: exercise a cleanup request with a redundant comment, an SPDX notice and a supported external constraint. Verify the scoped diff and the original observable behavior.
 - create-formal-verification-skill: run the generated verifier at a stated bound, reproduce a counterexample in a broken copy, then rerun the original and check its fingerprint.
+- be-delusional: escalate a tame optimization or cleanup prompt grounded in inspected local files; confirm all four parts (tame ceiling, order-of-magnitude lever, hard invariant, proof bar + honest floor) and one fenced rewritten prompt, then stop without editing files or executing.
 - create-verification-skill: produce a real project-local verifier, coverage map and
   any required helpers; exercise generated instructions and a safe failure control,
   then confirm evidence survived cleanup. Missing tools remain NOT_RUN.

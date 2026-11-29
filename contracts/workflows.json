@@ -4013,6 +4013,84 @@
         "Git, destructive and external effects require their own approval."
       ],
       "autonomyProfile": "afk_local"
+    },
+    {
+      "id": "be-delusional",
+      "tier": "core",
+      "origin": {
+        "repository": "DannyMac180/skills",
+        "skill": "be-delusional",
+        "commit": "ab09f6af925c2105bfbe54fe652f61a933e316e8"
+      },
+      "sources": {
+        "th": "skills/productivity/be-delusional",
+        "en": "locales/en/skills/productivity/be-delusional"
+      },
+      "locales": {
+        "en": {
+          "displayName": "Be Delusional",
+          "description": "Escalate any task or improvement prompt by 10x-100x with a hard invariant and objective proof bar, then rewrite the prompt and stop for approval. Skip for minimal patches or routine mechanical edits.",
+          "shortDescription": "Escalate a prompt 10x-100x with invariants and proof",
+          "defaultPrompt": "Push this task 10x-100x harder with a hard invariant and proof bar, rewrite the prompt, and stop for approval.",
+          "triggers": [
+            "be delusional on this task and 10x the prompt",
+            "push this prompt 100x harder with an order-of-magnitude target"
+          ],
+          "negativeTriggers": [
+            "routine mechanical edits or typo fixes",
+            "tasks requiring a minimal conservative patch without scope escalation"
+          ]
+        },
+        "th": {
+          "displayName": "ยกระดับโจทย์ให้สุด",
+          "description": "ยกระดับโจทย์หรือ prompt จากงานแก้เล็กน้อยเป็นเป้าหมายระดับ 10x-100x พร้อม invariant ที่ห้ามละเมิดและเกณฑ์พิสูจน์ที่วัดได้ แล้วเขียน prompt ใหม่รอให้ยืนยันก่อนลงมือ",
+          "shortDescription": "ยกระดับ prompt 10x-100x พร้อม invariant และเกณฑ์พิสูจน์",
+          "defaultPrompt": "ยกระดับโจทย์นี้เป็นเป้าหมาย 10x-100x พร้อม invariant และเกณฑ์พิสูจน์ เขียน prompt ใหม่แล้วหยุดรอคำยืนยัน",
+          "triggers": [
+            "be delusional กับโจทย์นี้ ขอเวอร์ชัน 10x",
+            "ช่วยยกระดับ prompt นี้ให้โหดขึ้นระดับ 10x-100x"
+          ],
+          "negativeTriggers": [
+            "งานแก้เชิงกลเล็กน้อยหรือแก้คำผิดทั่วไป",
+            "งานที่ต้องทำ minimal patch แบบระมัดระวังโดยไม่เปลี่ยนเป้าหมาย"
+          ]
+        }
+      },
+      "activation": {
+        "allowImplicitInvocation": true
+      },
+      "effectLevel": "read_only",
+      "role": "be_delusional_prompt_escalator",
+      "workflow": [
+        {
+          "phase": "ground",
+          "instruction": "Capture the task and inspect relevant files, benchmarks, git history, or tests read-only so the baseline is real."
+        },
+        {
+          "phase": "escalate",
+          "instruction": "Name the tame ceiling, choose the order-of-magnitude lever on the same axis, lock a hard invariant, and define the proof bar plus honest floor."
+        },
+        {
+          "phase": "rewrite",
+          "instruction": "Write the upgraded prompt in one fenced block, offer in one line to run it now, and stop without executing until the user confirms."
+        }
+      ],
+      "artifacts": [
+        "four-part escalation brief",
+        "upgraded copyable prompt"
+      ],
+      "evidence": [
+        "inspected baseline or labeled assumptions",
+        "order-of-magnitude target and hard invariant",
+        "proof bar, honest floor, and confirmation gate"
+      ],
+      "guardrails": [
+        "Stay strictly read-only and never execute the rewritten prompt or edit files without explicit user approval.",
+        "Push the requested axis by an order of magnitude without bolting on unrelated features or scope creep.",
+        "Never fabricate baseline metrics or benchmarks; label unavailable baselines as unverified.",
+        "Skip escalation for routine mechanical edits or tasks requiring a minimal conservative patch."
+      ],
+      "autonomyProfile": "afk_local"
     }
   ],
   "autonomyProfiles": {
