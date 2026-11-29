@@ -37,6 +37,7 @@ const upstreamCanonical = [
 const spkCore = [
   'ask-me',
   'be-delusional',
+  'deepen-task',
   'guide-me',
   'create-verification-skill',
   'create-formal-verification-skill',

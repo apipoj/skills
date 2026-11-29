@@ -4091,6 +4091,88 @@
         "Skip escalation for routine mechanical edits or tasks requiring a minimal conservative patch."
       ],
       "autonomyProfile": "afk_local"
+    },
+    {
+      "id": "deepen-task",
+      "tier": "core",
+      "origin": {
+        "repository": "apipoj/skills",
+        "skill": "deepen-task"
+      },
+      "sources": {
+        "th": "skills/productivity/deepen-task",
+        "en": "locales/en/skills/productivity/deepen-task"
+      },
+      "locales": {
+        "en": {
+          "displayName": "Deepen Task",
+          "description": "Deepen a task or prompt the way a top professional would using primary sources, named methods, and independent verification, then rewrite it without widening scope.",
+          "shortDescription": "Deepen a task with primary sources and independent checks",
+          "defaultPrompt": "Deepen this task like a top professional using raw primary sources, named methods, and independent verification.",
+          "triggers": [
+            "make this task deeper and more rigorous like a top expert would",
+            "deepen this prompt with primary sources and an independent check"
+          ],
+          "negativeTriggers": [
+            "make the task bigger by adding extra deliverables or new scope",
+            "escalate a quantitative performance target by 10x-100x with be-delusional"
+          ]
+        },
+        "th": {
+          "displayName": "ทำให้โจทย์ลึกขึ้นแบบมืออาชีพ",
+          "description": "ทำให้โจทย์หรือ prompt ลึกขึ้นแบบมืออาชีพตัวจริง โดยเริ่มจากข้อมูลดิบต้นทาง ใช้วิธีและเครื่องมือเฉพาะทาง พร้อมตัวตรวจอิสระที่พิสูจน์ผลได้โดยไม่ขยายขอบเขตงาน",
+          "shortDescription": "ทำให้โจทย์ลึกขึ้นด้วยข้อมูลต้นทางและตัวตรวจอิสระ",
+          "defaultPrompt": "ทำให้โจทย์นี้ลึกขึ้นแบบมืออาชีพ โดยอิงข้อมูลดิบต้นทาง วิธีเฉพาะทาง และตัวตรวจอิสระโดยไม่ขยาย scope",
+          "triggers": [
+            "ช่วยทำให้โจทย์นี้ลึกขึ้นแบบมืออาชีพหน่อย",
+            "งานนี้ยังตื้นไป ช่วยทำให้เข้มข้นขึ้นพร้อมข้อมูลต้นทางและตัวตรวจอิสระ"
+          ],
+          "negativeTriggers": [
+            "ขอเพิ่มฟีเจอร์หรือขยาย scope ของงานให้ใหญ่ขึ้น",
+            "ขอเร่งเป้าหมายตัวเลขขึ้น 10x-100x ด้วย be-delusional"
+          ]
+        }
+      },
+      "activation": {
+        "allowImplicitInvocation": true
+      },
+      "effectLevel": "workspace_write",
+      "role": "deepen_task_workflow",
+      "workflow": [
+        {
+          "phase": "classify",
+          "instruction": "Identify the task and field, then choose Case A (unstarted prompt rewrite only) or Case B (in-progress work to deepen and continue unless a pause boundary applies)."
+        },
+        {
+          "phase": "deepen",
+          "instruction": "Answer the four task-specific questions: expert moves, rawest primary sources, named field-standard methods and tools, and an independent verification that can fail."
+        },
+        {
+          "phase": "rewrite",
+          "instruction": "Return the self-contained rewritten prompt or working brief in one copyable code block without widening goal or scope, plus one line listing assumptions to confirm."
+        },
+        {
+          "phase": "continue",
+          "instruction": "In Case A stop without executing. In Case B pause if goal, scope, or authority changes; otherwise redo the work from raw material, run the independent check, and report what it showed."
+        }
+      ],
+      "artifacts": [
+        "four-part expert depth brief",
+        "self-contained deeper prompt or working brief",
+        "independently verified Case B work when authorized"
+      ],
+      "evidence": [
+        "selected case and assumed field, data, and tools",
+        "primary sources or obtainable substitutes",
+        "independent check definition and Case B result or pause reason"
+      ],
+      "guardrails": [
+        "Deepen the task without widening its goal, scope, or deliverable list.",
+        "Never execute the task or modify files in Case A.",
+        "In Case B pause before any goal/scope change, user-owned decision, spend, access request, Git write, publication, deployment, or irreversible action.",
+        "Never fabricate unavailable primary sources or unrun verification checks."
+      ],
+      "autonomyProfile": "afk_local"
     }
   ],
   "autonomyProfiles": {
