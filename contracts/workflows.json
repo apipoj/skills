@@ -1578,18 +1578,18 @@
       "locales": {
         "en": {
           "displayName": "Guide Me",
-          "description": "Recommend the next best action when the user is unsure what to do next, using current project evidence, relevant web research, and existing SPK skills before implementation.",
-          "shortDescription": "Choose one evidence-backed next action before implementation",
+          "description": "Recommend one evidence-backed next action without implementing it. Use when asked \"what should I do next?\" or \"where do I start?\"; poteto-mode fits implementing an already chosen change.",
+          "shortDescription": "Recommend one evidence-backed next action without implementing it. Use when asked \"what should I do ",
           "defaultPrompt": "I am unsure what to do next. Inspect my context and recommend one concrete next action.",
           "triggers": [
-            "I am stuck and do not know what to do next",
-            "What should I do next with this project?",
-            "Help me decide the next best action before we implement"
+            "What should I do next given this project status?",
+            "I know the goal but I am unsure where to start.",
+            "Which single step would unblock us with the least risk right now?"
           ],
           "negativeTriggers": [
-            "the user already chose a specific change and asks to implement it",
-            "the user requests a full multi-decision interview",
-            "the user asks only for a factual answer"
+            "Implement the chosen timeout fix now — poteto-mode.",
+            "Draw the request path so I can understand it — show-me.",
+            "You lost me; restate your last message — wait-what."
           ]
         },
         "th": {
@@ -1740,16 +1740,18 @@
       "locales": {
         "en": {
           "displayName": "Show Me",
-          "description": "Explain a topic visually with a concise diagram, comparison, map, or focused HTML artifact. Use for visual explanations; use eli5 for a beginner lesson.",
-          "shortDescription": "Explain relationships with one focused visual",
+          "description": "Explain a topic with a compact diagram, comparison or focused HTML artifact. Use when asked \"show me the flow\" or \"draw how this works\"; eli5 fits a beginner lesson and design-options fits UI alternatives.",
+          "shortDescription": "Explain a topic with a compact diagram, comparison or focused HTML artifact. Use when asked \"show me",
           "defaultPrompt": "Explain this topic visually with the smallest useful diagram or local HTML artifact.",
           "triggers": [
-            "Show this workflow as a diagram",
-            "Compare these options visually"
+            "Show me the request flow from the browser to the worker.",
+            "Draw how the two approval flows differ.",
+            "Make a focused HTML explanation of these state transitions."
           ],
           "negativeTriggers": [
-            "the user needs a beginner lesson with a learning target",
-            "the user asks to implement a production UI"
+            "Explain queues from scratch for a complete beginner — eli5.",
+            "Explore three competing dashboard UI directions — design-options.",
+            "Implement the interface from this diagram — poteto-mode."
           ]
         },
         "th": {
@@ -2175,16 +2177,18 @@
       "locales": {
         "en": {
           "displayName": "Wait What",
-          "description": "Stop and re-pitch the last message that did not land — add the missing context, drop the jargon, and use the project's own vocabulary from CONTEXT.md, following CONTEXT-MAP.md when the repo has more than one context.",
-          "shortDescription": "Re-pitch the last message in plain language with the missing context",
+          "description": "Re-explain the last unclear message using missing context and project vocabulary. Use when the user says \"wait, what?\", \"you lost me\" or \"say that again\"; eli5 fits a new beginner lesson.",
+          "shortDescription": "Re-explain the last unclear message using missing context and project vocabulary. Use when the user ",
           "defaultPrompt": "Use wait-what for my current request.",
           "triggers": [
-            "use wait-what",
-            "wait-what workflow"
+            "Wait, what? I lost the thread of that last explanation.",
+            "Say that again with the context you assumed I already knew.",
+            "You lost me at that project term; explain your last point using our vocabulary."
           ],
           "negativeTriggers": [
-            "the user asked a new question instead",
-            "the user selected a narrower skill"
+            "Teach me caching from scratch as a beginner — eli5.",
+            "Draw the flow you just described — show-me.",
+            "What should I do after this explanation? — guide-me."
           ]
         },
         "th": {
@@ -2516,16 +2520,18 @@
       "locales": {
         "en": {
           "displayName": "Wizard",
-          "description": "Author an interactive bash wizard for the steps only a human can perform - provisioning, credentials, CI secrets, dashboards, one-off migrations - then verify it statically and hand it over without running it.",
-          "shortDescription": "Author a bash wizard for human-only setup steps, verify it, and hand it over",
+          "description": "Author and statically check a human-run bash wizard. Use when setup, credentials, CI secrets or cutovers need manual dashboard steps; not for work the agent can perform itself.",
+          "shortDescription": "Author and statically check a human-run bash wizard. Use when setup, credentials, CI secrets or cuto",
           "defaultPrompt": "Use wizard for my current request.",
           "triggers": [
-            "use wizard",
-            "wizard workflow"
+            "Write a bash wizard that walks me through dashboard-only credential setup.",
+            "Give the next developer an interactive script for entering local env values and CI secrets.",
+            "Build a human-run script for the manual stages of our cutover."
           ],
           "negativeTriggers": [
-            "the agent can perform the step itself",
-            "the user selected a narrower skill"
+            "Implement the setup steps you can automate yourself — poteto-mode.",
+            "Tell me which onboarding task to do next — guide-me.",
+            "Diagnose why the current setup script fails — debug."
           ]
         },
         "th": {
@@ -3210,17 +3216,18 @@
       "locales": {
         "en": {
           "displayName": "Check Release",
-          "description": "Run the repository's complete release-readiness gates, inspect version and generated-artifact consistency, and report blockers without publishing.",
-          "shortDescription": "Prove release readiness without publishing",
+          "description": "Check SPK release readiness using complete repository gates and Git/version evidence without publishing. Use when asked if a release is ready or to check before tagging; not for deployment or routine tests.",
+          "shortDescription": "Check SPK release readiness using complete repository gates and Git/version evidence without publish",
           "defaultPrompt": "Run the complete release-readiness check and report blockers.",
           "triggers": [
-            "run the release check",
-            "verify this repository before tagging",
-            "check release readiness"
+            "Is this SPK release ready?",
+            "Check the complete release gates before I tag.",
+            "Run a release-readiness review without publishing."
           ],
           "negativeTriggers": [
-            "the user asks to deploy an approved release",
-            "the user asks only for one focused test"
+            "Deploy this application — deploy.",
+            "Run the tests for this small change — test-changes.",
+            "Create a reusable verifier for this repository — create-verification-skill."
           ]
         },
         "th": {
@@ -3631,17 +3638,18 @@
       "locales": {
         "en": {
           "displayName": "Create Verification Skill",
-          "description": "Create a reusable project-local verifier for task acceptance, tests, specs, or skill behavior. Record executed checks, failure controls, and coverage limits.",
-          "shortDescription": "Build reusable checks for tasks, specs, tests, and skills",
+          "description": "Create a reusable project-local verifier with executed checks and failure controls. Use when asked to build a verification skill for task acceptance, tests, specs, or skill behavior; not a one-off test run.",
+          "shortDescription": "Create a reusable project-local verifier with executed checks and failure controls. Use when asked t",
           "defaultPrompt": "Create a reusable verification skill for this project with evidence, safe cleanup, and an executed proof.",
           "triggers": [
-            "Create a verification skill for this repository",
-            "Build reusable verification for task acceptance, specs, tests, or skills"
+            "Build a reusable verification skill for this project.",
+            "Create an acceptance verifier with evidence and a failure control.",
+            "Make a project-local skill that checks specs and skill behavior."
           ],
           "negativeTriggers": [
-            "the user only asks to run existing tests once",
-            "the user requests only a code review or release check",
-            "model-check retries and leave a reusable verifier"
+            "Run the existing tests once — test-changes.",
+            "Prove this concurrency invariant with a bounded model — create-formal-verification-skill.",
+            "Check whether this SPK release is ready — check-release."
           ]
         },
         "th": {
@@ -3820,16 +3828,18 @@
       "locales": {
         "en": {
           "displayName": "Session retrospective",
-          "description": "Review a coding session and recommend evidence-backed improvements to navigation, checks, standards and tooling without modifying files.",
-          "shortDescription": "Session retrospective",
+          "description": "Review a coding session and rank evidence-backed environment improvements without editing files. Use when asked for a session retro, repeated agent mistakes, or workflow lessons; not a code-correctness review.",
+          "shortDescription": "Review a coding session and rank evidence-backed environment improvements without editing files. Use",
           "defaultPrompt": "Review this coding session and recommend environment improvements without editing files.",
           "triggers": [
-            "use retro",
-            "retro workflow"
+            "Review this coding session for environment improvements.",
+            "Do a read-only retro on the agent mistakes in this conversation.",
+            "What changes to navigation or check wiring would prevent these repeated delays?"
           ],
           "negativeTriggers": [
-            "the user asks to review code correctness",
-            "the user asks to apply environment changes"
+            "Review this diff for code-correctness defects — code-review.",
+            "Implement this agreed workflow change — poteto-mode.",
+            "Diagnose why this test is failing — debug."
           ]
         },
         "th": {
@@ -3984,16 +3994,18 @@
       "locales": {
         "en": {
           "displayName": "Create formal verification skill",
-          "description": "Create a project-local formal verification skill for a code invariant. Map the property to source, run a proof or bounded model check, and verify detection with a broken variant.",
-          "shortDescription": "Create formal verification skill",
+          "description": "Create a project-local invariant verifier with proof bounds and a broken-variant control. Use when asked to prove a code invariant or model event ordering; not for ordinary test coverage.",
+          "shortDescription": "Create a project-local invariant verifier with proof bounds and a broken-variant control. Use when a",
           "defaultPrompt": "Build a reusable formal verifier for a high-impact invariant in this project.",
           "triggers": [
-            "model-check retries and leave a reusable verifier",
-            "generate a formal verification skill to prove this invariant"
+            "Create a verifier that proves retries cannot issue two receipts.",
+            "Build a bounded model checker for this event-order invariant.",
+            "Package a formal proof with a broken implementation control."
           ],
           "negativeTriggers": [
-            "generate a verifier of CLI acceptance examples",
-            "run the existing test suite once"
+            "Create an ordinary acceptance-check skill — create-verification-skill.",
+            "Run current regression tests once — test-changes.",
+            "Diagnose the cause of this production failure — debug."
           ]
         },
         "th": {

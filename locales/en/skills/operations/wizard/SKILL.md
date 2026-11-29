@@ -1,6 +1,6 @@
 ---
 name: wizard
-description: Author an interactive bash wizard for the steps only a human can perform - provisioning, credentials, CI secrets, dashboards, one-off migrations - then verify it statically and hand it over without running it.
+description: Author and statically check a human-run bash wizard. Use when setup, credentials, CI secrets or cutovers need manual dashboard steps; not for work the agent can perform itself.
 ---
 # Wizard
 
@@ -24,50 +24,44 @@ Use it when provisioning infrastructure, setting up credentials or CI secrets, c
 
 **If the agent can do it itself, it should.** This skill is only for steps where a human is genuinely in the loop.
 
-The delightful UX is already solved by `templates/wizard/template.sh` — stage-by-stage progress, confirmation gates, cross-platform URL opening (including WSL), hidden secret entry, idempotent `.env` upserts, `gh secret`/`gh variable` writes, and a closing summary. **Your job is only to scope the procedure and author its stages.** The library above the STAGES marker is identical in every wizard; that consistency is the point. Never hand-edit it.
+The delightful UX is already solved by [template.sh](template.sh) — stage-by-stage progress, confirmation gates, cross-platform URL opening (including WSL), hidden secret entry, idempotent `.env` upserts, `gh secret`/`gh variable` writes, and a closing summary. **Your job is only to scope the procedure and author its stages.** The library above the STAGES marker is identical in every wizard; that consistency is the point. Never hand-edit it.
 
 A wizard is ephemeral by default — built for one run, saved to a scratch or `scripts/` path, deleted when the job is done. Commit it only when the user wants a repeatable setup path that should live in the repo.
 
 ## Complete script parsing
 
-Keep every authored stage and `finish` inside `run_wizard`. Preserve the final
-`run_wizard "$@"; exit` line so Bash parses the entire procedure before its first prompt.
-The library fails on empty EOF, preserves literal saved values, and creates new
-`.env` files with mode 0600 while preserving existing modes and symlink targets.
+Keep every authored stage and `finish` inside `run_wizard`. Preserve the final `run_wizard "$@"; exit` line so Bash parses the entire procedure before its first prompt.
+The library fails on empty EOF, preserves literal saved values, and creates new `.env` files with mode 0600 while preserving existing modes and symlink targets.
 
 ## Workflow
 
-### Step 1: Scope the procedure
+1. **Inventory manual work** — Read existing setup declarations and CI references, or the migration's current and target states, without exposing saved credentials. Verify: every `secrets.*` and `vars.*` reference has a source, destination and secret/public classification, and each migration action has an irreversible/reversible classification.
+2. **Confirm the stage contract** — Show the ordered stages and value names to the user for confirmation before authoring. Verify: their confirmed map names each value's origin, `.env` or CI destination, hidden-entry requirement and any stage that produces no value.
+3. **Map the human journey** — Describe the URL and exact clicks that produce each value, marking any unverified dashboard instruction as a gap. Verify: every confirmed stage has a concrete route from its starting page to its value or observable action result.
+4. **Copy the template** — Copy the sibling [template.sh](template.sh) to the chosen scratch or repository script path without changing the library above the STAGES marker. Verify: the copied library matches the template and its final `run_wizard "$@"; exit` line remains intact.
+5. **Author focused stages** — Replace the example inside `run_wizard` with one focused `stage` per confirmed task, keeping `finish` inside that function and setting `TOTAL_STAGES`. Verify: the stage count matches the ordered map and every URL opens before its value prompt without scrolling away instructions needed for that stage.
+6. **Trace captured values** — Use `ask_secret` for secrets, `write_env` for persisted environment values, and `set_secret` or `set_var` only for required CI names. Verify: every captured value reaches its mapped destination, secret values never appear in output, and each CI name matches the corresponding `secrets.*` or `vars.*` reference.
+7. **Gate consequential stages** — Put `confirm` before every irreversible action and require exact approval for any Git, remote, deployment or destructive effect represented by a stage. Verify: a declined confirmation cannot reach its action, and the human can identify the exact target and payload without printing secret values.
+8. **Check the script statically** — Run `bash -n <script>` without executing the wizard, adding `shellcheck <script>` when available. Verify: fresh command output and exit statuses show the actual syntax/lint result, with unavailable tooling reported as NOT_RUN and no claim of successful setup.
+9. **Hand off the script** — Set `chmod +x <script>` and tell the user its path and run command, keeping it ephemeral unless they requested a repeatable setup path. Verify: the handoff includes static-check results and remaining manual stages; committing a repeatable script or adding its README link stays within separately approved scope.
 
-Work out every manual step the human must take and every value captured along the way. Read the repo first — don't ask cold:
+## Done when
 
-- For setup: `.env`, `.env.example`, `.env.*`, `README`, `docker-compose*`, framework config, and `.github/workflows/*`. Every `secrets.*` / `vars.*` reference is a value the wizard must produce.
-- For a migration or transition: the current state, the target state, and the irreversible actions between them.
+- The user confirmed the ordered stage-to-value map and each secret uses hidden entry.
+- The library is unchanged, all stages and `finish` remain inside `run_wizard`, and `TOTAL_STAGES` matches.
+- `bash -n <script>` ran in this turn with exit 0; `shellcheck` has an actual result or an explicit NOT_RUN gap.
+- The executable script and run instructions are handed to the human without executing it or claiming provisioning succeeded.
 
-Then show the user the ordered list of stages and the values each produces, and confirm. They may add, drop, or reorder.
+## Recovery
 
-**Done when:** every stage is named in order, and for each captured value you know (a) where the human gets it, (b) where it is written (`.env`, a GitHub secret, both, or nowhere — some stages are pure actions), and (c) whether it is secret and therefore needs hidden entry.
-
-### Step 2: Map each stage's journey
-
-For each stage, write the precise path a human follows: which URL to open, what to do there, where the value is shown, which variable it fills — e.g. "Dashboard → Developers → API keys → Reveal test key → copy".
-
-Where you don't actually know the current UI or the exact command, **say so** and ask the user or check the docs. Never invent steps that may not exist.
-
-**Done when:** every stage traces to concrete instructions a stranger could follow.
-
-### Step 3: Author the wizard
-
-Copy `templates/wizard/template.sh` to the target path. Replace the example stage with one `stage` per step, in dependency order. Use the library helpers — `stage`, `say`/`step`, `open_url`, `ask`/`ask_secret`, `write_env`, `set_secret`/`set_var`, `pause`/`confirm` — and set `TOTAL_STAGES` to the number of stages you wrote.
-
-Hold the bar the template sets: open the URL before asking for its value, use `ask_secret` for anything secret, `write_env` every persisted value, `set_secret` only the values CI actually needs, and `confirm` before any irreversible action. Each `stage` clears the screen so only the current step is visible — keep a stage to one focused task so nothing the human needs scrolls away. **Don't touch the library above the marker.**
-
-### Step 4: Verify and hand off
-
-- Run `bash -n <script>`, and `shellcheck` if it is available.
-- `chmod +x <script>`.
-- **Don't run it end to end yourself** — it opens browsers and blocks on human input. Trace it statically instead: every value from step 1 is captured and lands where step 1 said, and every `set_secret` name exactly matches a `secrets.*` reference in CI.
-- Tell the user how to run it. If it is a repeatable setup path, commit it and link it from the README so the next person runs the script instead of asking an AI.
+| Failure | Recovery |
+| --- | --- |
+| The dashboard journey is unknown or no longer matches | Mark the affected stage unverified and obtain current documentation or the user's exact navigation before writing its clicks. |
+| A CI value has no known origin or destination | Trace its `secrets.*` or `vars.*` consumer and resolve the missing mapping before authoring its capture stage. |
+| Syntax or lint fails | Repair only authored stages using the reported diagnostic and rerun the failing static check without launching the wizard. |
+| The copied library differs from the template | Restore the library from the sibling template and reapply only stage edits below the STAGES marker. |
+| `shellcheck` is unavailable | Report lint as NOT_RUN and hand off only the syntax and value-flow evidence actually obtained. |
+| A stage would reveal a secret or perform an unapproved effect | Remove the value from output, use hidden entry, and withhold the consequential action until exact approval covers its target and payload. |
 
 ## Autonomy Profile
 
@@ -75,8 +69,8 @@ Hold the bar the template sets: open the URL before asking for its value, use `a
 
 ## Evidence Receipt
 
-Return `spk.evidence/v1` with the stage-to-value map, the script path, the `bash -n` and `shellcheck`
-results, what was verified statically, risks, and next action.
+Return `spk.evidence/v1` with the stage-to-value map, the script path, the `bash -n` and `shellcheck` results, what was verified statically, risks, and next action.
+Read the complete fresh static-check output and exit statuses before claiming script validation; static checks do not prove that a human completed the procedure.
 
 ## Guardrails
 
@@ -85,3 +79,8 @@ results, what was verified statically, risks, and next action.
 - Never hand-edit the library above the STAGES marker.
 - Confirm before every irreversible stage in the generated script.
 - Report evidence gaps instead of guessing at a dashboard's current UI.
+- Do not commit, push, create a PR, deploy, or perform another Git, remote, or destructive write without separate exact approval for the current target and payload of that effect.
+
+## Upstream Discipline
+
+Read the [pinned upstream source](UPSTREAM.md) for the manual-stage design and helper contract. The response rules, effect boundaries, and approval and evidence requirements above take precedence over upstream instructions that conflict with them.

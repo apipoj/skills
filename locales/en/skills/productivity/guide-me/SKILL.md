@@ -1,11 +1,11 @@
 ---
 name: guide-me
-description: Recommend the next best action when the user is unsure what to do next, using current project evidence, relevant web research, and existing SPK skills before implementation.
+description: Recommend one evidence-backed next action without implementing it. Use when asked "what should I do next?" or "where do I start?"; poteto-mode fits implementing an already chosen change.
 ---
 
 # Guide Me
 
-Help a user who knows their situation but not their next move. Give one concrete, evidence-backed action they can take or authorize next. This is a read-only decision aid; a clear request to implement an already chosen change belongs to `poteto-mode` or `start`.
+Help a user who knows their situation but not their next move. Give one concrete, evidence-backed action they can take or authorize next. This is a read-only decision aid; for a clear request to implement an already chosen change, tell the user `poteto-mode` or `start` fits.
 
 ## Response Rules
 
@@ -23,11 +23,30 @@ When a decision or confirmation is needed, use the host's structured choice prom
 
 ## Workflow
 
-1. Identify the user's goal, current state, constraints, and the decision they are trying to make. Read the conversation and available project files or connected context before asking for facts the agent can inspect. Keep facts, assumptions, and user-owned choices distinct.
-2. Check the host's available skill list or the installed plugin skill descriptions before suggesting a workflow; use the repository roster only when working in this source repo. Use an existing skill when it fits; do not invent a command. `start` handles a chosen task, while `asking` can resolve a genuinely complex decision tree. Recommend `ask-me` only when the user wants a one-decision-at-a-time interview.
-3. Search the web when changing external facts could alter the next action, such as current APIs, regulations, pricing, product options, or recent developments. Prefer primary sources, check dates, cite the claims used, and label inference. If search is unavailable, state the freshness gap. Do not browse merely to decorate a recommendation that local evidence already supports.
-4. If one material user-owned decision still blocks a sound recommendation, ask the smallest question with a recommended default and wait. For several interdependent decisions that block advice, use the `asking` approach to ask the settled frontier in rounds. Avoid a full interview when a safe, reversible next action is already clear.
-5. Recommend exactly one next action. State what to do first, why it is the best move now, what observable result would show progress, and which existing skill fits if one does. Mention a material alternative only if its tradeoff could change the user's choice. If evidence is insufficient, make the next action a specific fact-finding step.
+1. **Locate the decision** — Read the conversation and available project or connected context to identify the user's goal, current state and constraints. Verify: the decision names the desired outcome and separates observed facts, reversible assumptions and user-owned choices without asking for inspectable facts.
+2. **Check workflow fit** — Inspect the host's available skill list or installed plugin descriptions, using this repository's roster only when working here. Verify: every recommended skill appears in that roster; tell the user `start` fits a chosen task, `asking` fits complex interdependent decisions, or `ask-me` fits an explicitly requested one-decision-at-a-time interview.
+3. **Resolve freshness risk** — Search current primary sources only when changing external facts such as APIs, regulations, prices or product options could change the next action. Verify: each externally dependent claim has a dated source and citation, inference is labeled, and unavailable research is an explicit freshness gap.
+4. **Resolve the blocking choice** — Ask the smallest material user-owned question with a recommended default and wait only when a sound recommendation depends on its answer. Verify: the answer resolves the named scope, risk, cost or success tradeoff; otherwise a safe reversible next action needs no interview, and several dependent choices warrant telling the user `asking` fits.
+5. **Select one next action** — Choose the action with the strongest evidence for progress toward the user's goal, using a specific fact-finding step when evidence is insufficient. Verify: the recommendation states what to do first, why now and the observable result that would show progress, with an alternative only when its tradeoff could change the choice.
+6. **Deliver bounded advice** — Give the recommendation with supporting evidence, material assumptions or gaps and the matching confirmed skill when relevant. Verify: the response contains exactly one next action and any skill is offered as a fit for the user without starting another workflow or changing files, Git state or external systems.
+
+## Done when
+
+- Exactly one concrete next action advances the stated goal within the user's constraints.
+- Its rationale cites inspected project evidence or current primary sources where freshness matters.
+- The first step has an observable progress signal and material assumptions or gaps are explicit.
+- Any suggested skill was found in the available roster and no implementation or external action occurred.
+
+## Recovery
+
+| Failure | Recovery |
+| --- | --- |
+| The goal is clear but project state is missing | Make the recommendation a specific read-only inspection that will distinguish the plausible next actions. |
+| A changing external fact cannot be checked | State the freshness gap and recommend verifying that fact before a decision that depends on it. |
+| A suggested skill is absent from the available roster | Drop that skill name and describe the direct next action, or select a confirmed skill whose description fits. |
+| One user-owned tradeoff changes the recommendation | Ask the single material question with a recommended default and wait before giving dependent advice. |
+| Several options seem equally useful | Compare them against the user's constraints and choose the cheapest reversible action that yields evidence to separate them. |
+| The user asks to execute the recommendation | Identify the matching workflow and its authority boundary; do not treat advice as permission to implement or act externally. |
 
 ## Autonomy Profile
 
@@ -36,6 +55,7 @@ When a decision or confirmation is needed, use the host's structured choice prom
 ## Evidence Receipt
 
 Give the recommendation in plain language with the project or web evidence that supports it, the first observable step, the matching existing skill when relevant, and any material assumption or gap. Do not expose an internal schema.
+Before claiming project state verified, run the applicable read-only proving command in this turn and inspect its full output and exit status; an advice-only response must not imply that the recommended work has been completed.
 
 ## Guardrails
 
