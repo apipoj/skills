@@ -72,17 +72,18 @@
       "locales": {
         "en": {
           "displayName": "Start",
-          "description": "Choose the smallest SPK workflow when the user has not selected one.",
-          "shortDescription": "Choose the smallest SPK workflow when the user has not selected one.",
+          "description": "Route a request to the smallest SPK workflow. Use when asked which skill fits or where to start; follow an explicitly selected skill directly.",
+          "shortDescription": "Route a request to the smallest SPK workflow. Use when asked which skill fits or where to start; fol",
           "defaultPrompt": "Start my current request with the simplest safe workflow.",
           "triggers": [
-            "not sure which SPK workflow fits this task",
-            "just get this done the simplest safe way possible"
+            "Which SPK skill should I use to turn this idea into a working feature?",
+            "I am unsure where to start with this repo; pick the next useful workflow.",
+            "Help me choose a workflow for this project without walking me through the whole roster."
           ],
           "negativeTriggers": [
-            "the request is outside this workflow",
-            "the user selected a narrower skill",
-            "the user already names a specific SPK workflow to use"
+            "Review the current diff for regressions — code-review.",
+            "Diagnose why the checkout endpoint returns 500 — debug.",
+            "Implement the pagination fix in the supplied plan — poteto-mode."
           ]
         },
         "th": {
@@ -229,16 +230,18 @@
       "locales": {
         "en": {
           "displayName": "Ask With Docs",
-          "description": "Interview one decision at a time to sharpen a plan or design while updating project vocabulary and durable rationale.",
-          "shortDescription": "Stateful decision interview with docs",
+          "description": "Interview one decision at a time and capture glossary terms and ADR rationale. Use when asked to sharpen a plan while keeping project docs current; not for a questionnaire someone else will answer.",
+          "shortDescription": "Interview one decision at a time and capture glossary terms and ADR rationale. Use when asked to sha",
           "defaultPrompt": "Use ask-with-docs for my current request.",
           "triggers": [
-            "use ask-with-docs",
-            "ask-with-docs workflow"
+            "Interview me about this plan one decision at a time and update our glossary as we settle terms.",
+            "Sharpen this design with me and keep the durable trade-offs in ADRs.",
+            "Help resolve our workflow decisions while keeping CONTEXT.md in sync with my answers."
           ],
           "negativeTriggers": [
-            "the request is outside this workflow",
-            "the user selected a narrower skill"
+            "Put these questions in a document for our supplier to answer — to-questionnaire.",
+            "Ask me the whole settled question frontier in one batch without document updates — asking.",
+            "Refine these glossary definitions directly without a plan interview — domain-modeling."
           ]
         },
         "th": {
@@ -464,16 +467,18 @@
       "locales": {
         "en": {
           "displayName": "Setup",
-          "description": "Configure this repo for the engineering skills — set up its issue tracker, triage vocabulary, domain docs, and split-zone artifact routing. Run once before first use of the other engineering skills.",
-          "shortDescription": "Configure issue tracking, domain docs, and artifact routing",
+          "description": "Configure repository tracker, triage labels, domain docs, and artifact routing. Use when setting up engineering skills or changing repo policy; use doctor for installation checks.",
+          "shortDescription": "Configure repository tracker, triage labels, domain docs, and artifact routing. Use when setting up ",
           "defaultPrompt": "Use setup for my current request.",
           "triggers": [
-            "use setup",
-            "setup workflow"
+            "Set up this repository for the engineering skills with GitHub Issues and our existing labels.",
+            "Switch our repository policy from GitHub Issues to local markdown tickets.",
+            "Configure domain docs and artifact routing while preserving our existing CLAUDE.md."
           ],
           "negativeTriggers": [
-            "the request is outside this workflow",
-            "the user selected a narrower skill"
+            "Check whether SPK is installed correctly — doctor.",
+            "Load the existing project conventions for this session — load-project.",
+            "Create a guided bash wizard for credentials I must configure myself — wizard."
           ]
         },
         "th": {
@@ -856,16 +861,18 @@
       "locales": {
         "en": {
           "displayName": "Wayfinder",
-          "description": "Chart decision tickets for a large foggy effort and resolve them one by one until the path is clear.",
-          "shortDescription": "Decision map for foggy large work",
+          "description": "Map a large unclear effort into decision tickets. Use when work spans sessions, the route is foggy, or an existing map needs its next decision resolved; not for splitting a settled spec into build tasks.",
+          "shortDescription": "Map a large unclear effort into decision tickets. Use when work spans sessions, the route is foggy, ",
           "defaultPrompt": "Use wayfinder for my current request.",
           "triggers": [
-            "use wayfinder",
-            "wayfinder workflow"
+            "This migration spans many sessions and we do not know the route; chart a decision map.",
+            "Take the next unblocked decision on our existing wayfinder map.",
+            "Map the open questions for this large effort and separate fog from out-of-scope work."
           ],
           "negativeTriggers": [
-            "the request is outside this workflow",
-            "the user selected a narrower skill"
+            "Turn this settled spec into implementation tickets — to-tickets.",
+            "Find the official API limits and save a cited note — research.",
+            "Make a rough interactive artifact so we can decide on its behavior — prototype."
           ]
         },
         "th": {
@@ -1098,17 +1105,18 @@
       "locales": {
         "en": {
           "displayName": "Research",
-          "description": "Investigate a question using external, primary web sources — not this repository's own knowledge — and store the findings in a cited research doc with verifiable citations.",
-          "shortDescription": "Cited primary-source research notes",
+          "description": "Investigate external primary sources and save cited findings. Use when asked to research API facts, verify current docs, or compare external evidence; not for answers already in the repo or wiki.",
+          "shortDescription": "Investigate external primary sources and save cited findings. Use when asked to research API facts, ",
           "defaultPrompt": "Use research for my current request.",
           "triggers": [
-            "look up current best practices for this from external sources",
-            "search the web and write up findings with citations"
+            "Check the official API docs for pagination guarantees and save a cited research note.",
+            "Research current primary sources on this protocol and explain the evidence conflicts.",
+            "Compare the vendors’ official retention policies with links supporting every finding."
           ],
           "negativeTriggers": [
-            "the request is outside this workflow",
-            "the user selected a narrower skill",
-            "the answer already lives in this repository or its wiki"
+            "What does our repository wiki say about authentication? — ask-project.",
+            "Clarify what Customer means in our existing domain glossary — domain-modeling.",
+            "Interview me to decide the retry policy and capture the rationale — ask-with-docs."
           ]
         },
         "th": {
@@ -1176,16 +1184,18 @@
       "locales": {
         "en": {
           "displayName": "Domain Modeling",
-          "description": "Build and refine the project's ubiquitous language, stress-test terms on edge cases, and record durable decisions. Fires when discussing codebase terminology, writing or editing CONTEXT.md, or recording an ADR.",
-          "shortDescription": "Ubiquitous language and ADRs",
+          "description": "Sharpen domain terms and record durable decisions. Use when terminology conflicts, CONTEXT.md needs refining, or an ADR needs rationale; not for merely reading the glossary or implementing a rename.",
+          "shortDescription": "Sharpen domain terms and record durable decisions. Use when terminology conflicts, CONTEXT.md needs ",
           "defaultPrompt": "Use domain-modeling for my current request.",
           "triggers": [
-            "we keep using this term inconsistently across the codebase",
-            "let's write this decision down in CONTEXT.md"
+            "We use Customer and Account inconsistently; sharpen the definitions in our glossary.",
+            "Stress-test whether an Order can be partially cancelled and update CONTEXT.md.",
+            "Record why we chose event sourcing over a mutable order record if it warrants an ADR."
           ],
           "negativeTriggers": [
-            "the request is outside this workflow",
-            "the user selected a narrower skill"
+            "What does the existing glossary say an Order is? — ask-project.",
+            "Interview me about product scope and capture the decisions in docs — ask-with-docs.",
+            "Implement the approved Customer rename across the codebase — implement-spec."
           ]
         },
         "th": {
@@ -2330,17 +2340,18 @@
       "locales": {
         "en": {
           "displayName": "Design Options",
-          "description": "Explore multiple genuinely distinct interface directions, compare them with realistic content, and record an approved design before production implementation.",
-          "shortDescription": "Compare distinct UI directions before coding",
+          "description": "Compare distinct UI directions in local mockups. Use when asked to \"show design options\", explore visual alternatives, or improve a screen before choosing a direction; not for implementing an approved design.",
+          "shortDescription": "Compare distinct UI directions in local mockups. Use when asked to \"show design options\", explore vi",
           "defaultPrompt": "Create distinct design directions for this interface and recommend one.",
           "triggers": [
-            "show multiple UI directions",
-            "run a design shotgun",
-            "explore visual alternatives before implementation"
+            "Show me three distinct directions for the billing dashboard before we code it.",
+            "I do not like this onboarding UI; give me visual alternatives to compare.",
+            "Build a local design comparison board for the account settings screen."
           ],
           "negativeTriggers": [
-            "the user already approved a precise design for implementation",
-            "the task has no visual or interaction-design component"
+            "Implement the exact approved settings layout — implement-spec.",
+            "Build a rough logic spike to test queue behavior — prototype.",
+            "Split the agreed feature spec into implementation tickets — to-tickets."
           ]
         },
         "th": {
@@ -2416,17 +2427,18 @@
       "locales": {
         "en": {
           "displayName": "Safe Deployment",
-          "description": "Deploy an explicitly approved revision to a named environment, verify smoke and user-visible behavior, and preserve a tested rollback path.",
-          "shortDescription": "Deploy with approval, smoke tests, and rollback",
+          "description": "Deploy an approved revision to a named environment with smoke checks and rollback readiness. Use when asked to release to staging or production; use check-release for readiness only.",
+          "shortDescription": "Deploy an approved revision to a named environment with smoke checks and rollback readiness. Use whe",
           "defaultPrompt": "Prepare a deployment plan for the named environment and stop for approval.",
           "triggers": [
-            "deploy this revision",
-            "ship to staging or production",
-            "run deployment smoke tests"
+            "Deploy revision abc123 to staging after showing the exact deployment intent.",
+            "Release this immutable build to production with smoke checks and separately approved rollback.",
+            "Prepare the deployment preflight and bound approval for the named production project."
           ],
           "negativeTriggers": [
-            "the user asks only for release-readiness checks",
-            "the target environment or revision is unknown"
+            "Assess whether this branch is ready to release without deploying — check-release.",
+            "Open a PR for the reviewed release changes — pr.",
+            "Investigate the health endpoint failure before choosing a fix — debug."
           ]
         },
         "th": {
@@ -2582,18 +2594,18 @@
       "locales": {
         "en": {
           "displayName": "Pull Request",
-          "description": "Prepare a focused pull request from reviewed changes, verify the exact diff and checks, and require approval before any push or remote write.",
-          "shortDescription": "Prepare and safely open a pull request",
+          "description": "Prepare a reviewed diff for a pull request with exact write approval. Use when asked to prepare, open, or update a PR; use task-to-pr to implement a ticket through CI.",
+          "shortDescription": "Prepare a reviewed diff for a pull request with exact write approval. Use when asked to prepare, ope",
           "defaultPrompt": "Prepare this change as a pull request and stop before remote writes.",
           "triggers": [
-            "prepare a pull request",
-            "open a PR for these reviewed changes",
-            "update the current PR"
+            "Prepare a PR title and body for these reviewed changes without publishing.",
+            "Open a pull request from this reviewed branch after showing me the exact write intent.",
+            "Update the current PR description and push the reviewed commit with exact approval."
           ],
           "negativeTriggers": [
-            "the user asks only for code review",
-            "the change is unverified or its intended file scope is unknown",
-            "the user wants one task implemented, tested, reviewed, and delivered end to end"
+            "Take ticket #82 from implementation through browser QA and green CI to a merge-ready PR — task-to-pr.",
+            "Review this branch for correctness before delivery — code-review.",
+            "Check release readiness without opening a pull request — check-release."
           ]
         },
         "th": {
@@ -2672,18 +2684,18 @@
       "locales": {
         "en": {
           "displayName": "Task to PR",
-          "description": "Take one identified task from source to a tested, independently reviewed pull request ready for human merge, including local browser QA for user-visible changes, without repeated approval prompts.",
-          "shortDescription": "Autonomously take one task through local browser QA to a ready PR",
+          "description": "Take one identified task to a tested, reviewed PR with local browser QA and CI repair. Use when asked to take a ticket to a merge-ready PR; use pr for an existing reviewed diff.",
+          "shortDescription": "Take one identified task to a tested, reviewed PR with local browser QA and CI repair. Use when aske",
           "defaultPrompt": "Take this identified task autonomously through local browser QA and CI to a pull request ready for human merge.",
           "triggers": [
-            "take this task to a pull request",
-            "implement this ticket end to end",
-            "finish or repair this existing pull request"
+            "Take issue #82 in apipoj/skills to a tested PR ready for human merge.",
+            "Implement this one ticket, run browser QA, publish its PR, and repair in-scope CI failures.",
+            "Resume PR #114 for the identified checkout task and take it to READY_FOR_HUMAN_MERGE."
           ],
           "negativeTriggers": [
-            "the user asks only for local implementation without pull-request delivery",
-            "the user asks only to prepare a pull request from already reviewed changes",
-            "the request combines several independent tickets"
+            "Prepare a pull request body from my already reviewed diff — pr.",
+            "Implement this fix locally without publishing a PR — poteto-mode.",
+            "Turn this broad feature discussion into an engineering plan — plan."
           ]
         },
         "th": {

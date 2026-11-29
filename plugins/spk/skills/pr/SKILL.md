@@ -1,6 +1,6 @@
 ---
 name: pr
-description: Prepare a focused pull request from reviewed changes, verify the exact diff and checks, and require approval before any push or remote write.
+description: Prepare a reviewed diff for a pull request with exact write approval. Use when asked to prepare, open, or update a PR; use task-to-pr to implement a ticket through CI.
 disable-model-invocation: true
 ---
 
@@ -25,9 +25,7 @@ to prepare or open a pull request.
 
 ## PR body
 
-Write this body during prepare-only and again when opening a PR after approval.
-Skip preambles. Keep prose brief. Use the user's domain language from `CONTEXT.md`
-when that file exists.
+Write this body during prepare-only and again when opening a PR after approval. Skip preambles. Keep prose brief. Use the user's domain language from `CONTEXT.md` when that file exists.
 
 ```markdown
 ## Summary
@@ -74,8 +72,7 @@ submitForm
   navigateToSession
 ```
 
-- Show UI structure as a component tree, including state and module boundaries
-  that matter:
+- Show UI structure as a component tree, including state and module boundaries that matter:
 
 ```tsx
 <SessionPage>(apps / example / src / routes / session.tsx);
@@ -103,8 +100,7 @@ sequenceDiagram
     Daemon-->>UI: stream result
 ```
 
-- Use `diff` when the point is what changes and the surrounding shape already
-  exists. Match the diff shape to the topic.
+- Use `diff` when the point is what changes and the surrounding shape already exists. Match the diff shape to the topic.
 
 For a component change:
 
@@ -154,8 +150,7 @@ For a state or control-flow change:
 +  invalidate cache
 ```
 
-- Show the whole block when most of it is new, when omitted context would hide
-  ownership or order, or when the user needs a copyable target shape:
+- Show the whole block when most of it is new, when omitted context would hide ownership or order, or when the user needs a copyable target shape:
 
 ```ts
 function expandSkill(command: string): string {
@@ -164,66 +159,67 @@ function expandSkill(command: string): string {
 }
 ```
 
-Place each visual next to the short text it supports. Keep only the calls, files,
-props, states, and boundaries needed to answer the current question. You may use
-one of these, you may use several, it is unlikely you will use all of them.
+Place each visual next to the short text it supports. Keep only the calls, files, props, states, and boundaries needed to answer the current question. You may use one of these, you may use several, it is unlikely you will use all of them.
 
 ### Evidence
 
 Concrete evidence that the change works. Show a before and after.
 
-Screenshots are S-tier when the environment is set up for it and the change is
-visual.
+Screenshots are S-tier when the environment is set up for it and the change is visual.
 
-Execution-based evidence is A-tier. Test results, console output. Show the exact
-test that now fails and passes, using pseudocode.
+Execution-based evidence is A-tier. Test results, console output. Show the exact test that now fails and passes, using pseudocode.
 
 ### Merge Danger
 
-Describe whether it is a one-way or two-way door. You can walk back through
-two-way doors, but not one-way doors. A PR that is cheap to roll back is lower
-risk. Changes that involve destructive actions or hard-to-reverse decisions are
-one-way doors.
+Describe whether it is a one-way or two-way door. You can walk back through two-way doors, but not one-way doors. A PR that is cheap to roll back is lower risk. Changes that involve destructive actions or hard-to-reverse decisions are one-way doors.
 
-The blast radius is the potential impact or scope of the changes introduced by
-this PR. Consider all possibilities. Examples are layout shift, breakages for
-consumers, mobile responsiveness.
+The blast radius is the potential impact or scope of the changes introduced by this PR. Consider all possibilities. Examples are layout shift, breakages for consumers, mobile responsiveness.
 
 ## Workflow
 
-1. **Prepare-only by default.** Inspect branch, remote, dirty/untracked files, diff,
-   outgoing commits, review result, gates, and repository authentication. Resolve the
-   exact GitHub repository from the selected remote URL and repository guidance. In a
-   fork, never let a CLI infer the fork parent as the PR target: bind an explicit
-   repository selector such as `GH_REPO=<owner/repo>` or `--repo <owner/repo>` to every
-   GitHub read and write, then verify the returned repository. Produce a conventional
-   title, the PR body template above, exact candidate paths, and safety findings.
-   Do not stage or write locally/remotely in this mode.
-2. **Resolve requested writes.** If the user asked to commit, push, open, or update a
-   pull request, enumerate exact paths, commit message, outgoing commits, remote/ref,
-   repository API operations, title/body digest, and force mode.
-3. **Verify.** Secret-scan the exact proposed staged diff and run required gates.
-   Missing auth or failed gates produces `BLOCKED`, not a reduced-safety workflow.
-4. **Bind intent.** Canonicalize the proposed write object with stable key ordering and
-   use its complete 64-character lowercase SHA-256 hex digest as `intent_digest`.
-5. **Request approval.** Show the intent — target, paths, commits, commands — then ask
-   through the host's structured choice prompt if one is available; otherwise present a
-   numbered list. Label the approving option with the real target, such as
-   `Push → origin/feat-x, open PR`; never label it only `Approve`. This gate is `confirm`:
-   a click on that option or a plain affirmative both count. A question, a change request,
-   an affirmative inside a quote or code block, and any answer given before the intent was
-   shown do not. Without approval, return the envelope below and stop. Do not delegate a
-   mutating step.
-6. **Resume and revalidate.** Recompute branch state, file list, outgoing commits,
-   title/body, commands, auth, and digest immediately before writing. Any drift invalidates
-   the approval; show the new intent and ask again. One approval authorizes one intent and
-   never carries to the next gate or to a retry after any change.
-7. **Execute exact intent.** Delegate to an available PR worker or run sequentially.
-   Pass the approved intent and token. Stage only listed paths, commit only if listed,
-   push only the approved ref, then perform only listed API writes. After approval, write
-   the same PR body template used in prepare-only.
-8. **Verify outcome.** Report commit SHA, remote ref, pull-request URL, and CI state.
-   CI repairs are a new change and require a new approval if they write or push.
+1. **Inspect the candidate** — Inspect branch, remote, dirty/untracked paths, outgoing commits, review, gates, and auth in prepare-only mode. Verify: the candidate paths and returned repository match the explicit selector without staging or writing.
+2. **Draft the PR** — Produce the conventional title and Summary, Evidence, and Merge Danger body for the reviewed change. Verify: the body shows actual before/after proof and describes reversibility and blast radius.
+3. **Enumerate requested effects** — List only requested paths, message, outgoing commits, remote/ref, API operations, title/body digest, and force mode. Verify: the proposed write object contains every effect and prepare-only still performs none.
+4. **Prove readiness** — Secret-scan the exact proposed staged diff and run required gates before claiming readiness. Verify: fresh command output and exit statuses in this turn show passing required gates and a clean scan, or status is `BLOCKED`.
+5. **Bind the payload** — Canonicalize the complete proposed write object with stable key ordering. Verify: `intent_digest` is the complete 64-character lowercase SHA-256 hex digest of that object.
+6. **Obtain exact approval** — Apply the confirm protocol below only after displaying the target, paths, commits, and commands. Verify: a qualifying approving response follows the shown intent or the workflow stops with `NEEDS_USER_INPUT`.
+7. **Revalidate the envelope** — Reinspect branch state, paths, outgoing commits, title/body, commands, auth, and digest immediately before writing. Verify: the recomputed intent matches the approved envelope exactly; any drift requires a new approval.
+8. **Execute the envelope** — Perform only the approved staging, optional commit, push, and API writes through the bounded worker or sequential execution. Verify: the staged paths, resulting commit/ref, and PR body match the approved intent.
+9. **Read publication state** — Inspect the returned commit, remote ref, PR URL, and CI state. Verify: the URL belongs to the explicitly selected repository and CI results refer to the published head.
+
+## Execution details
+
+### Prepare-only by default
+
+Inspect branch, remote, dirty/untracked files, diff, outgoing commits, review result, gates, and repository authentication. Resolve the exact GitHub repository from the selected remote URL and repository guidance. In a fork, never let a CLI infer the fork parent as the PR target: bind an explicit repository selector such as `GH_REPO=<owner/repo>` or `--repo <owner/repo>` to every GitHub read and write, then verify the returned repository. Produce a conventional title, the PR body template above, exact candidate paths, and safety findings. Do not stage or write locally/remotely in this mode.
+
+### Resolve requested writes
+
+If the user asked to commit, push, open, or update a pull request, enumerate exact paths, commit message, outgoing commits, remote/ref, repository API operations, title/body digest, and force mode.
+
+### Verify
+
+Secret-scan the exact proposed staged diff and run required gates. Missing auth or failed gates produces `BLOCKED`, not a reduced-safety workflow.
+
+### Bind intent
+
+Canonicalize the proposed write object with stable key ordering and use its complete 64-character lowercase SHA-256 hex digest as `intent_digest`.
+
+### Request approval
+
+Show the intent — target, paths, commits, commands — then ask through the host's structured choice prompt if one is available; otherwise present a numbered list. Label the approving option with the real target, such as `Push → origin/feat-x, open PR`; never label it only `Approve`. This gate is `confirm`: a click on that option or a plain affirmative both count. A question, a change request, an affirmative inside a quote or code block, and any answer given before the intent was shown do not. Without approval, return the envelope below and stop. Do not delegate a mutating step.
+
+### Resume and revalidate
+
+Recompute branch state, file list, outgoing commits, title/body, commands, auth, and digest immediately before writing. Any drift invalidates the approval; show the new intent and ask again. One approval authorizes one intent and never carries to the next gate or to a retry after any change.
+
+### Execute exact intent
+
+Delegate to an available PR worker or run sequentially. Pass the approved intent and token. Stage only listed paths, commit only if listed, push only the approved ref, then perform only listed API writes. After approval, write the same PR body template used in prepare-only.
+
+### Verify outcome
+
+Report commit SHA, remote ref, pull-request URL, and CI state. CI repairs are a new change and require a new approval if they write or push.
 
 ## Approval Protocol
 
@@ -243,8 +239,25 @@ consumers, mobile responsiveness.
 }
 ```
 
-`intent_digest` stays in the envelope as the drift detector: recompute and compare it
-before writing, not as something the user has to type.
+`intent_digest` stays in the envelope as the drift detector: recompute and compare it before writing, not as something the user has to type.
+
+## Done when
+
+- Prepare-only has a conventional title, complete PR body, exact candidate paths, and safety findings without mutation.
+- Required gates and the secret scan have fresh commands, full output, and exit statuses from this turn before readiness is claimed.
+- Any requested write has exact approval for the freshly revalidated intent; unapproved effects remain pending.
+- After approved execution, observed commit/ref, repository-bound PR URL, and head-specific CI state are reported with deliberately unstaged paths.
+
+## Recovery
+
+| Failure | Recovery |
+| --- | --- |
+| The fork target differs from the returned repository | Stop before writing and resolve the selected remote and repository guidance; bind the corrected explicit selector to all reads and writes. |
+| Authentication is missing or a required gate fails | Return BLOCKED with the failing command and evidence; do not weaken the scan, gate, or approval protocol. |
+| Files, outgoing commits, title/body, or commands drift after approval | Invalidate the approval and show the complete updated intent before obtaining a new confirmation. |
+| A candidate path contains unrelated user changes | Leave it unstaged and narrow the proposed path set; do not include unrelated content in the PR. |
+| CI fails after publication | Report the failing head and check; any repair that writes or pushes needs a new exact approval. |
+| A push or API write has an uncertain result | Inspect the actual remote ref and PR before proposing another operation; bind any changed retry intent to new approval. |
 
 ## Autonomy Profile
 
@@ -252,8 +265,7 @@ before writing, not as something the user has to type.
 
 ## Evidence Receipt
 
-Return `spk.evidence/v1` with mode, approval digest, paths, commit/ref, pull-request URL,
-commands and gate results, deliberately unstaged files, risks, and next action.
+Return `spk.evidence/v1` with mode, approval digest, paths, commit/ref, pull-request URL, commands and gate results, deliberately unstaged files, risks, and next action.
 
 ## Guardrails
 
@@ -266,9 +278,4 @@ commands and gate results, deliberately unstaged files, risks, and next action.
 
 ## Credits
 
-PR body template is a selective port of mattpocock/skills `skills/in-progress/pr`
-at `c55ee46073ed923f86ce59a5eb3b6d895095d1b7` (2026-09-18). That skill credits
-Dex Horthy and HumanLayer `show-me`
-(https://github.com/humanlayer/skills/blob/main/plugins/show-me/skills/show-me/SKILL.md).
-This is not a wholesale merge of upstream `in-progress`. Prepare-only, approval,
-secret-scan, and dirty-main rules in this file stay in force.
+PR body template is a selective port of mattpocock/skills `skills/in-progress/pr` at `c55ee46073ed923f86ce59a5eb3b6d895095d1b7` (2026-09-18). That skill credits Dex Horthy and HumanLayer `show-me` (https://github.com/humanlayer/skills/blob/main/plugins/show-me/skills/show-me/SKILL.md). This is not a wholesale merge of upstream `in-progress`. Prepare-only, approval, secret-scan, and dirty-main rules in this file stay in force.

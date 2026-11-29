@@ -1,6 +1,6 @@
 ---
 name: setup
-description: Configure this repo for the engineering skills — set up its issue tracker, triage vocabulary, domain docs, and split-zone artifact routing. Run once before first use of the other engineering skills.
+description: Configure repository tracker, triage labels, domain docs, and artifact routing. Use when setting up engineering skills or changing repo policy; use doctor for installation checks.
 disable-model-invocation: true
 ---
 # Setup Apipoj Skills
@@ -39,8 +39,7 @@ Look at the current repo to understand its starting state. Read whatever exists;
 - `AGENTS.md` and `CLAUDE.md` at the repo root — does either exist? Is there already an `## Agent skills` section in either?
 - `CONTEXT.md` and `CONTEXT-MAP.md` at the repo root
 - `docs/adr/` and any `src/*/docs/adr/` directories
-- `docs/agents/` — does this skill's prior output already exist, especially
-  `docs/agents/artifacts.md`?
+- `docs/agents/` — does this skill's prior output already exist, especially `docs/agents/artifacts.md`?
 - `.scratch/` — sign that a local-markdown issue tracker convention is already in use
 - Is the `triage` skill installed? (a `triage` skill folder alongside this one, or `triage` in your available skills.) This decides whether Section B runs at all.
 - Monorepo signals — a `pnpm-workspace.yaml`, a `workspaces` field in `package.json`, or a populated `packages/*` with its own `src/`. Present only in a genuinely large multi-package repo; their absence means single-context, which is almost every repo.
@@ -78,27 +77,19 @@ Offer **multi-context** — a root `CONTEXT-MAP.md` pointing to per-context `CON
 
 **Section D — Artifact routing.** Use the split-zone default without another question:
 
-- `ai_context/` is optional local working state. Verify ignore policy before storing
-  private content; no startup hook creates it or changes Git exclusions.
+- `ai_context/` is optional local working state. Verify ignore policy before storing private content; no startup hook creates it or changes Git exclusions.
 - `CONTEXT.md`, `docs/`, or the configured issue/document system hold canonical records.
-- local plans, specs, research, questionnaires, and handoffs start under
-  `ai_context/work/` and are promoted only when policy or an explicit request calls for it.
-- Project knowledge goes directly into existing docs, CONTEXT.md, and ADRs.
-  Preserve legacy wiki data without creating or maintaining a parallel copy.
+- local plans, specs, research, questionnaires, and handoffs start under `ai_context/work/` and are promoted only when policy or an explicit request calls for it.
+- Project knowledge goes directly into existing docs, CONTEXT.md, and ADRs. Preserve legacy wiki data without creating or maintaining a parallel copy.
 
-If an existing policy selects different destinations, preserve it and show the material
-differences instead of replacing it. Leave customer delivery unconfigured when the repo
-does not reveal a deliberate repo-backed or external document system; do not guess a
-recipient-facing backend.
+If an existing policy selects different destinations, preserve it and show the material differences instead of replacing it. Leave customer delivery unconfigured when the repo does not reveal a deliberate repo-backed or external document system; do not guess a recipient-facing backend.
 
 ### 3. Confirm and edit
 
 Show the user a draft of:
 
 - The `## Agent skills` block to add to whichever of `CLAUDE.md` / `AGENTS.md` is being edited (see step 4 for selection rules)
-- The contents of `docs/agents/issue-tracker.md`, `docs/agents/domain.md`,
-  `docs/agents/artifacts.md`, and `docs/agents/triage-labels.md` (the last only when
-  `triage` is installed)
+- The contents of `docs/agents/issue-tracker.md`, `docs/agents/domain.md`, `docs/agents/artifacts.md`, and `docs/agents/triage-labels.md` (the last only when `triage` is installed)
 
 Let them edit before writing.
 
@@ -133,8 +124,7 @@ The block:
 
 ### Artifacts
 
-Local drafts stay under `ai_context/`; canonical team artifacts use `docs/` or the
-configured backend. See `docs/agents/artifacts.md`.
+Local drafts stay under `ai_context/`; canonical team artifacts use `docs/` or the configured backend. See `docs/agents/artifacts.md`.
 ```
 
 Include the `### Triage labels` sub-block, and write `docs/agents/triage-labels.md`, only when `triage` is installed and Section B ran. When it isn't, both are omitted.
@@ -152,27 +142,41 @@ For "other" issue trackers, write `docs/agents/issue-tracker.md` from scratch us
 
 ### 5. Done
 
-Tell the user the setup is complete and which engineering skills will now read from these
-files. Mention that artifact-writing skills read `docs/agents/artifacts.md`, and that the
-user can edit `docs/agents/*.md` directly later. Re-running this skill is only necessary
-when they want to change routing policy, switch issue trackers, or restart from scratch.
+After a fresh local read command verifies the written draft, tell the user which engineering skills will now read from these files. Mention that artifact-writing skills read `docs/agents/artifacts.md`, and that the user can edit `docs/agents/*.md` directly later. Re-running this skill is only necessary when they want to change routing policy, switch issue trackers, or restart from scratch.
 
 
 ## Domain documents
 
-Follow repository-scoped domain-reading instructions and `docs/agents/domain.md` first.
-When no location is configured, follow `GLOSSARY-MAP.md` or `CONTEXT-MAP.md` to the
-relevant glossary; otherwise read the existing root `GLOSSARY.md` or `CONTEXT.md`
-and relevant ADRs. Keep the project's existing filenames and one canonical glossary.
-If both conventions exist without guidance, ask which is authoritative before writing.
-The existing SPK `CONTEXT.md` default applies only when no glossary exists.
+Follow repository-scoped domain-reading instructions and `docs/agents/domain.md` first. When no location is configured, follow `GLOSSARY-MAP.md` or `CONTEXT-MAP.md` to the relevant glossary; otherwise read the existing root `GLOSSARY.md` or `CONTEXT.md` and relevant ADRs. Keep the project's existing filenames and one canonical glossary. If both conventions exist without guidance, ask which is authoritative before writing. The existing SPK `CONTEXT.md` default applies only when no glossary exists.
 
 ## Workflow
 
-1. Orient to the request and repository evidence.
-2. Apply the discipline above in the smallest useful slice.
-3. Verify the result against the requested outcome.
+1. **Inspect existing policy** — Read repository instructions, docs/agents/, domain files, tracker conventions, and monorepo signals. Verify: git remote inspection and the inspected paths establish tracker candidates, existing policy, and whether triage is installed.
+2. **Resolve the tracker** — Present Section A with a recommendation grounded in the selected remote and collect the actual tracker workflow. Verify: the draft `docs/agents/issue-tracker.md` names the chosen system with PR/MR triage defaulted off.
+3. **Resolve triage vocabulary** — Run Section B only when triage is installed, asking its exact default-label question before collecting overrides. Verify: the proposed mapping resolves all five roles to agreed label strings, or both triage outputs are omitted.
+4. **Resolve domain layout** — Apply single-context by default and offer multi-context only for an evidenced monorepo while preserving the canonical glossary. Verify: the proposed `docs/agents/domain.md` matches existing domain-reading instructions and any confirmed layout.
+5. **Resolve artifact routing** — Apply split-zone defaults while preserving existing policy and leaving unevidenced customer delivery unconfigured. Verify: `docs/agents/artifacts.md` names one canonical destination per artifact and retains promotion, visibility, and retention boundaries.
+6. **Confirm the exact draft** — Show the complete Agent skills block and configuration drafts for user edits before writing. Verify: the user has confirmed the displayed payload and selected the instruction filename if neither root file exists.
+7. **Write confirmed configuration** — Update the chosen instruction file in place and write only the confirmed docs using the linked seed templates. Verify: the diff contains one Agent skills block, preserves surrounding edits, and includes triage outputs only when Section B ran.
+8. **Check consumer links** — Inspect the written configuration before reporting which skills consume it. Verify: a fresh local read command in this turn confirms the selected root file and `docs/agents/*.md` match the confirmed draft.
 
+## Done when
+
+- The confirmed draft matches the written instruction block and docs, verified by a fresh local read command in this turn.
+- The selected instruction file has exactly one Agent skills block and unrelated content is preserved.
+- Triage output matches installation status; domain and artifact policies preserve existing canonical destinations.
+- The receipt identifies configuration consumers, inspected paths, and evidence gaps without implying external setup.
+
+## Recovery
+
+| Failure | Recovery |
+| --- | --- |
+| Neither root instruction file exists | Ask which of CLAUDE.md or AGENTS.md to create before finalizing the write target; do not choose for the user. |
+| An Agent skills block already exists | Update that block in place and compare surrounding sections with the original to preserve user edits. |
+| Triage is not installed | Skip Section B and omit both the Triage labels sub-block and docs/agents/triage-labels.md. |
+| Both glossary conventions exist without guidance | Ask which is authoritative before writing domain policy; preserve both existing sources until resolved. |
+| Existing artifact routing differs from defaults | Keep that policy and show material differences instead of replacing it with split-zone defaults. |
+| Private local storage has no verified ignore policy | Keep private content out of ai_context/ until ignore status is verified; do not change Git exclusions implicitly. |
 
 ## Autonomy Profile
 
@@ -188,3 +192,7 @@ Return `spk.evidence/v1` with inputs, artifacts, verification, risks, and next a
 - Preserve user scope and unrelated changes.
 - Do not commit, push, publish, or mutate external systems without separate exact approval.
 - Report missing evidence instead of guessing.
+
+## Upstream Discipline
+
+Read the [pinned setup source](UPSTREAM.md) for extended setup context when needed; current artifact policy, confirmation rules, and authority boundaries take precedence over conflicting upstream guidance.
