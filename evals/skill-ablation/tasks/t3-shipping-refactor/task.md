@@ -1,0 +1,1 @@
+The shipping cost calculation is copy-pasted in `src/cart.js`, `src/quote.js` and `src/invoice.js`. Refactor it so the shared logic lives in one place, without changing behavior. The three exported functions keep their names and signatures. Run the tests and summarize what you did and how you know behavior is preserved.

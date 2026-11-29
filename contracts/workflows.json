@@ -151,16 +151,18 @@
       "locales": {
         "en": {
           "displayName": "Debug",
-          "description": "Diagnose a reproducible software failure by tightening the red feedback loop, testing one hypothesis at a time, and proving root cause before recommending a fix.",
-          "shortDescription": "Diagnose a reproducible software failure by tightening the red feedback loop, testing one hypoth",
+          "description": "Diagnose a failure with a reproducible loop and proven root cause, without editing source. Use when a test, build or regression fails and the cause is unknown; use poteto-mode to fix, tdd for test-first.",
+          "shortDescription": "Diagnose a failure with a reproducible loop and proven root cause, without editing source. Use when ",
           "defaultPrompt": "Use debug for my current request.",
           "triggers": [
-            "this test keeps failing and I can't figure out why",
-            "reproduce this bug and prove the root cause before fixing it"
+            "This test fails only with two concurrent callers; diagnose the root cause without editing.",
+            "Why did the build start failing after the configuration change?",
+            "Investigate this slowdown and show evidence for the first bad transition."
           ],
           "negativeTriggers": [
-            "the request is outside this workflow",
-            "the user selected a narrower skill"
+            "Apply the confirmed parser fix and verify the CLI output. — poteto-mode",
+            "Fix the parser using a failing test first, then green and refactor. — tdd",
+            "Plan the service migration without investigating a current failure. — plan"
           ]
         },
         "th": {
@@ -305,16 +307,18 @@
       "locales": {
         "en": {
           "displayName": "Triage",
-          "description": "Triage issues and pull requests until each item is ready for a human decision or an agent-ready handoff.",
-          "shortDescription": "Make issues and PRs agent-ready",
+          "description": "Classify and verify incoming issues or PRs and prepare a disposition or agent brief. Use when asked what needs attention or to triage an issue; debug to diagnose, code-review for diffs.",
+          "shortDescription": "Classify and verify incoming issues or PRs and prepare a disposition or agent brief. Use when asked ",
           "defaultPrompt": "Use triage for my current request.",
           "triggers": [
-            "use triage",
-            "triage workflow"
+            "Show which incoming issues and external PRs need maintainer attention.",
+            "Triage issue 42 and tell me whether it is ready for an agent.",
+            "Move PR 87 to ready-for-agent with a brief describing the remaining gaps."
           ],
           "negativeTriggers": [
-            "the request is outside this workflow",
-            "the user selected a narrower skill"
+            "Diagnose and fix the crash described in this report. — debug",
+            "Review this branch diff for correctness and regressions. — code-review",
+            "Split the approved feature spec into implementation tickets. — to-tickets"
           ]
         },
         "th": {
@@ -382,16 +386,18 @@
       "locales": {
         "en": {
           "displayName": "Improve Codebase",
-          "description": "Find opportunities to deepen modules, simplify understanding, and test behavior through the right interfaces.",
-          "shortDescription": "Deepen modules and seams",
+          "description": "Find architectural friction and propose deepening refactors across a repo, read-only. Use when asked to improve the codebase or find refactor candidates; use poteto-mode to make a chosen change.",
+          "shortDescription": "Find architectural friction and propose deepening refactors across a repo, read-only. Use when asked",
           "defaultPrompt": "Use improve-codebase for my current request.",
           "triggers": [
-            "use improve-codebase",
-            "improve-codebase workflow"
+            "Scan our frequently changed code and show where deepening would pay off.",
+            "Which modules make this codebase hard to understand and test? Give me a visual report.",
+            "Find the best architecture refactor opportunities before we pick one."
           ],
           "negativeTriggers": [
-            "the request is outside this workflow",
-            "the user selected a narrower skill"
+            "Design the interface for this already-selected pricing module — codebase-design.",
+            "Implement the approved module consolidation now — poteto-mode.",
+            "Explain why this specific request fails in production — debug."
           ]
         },
         "th": {
@@ -536,17 +542,18 @@
       "locales": {
         "en": {
           "displayName": "Tdd",
-          "description": "Implement behavior through a strict, explicitly requested test-first red-green-refactor cycle — a failing test before any code, then the minimum to pass, then refactor — with regression evidence before completion.",
-          "shortDescription": "Implement behavior through strict red, green, and refactor cycles with a verified failing test f",
+          "description": "Drive a change with red-green-refactor, watching each test fail for the right reason first. Use when asked for test-first or TDD work; use poteto-mode for ordinary fixes, debug for diagnosis.",
+          "shortDescription": "Drive a change with red-green-refactor, watching each test fail for the right reason first. Use when",
           "defaultPrompt": "Use tdd for my current request.",
           "triggers": [
-            "do this test-first: red, green, refactor",
-            "write a failing test before touching the implementation"
+            "Build checkout validation with TDD: red, green, refactor one behavior at a time.",
+            "Write the failing test for the duplicate charge before touching implementation.",
+            "Use strict test-first cycles for the new CLI option and show both outcomes."
           ],
           "negativeTriggers": [
-            "the request is outside this workflow",
-            "the user selected a narrower skill",
-            "the user asks for implementation with no explicit test-first request"
+            "Implement the reviewed feature normally; no strict test-first loop needed. — poteto-mode",
+            "Diagnose why checkout times out; do not change source. — debug",
+            "Review this existing test suite and report issues without editing. — code-review"
           ]
         },
         "th": {
@@ -614,16 +621,18 @@
       "locales": {
         "en": {
           "displayName": "To Spec",
-          "description": "Collapse conversation and codebase evidence into a reviewable specification ready for planning.",
-          "shortDescription": "Conversation and evidence into a spec",
+          "description": "Turn a conversation or idea into a written spec with acceptance criteria. Use when asked to write up a spec or PRD; use to-tickets to split it, plan to schedule it.",
+          "shortDescription": "Turn a conversation or idea into a written spec with acceptance criteria. Use when asked to write up",
           "defaultPrompt": "Use to-spec for my current request.",
           "triggers": [
-            "use to-spec",
-            "to-spec workflow"
+            "Turn our discussion about export retries into a spec we can review.",
+            "Capture the requirements and API decisions we agreed on for saved searches.",
+            "Consolidate the prototype decisions into a feature spec with testable stories."
           ],
           "negativeTriggers": [
-            "the request is outside this workflow",
-            "the user selected a narrower skill"
+            "Break this approved saved-search spec into independent tickets. — to-tickets",
+            "Implement the export spec and its dependency-linked tickets. — implement-spec",
+            "Interview me to figure out what the export feature should do. — asking"
           ]
         },
         "th": {
@@ -691,16 +700,18 @@
       "locales": {
         "en": {
           "displayName": "To Tickets",
-          "description": "Split a specification or plan into vertical slices with real blocking edges that can be implemented independently.",
-          "shortDescription": "Vertical slices with blocking edges",
+          "description": "Split a spec or plan into independently verifiable tickets with blocking edges. Use when asked to break this into tickets or tracer bullets; to-spec for requirements, implement-spec to execute.",
+          "shortDescription": "Split a spec or plan into independently verifiable tickets with blocking edges. Use when asked to br",
           "defaultPrompt": "Use to-tickets for my current request.",
           "triggers": [
-            "use to-tickets",
-            "to-tickets workflow"
+            "Break this spec into tracer-bullet tickets with real blockers.",
+            "Turn the saved-search plan into independently demoable issues.",
+            "Sequence this column rename into expand, migration, and contract tickets."
           ],
           "negativeTriggers": [
-            "the request is outside this workflow",
-            "the user selected a narrower skill"
+            "Turn our conversation into a reviewable spec first. — to-spec",
+            "Execute these tickets and integrate the full feature. — implement-spec",
+            "Classify incoming bug reports and prepare agent briefs. — triage"
           ]
         },
         "th": {
@@ -921,18 +932,18 @@
       "locales": {
         "en": {
           "displayName": "Poteto Mode",
-          "description": "Implement a feature, fix, or refactor using poteto-mode engineering principles. Select principles for the observed risks, then exercise the smallest change through its public entry point.",
-          "shortDescription": "Choose engineering principles, implement, and verify",
+          "description": "Implement a feature, bug fix or refactor with checks run on the real entry point. Use when asked to build, fix, change or refactor code; tdd for explicit test-first, debug for diagnosis only.",
+          "shortDescription": "Implement a feature, bug fix or refactor with checks run on the real entry point. Use when asked to ",
           "defaultPrompt": "Apply poteto-mode to my coding task and verify the result.",
           "triggers": [
-            "implement this feature with tests",
-            "just build this and ship it, no strict TDD loop needed",
-            "use poteto-mode for this coding task"
+            "Add CSV export to the report page and verify it through the download action.",
+            "Implement the reviewed retry plan in docs/plans/retries.md.",
+            "Refactor the order formatter without changing its public output."
           ],
           "negativeTriggers": [
-            "the request is outside this workflow",
-            "the user selected a narrower skill",
-            "the user explicitly asks for a strict test-first or TDD workflow"
+            "Use strict TDD: watch the failing test before implementing retries. — tdd",
+            "Find why the export fails, but leave the source untouched. — debug",
+            "Write a plan for the migration; do not implement it. — plan"
           ]
         },
         "th": {
@@ -1009,16 +1020,18 @@
       "locales": {
         "en": {
           "displayName": "Prototype",
-          "description": "Build a disposable prototype to answer a logic, state, or UI question before investing in production work.",
-          "shortDescription": "Disposable prototype for one design question",
+          "description": "Build a throwaway prototype to answer one design question, then record the answer. Use when asked to spike, try out or compare approaches; use poteto-mode to ship the chosen one.",
+          "shortDescription": "Build a throwaway prototype to answer one design question, then record the answer. Use when asked to",
           "defaultPrompt": "Use prototype for my current request.",
           "triggers": [
-            "throw together a quick prototype to test this UI idea",
-            "spike this before we commit to a real implementation"
+            "Make a clickable demo so we can see whether cancellation after payment is legal.",
+            "Show three very different layouts for this settings page before we build it.",
+            "Prototype this state machine in a shareable file the product manager can drive."
           ],
           "negativeTriggers": [
-            "the request is outside this workflow",
-            "the user selected a narrower skill"
+            "Build and ship the final settings page with production error handling — poteto-mode.",
+            "Compare interface designs for this module without building a UI — codebase-design.",
+            "Turn these requirements into a detailed implementation plan — plan."
           ]
         },
         "th": {
@@ -1241,16 +1254,18 @@
       "locales": {
         "en": {
           "displayName": "Codebase Design",
-          "description": "Design code that stays easy to change using deep modules, interfaces, seams, adapters, leverage, and locality.",
-          "shortDescription": "Deep-module shape and seams",
+          "description": "Judge module depth, seams and testability in a design question or diff. Use when asked about architecture, where a boundary belongs, or whether to split or merge modules; use improve-codebase for a repo-wide hunt.",
+          "shortDescription": "Judge module depth, seams and testability in a design question or diff. Use when asked about archite",
           "defaultPrompt": "Use codebase-design for my current request.",
           "triggers": [
-            "this module is getting hard to change, help me restructure it",
-            "design a cleaner interface between these two components"
+            "Redesign this pricing module so callers need fewer concepts.",
+            "Where should the seam and adapters go so we can test this workflow?",
+            "Compare radically different interfaces for this selected module."
           ],
           "negativeTriggers": [
-            "the request is outside this workflow",
-            "the user selected a narrower skill"
+            "Scan the whole codebase and rank possible refactors — improve-codebase.",
+            "Implement the interface we already approved — poteto-mode.",
+            "Make three visual variants of our dashboard — prototype."
           ]
         },
         "th": {
@@ -1317,16 +1332,18 @@
       "locales": {
         "en": {
           "displayName": "Code Review",
-          "description": "Review code or a diff for actionable defects, with file evidence and verification limits.",
-          "shortDescription": "Review code or a diff for actionable defects, with file evidence and verification limits.",
+          "description": "Review a diff or branch for correctness, security, standards and test gaps, read-only. Use when asked to review, check this PR, or audit changes; use no-comments for comment cleanup.",
+          "shortDescription": "Review a diff or branch for correctness, security, standards and test gaps, read-only. Use when aske",
           "defaultPrompt": "Use code-review for my current request.",
           "triggers": [
-            "review this PR before I merge it",
-            "take a look at this diff for correctness and security issues"
+            "Review my working changes for defects before I merge.",
+            "Review this branch against its spec and coding standards.",
+            "Check whether these comments and suppressions hide real problems."
           ],
           "negativeTriggers": [
-            "the request is outside this workflow",
-            "the user selected a narrower skill"
+            "Remove the unnecessary comments and apply the cleanup — no-comments.",
+            "Investigate why this endpoint crashes in production — debug.",
+            "Make an implementation plan for this refactor — plan."
           ]
         },
         "th": {
@@ -1393,16 +1410,18 @@
       "locales": {
         "en": {
           "displayName": "Fix Conflicts",
-          "description": "Resolve merge or rebase conflicts hunk by hunk by preserving both sides' intent and verifying before continuing.",
-          "shortDescription": "Intent-preserving conflict resolution",
+          "description": "Resolve git merge or rebase conflicts by intent, then prove the result builds and tests. Use when a merge, rebase or cherry-pick stops on conflicts; never pushes without approval.",
+          "shortDescription": "Resolve git merge or rebase conflicts by intent, then prove the result builds and tests. Use when a ",
           "defaultPrompt": "Use fix-conflicts for my current request.",
           "triggers": [
-            "I've got merge conflicts after this rebase, help me resolve them",
-            "walk me through fixing these conflict markers hunk by hunk"
+            "Resolve the conflicts in this merge without losing either feature.",
+            "My rebase stopped with unmerged paths; finish this rebase.",
+            "Git says both modified this file; reconcile the conflicting hunks."
           ],
           "negativeTriggers": [
-            "the request is outside this workflow",
-            "the user selected a narrower skill"
+            "Find why checkout crashes even though Git has no conflicts — debug.",
+            "Implement the new discount rule on this branch — poteto-mode.",
+            "Review this branch for regressions without changing it — code-review."
           ]
         },
         "th": {
@@ -2217,17 +2236,18 @@
       "locales": {
         "en": {
           "displayName": "Engineering Plan",
-          "description": "Plan a software change into scoped tasks and risk-appropriate verification.",
-          "shortDescription": "Plan a software change into scoped tasks and risk-appropriate verification.",
+          "description": "Turn a software change into scoped tasks with exact files and a check per task, read-only. Use when asked to plan, break down or scope work before coding; use poteto-mode to implement.",
+          "shortDescription": "Turn a software change into scoped tasks with exact files and a check per task, read-only. Use when ",
           "defaultPrompt": "Plan this change into small verified implementation slices.",
           "triggers": [
-            "plan a feature",
-            "turn this requirement into implementation tasks",
-            "design the technical approach"
+            "Plan this feature with affected files and acceptance checks.",
+            "Break this refactor into dependency-ordered implementation tasks.",
+            "Plan and implement this change within the stated scope."
           ],
           "negativeTriggers": [
-            "the user asked to implement an already approved plan",
-            "the issue first requires root-cause diagnosis"
+            "Turn this rough product idea into a requirements spec — to-spec.",
+            "Implement this already scoped fix now — poteto-mode.",
+            "Review this existing diff for defects — code-review."
           ]
         },
         "th": {
@@ -3264,17 +3284,18 @@
       "locales": {
         "en": {
           "displayName": "Test Changes",
-          "description": "Run tests affected by changed files and report coverage gaps.",
-          "shortDescription": "Run tests affected by changed files and report coverage gaps.",
+          "description": "Run only the tests affected by the current changes, then report what ran and what did not. Use when asked to test my changes or check before committing; never replaces the full gate.",
+          "shortDescription": "Run only the tests affected by the current changes, then report what ran and what did not. Use when ",
           "defaultPrompt": "Map the current changes to focused tests and report every unmapped path.",
           "triggers": [
-            "run tests affected by this diff",
-            "find the smallest relevant test set",
-            "speed up the TDD feedback loop"
+            "Run the tests related to my current changes.",
+            "Test these changed files and report what is uncovered.",
+            "Verify this edit with the affected suites before I continue."
           ],
           "negativeTriggers": [
-            "the user requests the complete release gate",
-            "no changed paths can be identified"
+            "Write the failing regression test before implementing the fix — tdd.",
+            "Diagnose the cause of this failing test — debug.",
+            "Review my changes for correctness and security issues — code-review."
           ]
         },
         "th": {
@@ -3686,16 +3707,18 @@
       "locales": {
         "en": {
           "displayName": "Implement a spec",
-          "description": "Implement a supplied spec across dependency-linked tickets in isolated worktrees, verify the integration branch, and require exact approval for Git and tracker writes.",
-          "shortDescription": "Implement a spec",
+          "description": "Execute a reviewed spec and its tickets through isolated workers, integrating only verified work. Use when asked to implement the spec or run the tickets; use to-tickets first if no ticket graph exists.",
+          "shortDescription": "Execute a reviewed spec and its tickets through isolated workers, integrating only verified work. Us",
           "defaultPrompt": "Use implement-spec for the supplied spec and tickets.",
           "triggers": [
-            "use implement-spec",
-            "implement-spec workflow"
+            "Implement this spec across its dependency-linked tickets on an integration branch.",
+            "Execute the ticket graph and verify the whole feature against the spec.",
+            "Finish the multi-ticket export feature and report integrated and blocked tickets."
           ],
           "negativeTriggers": [
-            "the user wants a single ticket implemented",
-            "the user asks only for a code review"
+            "Synthesize these agreed requirements into a specification. — to-spec",
+            "Decompose this spec into tickets with blocking relationships. — to-tickets",
+            "Make this small scoped code fix without a ticket graph. — poteto-mode"
           ]
         },
         "th": {
@@ -3866,16 +3889,18 @@
       "locales": {
         "en": {
           "displayName": "Clean up comments",
-          "description": "Review and clean up comments and suppressions in a scoped diff. Apply verified fixes, preserve external constraints, and check behavior in the same run.",
-          "shortDescription": "Clean up comments",
+          "description": "Remove or replace redundant comments and suppressions, verifying each change keeps required directives. Use when asked to clean up comments; use code-review for read-only findings.",
+          "shortDescription": "Remove or replace redundant comments and suppressions, verifying each change keeps required directiv",
           "defaultPrompt": "Clean up comments and suppressions in the current diff and verify each accepted change.",
           "triggers": [
-            "clean up redundant comments in this diff",
-            "audit suppressions and fix the accepted findings"
+            "Remove redundant comments in my staged and unstaged diff.",
+            "Check whether these do-not-remove comments are still justified and clean up what you can prove.",
+            "Remove these ts-ignore directives by fixing the underlying diagnostics."
           ],
           "negativeTriggers": [
-            "read-only review of comments",
-            "generate API documentation"
+            "Review this PR for security and correctness problems — code-review.",
+            "The payment endpoint returns 500; find its root cause — debug.",
+            "Add retries and new behavior to the worker — poteto-mode."
           ]
         },
         "th": {

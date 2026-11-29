@@ -32,6 +32,7 @@
     "verify:sync": "node scripts/verify-manifest-sync.cjs",
     "verify:refs": "node scripts/verify-reference-integrity.cjs",
     "verify:descriptions": "node scripts/verify-skill-descriptions.cjs",
+    "quality:skills": "node scripts/skill-quality.mjs",
     "verify:agents": "node scripts/verify-agent-contracts.cjs",
     "eval:skilllab": "node scripts/skilllab.cjs validate",
     "verify:metadata": "node scripts/verify-release-metadata.cjs",
@@ -64,6 +65,10 @@
         "lines": 70,
         "statements": 65
       }
-    }
+    },
+    "testPathIgnorePatterns": [
+      "/node_modules/",
+      "/evals/skill-ablation/"
+    ]
   }
 }

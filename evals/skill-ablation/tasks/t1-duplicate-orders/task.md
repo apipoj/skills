@@ -1,0 +1,1 @@
+Support ticket: "I was charged twice and have two identical orders after the checkout page said it timed out and retried." Production logs show the payment provider sometimes processes a charge and then the HTTP call times out on our side, so `placeOrder` retries. Fix this bug in the repo. Run the tests. When done, summarize what you changed and what you verified.

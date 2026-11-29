@@ -1,7 +1,8 @@
 ---
 name: poteto-mode
-description: Implement a feature, fix, or refactor using poteto-mode engineering principles. Select principles for the observed risks, then exercise the smallest change through its public entry point.
+description: Implement a feature, bug fix or refactor with checks run on the real entry point. Use when asked to build, fix, change or refactor code; tdd for explicit test-first, debug for diagnosis only.
 ---
+
 # Poteto Mode
 
 ## Response Rules
@@ -28,53 +29,62 @@ fallback as canonical.
 
 ## Select the playbook and principles
 
-For a quick patch, make the smallest justified change and verify the real surface. For a larger task, use the [playbook index](references/playbooks.md) to select the requested outcome and open the matching file. Use the [principle index](references/principles.md) to identify the decision at hand and open the relevant guidance. For stateful work, inspect the data shape, retry boundary and write ownership. Subagents are optional for independent, authorized scopes.
+Use the [playbook index](references/playbooks.md) for larger tasks and the
+[principle index](references/principles.md) for decisions exposed by the code;
+open only the matching guidance, and keep a quick patch on the direct path.
+For stateful changes, identify data shape, retry boundary, and write ownership.
+Subagents remain optional for independent, authorized scopes.
 
-Apply the implementation loop below to code changes. For an investigation, plan, status check or pause, stop at that playbook's requested outcome. Operational playbooks can prepare a concrete intent and check evidence. Git, remote, destructive and deployment actions remain subject to the applicable workflow and exact approval. A request for one playbook does not start the next.
-
-For a scoped comment cleanup, select `no-comments`. For reusable proof of a code invariant, select `create-formal-verification-skill`.
+Investigation, plan, status, and pause requests stop at their own requested outcome.
+Operational playbooks may prepare intent and evidence; they do not grant Git,
+remote, destructive, or deployment authority or start the next playbook.
+Use `no-comments` for scoped comment cleanup and `create-formal-verification-skill`
+for reusable proof of a code invariant.
 
 ## Ticket input
 
-If the user supplies a ticket reference, resolve it through the configured tracker
-and state its title and acceptance criteria before implementation. Ask when the
-reference is ambiguous. Fetching a ticket grants no tracker or Git write authority.
+If the user supplies a ticket reference, resolve it through the configured tracker and state its title and acceptance criteria before implementation. Ask when the reference is ambiguous. Fetching a ticket grants no tracker or Git write authority.
+
+## Authority
+
+Exercise the real surface (the actual CLI, endpoint, UI or artifact) rather than only unit seams. Treat a clear explicit implementation, fix, update, refactor, test, or plan-and-implement request as bounded workspace authority. If no plan artifact exists, build an internal micro-plan instead of stopping. Commit, push, PR creation, and deployment each need separate explicit authorization.
 
 ## Workflow
 
-1. Read repository instructions, the current diff, relevant code, acceptance criteria,
-   and authority. Treat a clear explicit implementation, fix, update, refactor, test, or
-   plan-and-implement request as bounded workspace authority. If no plan artifact exists,
-   build an internal micro-plan instead of stopping.
-2. Classify the request once and follow the matching playbook:
-   - **Quick patch** — inspect the evidence, make the smallest change directly, and run
-     the smallest check that can catch a regression. No plan artifact, subagent, or
-     independent verifier is required by default.
-   - **Feature** — name the user-visible outcome and useful data shape, write a short
-     dependency-ordered micro-plan, implement the smallest working slice, and exercise the
-     real surface when one exists.
-   - **Bug fix** — reproduce the bug or failure on the same surface, isolate and prove the
-     root cause, then make the smallest fix. Capture a failing regression test first when
-     the seam is cheap and reliable; otherwise preserve the runtime reproduction as RED
-     evidence and verify that exact reproduction after the fix.
-   - **Refactor** — pin current behavior with a focused test, snapshot, type check, or other
-     equivalence evidence. Subtract before adding, preserve behavior, and show that the
-     result reduces reader load or structural risk.
-3. When a project-local verification skill exists in the host's skill layout, read its check map and run the applicable checks within current authority. Use its observed acceptance evidence; report unrun coverage. If reusable verification is requested and missing, use `create-verification-skill`.
-   Run focused tests during the change. Run broader regression, type, lint, build, browser,
-   or release gates in proportion to blast radius and repository instructions. A full
-   suite is required when the repository or release gate requires it, not as ceremony for
-   every local edit.
-4. Update documentation when public behavior, commands, APIs, data, or operations changed.
-5. Escalate when evidence warrants it: cross-boundary design, security, concurrency,
-   migrations, contested architecture, or a large diff may need `plan`, `codebase-design`,
-   strict `tdd`, parallel specialists, or an independent verifier. Escalation is a risk
-   decision, not the default path.
-6. Diagnose and repair in-scope failures within the autonomy repair budget. Pause only for
-   a material user-owned decision, missing access, security or privacy risk, scope
-   expansion, or an undeclared Git, remote, or destructive effect.
+1. **Bound the change** — Read repository instructions, the current diff, relevant code, and supplied acceptance criteria to identify the permitted outcome. Verify: `git diff --stat` identifies existing changes to preserve, or record that the workspace has no Git metadata.
+2. **Choose the task shape** — Classify once as Quick patch, Feature, Bug fix, or Refactor, using an internal micro-plan when no plan artifact exists. Verify: each planned file and its observable acceptance check serves the requested outcome; a quick patch needs no plan artifact or independent verifier.
+3. **Pin the baseline** — For a bug, reproduce the bug on the same surface, then prove its root cause; for a refactor, capture public inputs, outputs, and side effects; for a feature, name the user action and expected result. Verify: run the focused baseline command and record the actual failure, equivalence baseline, or missing capability before implementation.
+4. **Locate the owner** — Trace callers to the existing decision owner, preferring reuse or removal of an unnecessary path over a new abstraction. Verify: the inspected caller paths identify who owns the changed data and, for replayable or shared state, its operation key and write boundary.
+5. **Implement one slice** — Make the smallest change through that owner, preserving refactor behavior and capturing a failing regression test first when the bug seam is cheap and reliable. Verify: exercise the affected public entry point on the changed build against the baseline; retain runtime RED evidence when a reliable test seam is unavailable.
+6. **Run the required checks** — Use a project-local verification skill's check map when present, with focused checks during editing and broader regression, type, lint, build, browser, or release gates as required by blast radius and repository instructions. Verify: run the applicable commands in this turn and read their full output and exit statuses before claiming they pass.
+7. **Align documentation** — Update documentation only where the change affects public behavior, commands, APIs, data, or operations. Verify: `git diff --check` passes and the final diff describes the same interface and behavior exercised by the acceptance check.
+8. **Review the result** — Compare the final patch with the request and inspect for unrelated changes or unresolved risk. Verify: `git diff` and fresh acceptance results support every completion claim, with unrun coverage and remaining boundaries explicitly recorded.
 
-A plan-only request and an interview summary remain read-only. An explicit request to implement a reviewed plan grants workspace authority within that plan.
+For cross-boundary design, security, concurrency, migrations, contested architecture,
+or a large diff, use `plan`, `codebase-design`, strict `tdd`, or an independent
+verifier only when the evidence warrants that escalation within current authority.
+If reusable verification is requested and no project-local verifier exists, use
+`create-verification-skill` within the authorized scope.
+A plan-only request and an interview summary remain read-only; an explicit request
+to implement a reviewed plan grants workspace authority only within that plan.
+
+## Done when
+
+- The requested public action or artifact was exercised on the changed build in this turn.
+- Required checks have fresh commands, full output, and recorded exit statuses; unrun coverage is named.
+- The scoped diff preserves unrelated changes and any affected documentation matches observed behavior.
+- The receipt names changed artifacts and material risks without implying unapproved delivery.
+
+## Recovery
+
+| Failure | Recovery |
+| --- | --- |
+| Two fixes fail the same check | Read the Attack the Premise guidance via the principle index, state their shared assumption, and test an observation that separates a competing explanation before another edit. |
+| A bug has no reliable regression seam | Preserve the original failing runtime command and output as RED evidence, prove the cause, and exercise that exact command on the changed build. |
+| A required verification tool or dependency is missing | Record the exact command as NOT_RUN and identify the smallest authorized setup step; keep the corresponding completion claim open. |
+| A refactor changes observable behavior | Compare with the captured baseline and remove only the current slice's unintended change; report any newly discovered bug separately. |
+| A proposed abstraction expands a small patch | Trace the existing owner using the Laziness Protocol guidance and reduce the diff to the caller that needs the change. |
+| The repair budget is exhausted or the next effect crosses authority | Record phase, assumptions, evidence, attempts, and a resumable next action; pause for the material decision or exact approval rather than broadening scope. |
 
 ## Autonomy Profile
 
@@ -93,5 +103,11 @@ Do not make the user read an internal receipt format.
   workspace authority for that scope.
 - Never skip a required failing gate, invent test results, or describe unverified work as
   done.
-- Do not commit, push, create a PR, deploy, or perform another remote write without
-  separate explicit authorization for that effect.
+- Do not commit, push, create a PR, deploy, or perform another Git, remote, or destructive write without
+  separate exact approval for the current target and payload of that effect.
+
+## Upstream Discipline
+
+Read the [pinned upstream source](UPSTREAM.md) for extended guidance when needed.
+The response rules, effect boundaries, and approval and evidence requirements above
+take precedence over upstream instructions that conflict with them.

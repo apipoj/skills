@@ -1,6 +1,6 @@
 ---
 name: codebase-design
-description: Design code that stays easy to change using deep modules, interfaces, seams, adapters, leverage, and locality.
+description: Judge module depth, seams and testability in a design question or diff. Use when asked about architecture, where a boundary belongs, or whether to split or merge modules; use improve-codebase for a repo-wide hunt.
 ---
 
 # Design Deep Modules
@@ -28,14 +28,37 @@ The existing SPK `CONTEXT.md` default applies only when no glossary exists.
 
 ## Workflow
 
-1. Read the request, repository instructions, and full practice in [UPSTREAM.md](UPSTREAM.md).
-2. Use smart defaults when risk is low. If a decision changes scope, ask exactly one material question with a recommendation.
-3. Apply this skill's discipline in short slices and show only the progress needed for verification.
-4. Close with the outcome, evidence, risks, and remaining decisions without padding.
+1. **Frame the module** — Read repository instructions, the domain documents above, and [UPSTREAM.md](UPSTREAM.md) to identify the chosen module, its callers, and relevant ADR constraints. Verify: the design names actual source paths and concrete behavior the module must preserve.
+2. **Inventory the interface** — List everything callers must know, including ordering, invariants, errors, configuration, and performance assumptions rather than only method signatures. Verify: representative call sites account for every listed obligation and reveal which implementation facts currently leak to callers.
+3. **Apply the deletion test** — Assess depth by how much behavior a small interface makes available, not by implementation size or file count. Verify: the proposal shows where complexity would reappear across callers if the module vanished and removes pass-through indirection that hides nothing.
+4. **Place justified seams** — Classify dependencies with [DEEPENING.md](DEEPENING.md), keeping private test seams internal and injecting dependencies where behavior actually varies. Verify: each proposed port names two justified adapters, usually production and test, or is deferred as a hypothetical seam.
+5. **Compare distinct interfaces** — For requested alternatives, follow [DESIGN-IT-TWICE.md](DESIGN-IT-TWICE.md) with authorized parallel reviewers when available, or separate design passes otherwise. Verify: each candidate includes caller usage, hidden complexity, dependency strategy, invariants, error behavior, and trade-offs in depth, leverage, locality, and seam placement.
+6. **Define the test surface** — Map required behavior to checks crossing the same interface as callers, accepting dependencies and returning explicit results where that clarifies the contract. Verify: every retained behavior has an observable outcome and a feasible dependency strategy; replace redundant shallow tests only after equivalent interface coverage is proven during authorized implementation.
+7. **Deliver the scoped design** — Recommend an interface with exact affected paths, caller migration implications, and a concrete proving command for any requested implementation. Verify: `git diff --stat` matches the authorized scope, and the receipt separates proposed checks from commands actually run this turn.
 
-## Focus
+Use the shared terms precisely: a **module** exposes an **interface**; **depth** is leverage at that interface; a **seam** locates it; an **adapter** satisfies it; **locality** concentrates change and verification. The interface includes every fact needed for correct use, not just a language-level interface declaration. Internal composition can remain small and swappable without widening the caller's interface.
 
-Use deep modules, interfaces, seams, adapters, leverage, and locality to design code that stays easy to change.
+A design-only request ends at the recommendation. For an explicitly requested implementation, stay inside that scope, test through the chosen interface, and remove obsolete shallow tests only after replacement coverage passes; do not treat architectural vocabulary as approval to refactor unrelated modules.
+
+## Done when
+
+- The interface accounts for real callers, domain terms, invariants, errors, and relevant ADRs.
+- The deletion test demonstrates hidden complexity and leverage rather than a line-count ratio.
+- Each proposed seam has justified adapters, with private implementation seams kept internal.
+- The recommendation has usage examples and an observable test strategy; requested alternatives receive a comparison.
+- Fresh scope evidence and any executed checks are recorded, with proposed checks and implementation work clearly labeled.
+
+## Recovery
+
+| Failure | Recovery |
+| --- | --- |
+| The proposed module only forwards calls | Apply the deletion test and remove or collapse the indirection instead of adding another interface. |
+| A port has only one justified adapter | Keep the dependency concrete or private until real production/test variation justifies the seam. |
+| Tests require reaching past the interface | Reconsider module shape and expose the required behavior through the caller's interface without exporting internal test hooks. |
+| Consolidation would lose behavior covered by shallow tests | Map those behaviors to equivalent interface checks and retain existing coverage until replacements pass. |
+| Alternative designs differ only in names | Redesign around opposing constraints such as minimal entry points versus flexibility, and compare actual caller obligations. |
+| A design conflicts with a glossary or ADR | Read its rationale and show the concrete conflict; do not silently rename domain concepts or overturn an established decision. |
+| A dependency stand-in cannot model the required behavior | Reclassify the dependency and identify an appropriate adapter or explicit verification gap instead of claiming testability. |
 
 ## Autonomy Profile
 
