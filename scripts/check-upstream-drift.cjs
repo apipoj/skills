@@ -272,6 +272,7 @@ function main() {
 if (require.main === module) main();
 
 module.exports = {
+  REVIEWED_SKILL_COMMITS,
   EXCLUDED_BUCKETS,
   EXPECTED_BUCKETS,
   EXPECTED_PROMOTED_SKILLS,
