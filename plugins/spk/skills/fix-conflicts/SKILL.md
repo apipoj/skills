@@ -1,6 +1,6 @@
 ---
 name: fix-conflicts
-description: Resolve git merge or rebase conflicts by intent, then prove the result builds and tests. Use when a merge, rebase or cherry-pick stops on conflicts; never pushes without approval.
+description: Resolve git merge or rebase conflicts by intent, then prove the result builds and tests. Use when a merge or rebase stops on conflicts; never pushes without approval.
 ---
 
 # Resolve Merge Conflicts by Intent

@@ -389,8 +389,8 @@
       "locales": {
         "en": {
           "displayName": "Improve Codebase",
-          "description": "Find architectural friction and propose deepening refactors across a repo, read-only. Use when asked to improve the codebase or find refactor candidates; use poteto-mode to make a chosen change.",
-          "shortDescription": "Find architectural friction and propose deepening refactors across a repo, read-only. Use when asked",
+          "description": "Explore a codebase for architectural friction and propose deepening refactors, writing only a local report. Use when asked to improve the codebase or find refactor candidates; poteto-mode implements a chosen one.",
+          "shortDescription": "Explore a codebase for architectural friction and propose deepening refactors, writing only a local ",
           "defaultPrompt": "Use improve-codebase for my current request.",
           "triggers": [
             "Scan our frequently changed code and show where deepening would pay off.",
@@ -1420,7 +1420,7 @@
       "locales": {
         "en": {
           "displayName": "Fix Conflicts",
-          "description": "Resolve git merge or rebase conflicts by intent, then prove the result builds and tests. Use when a merge, rebase or cherry-pick stops on conflicts; never pushes without approval.",
+          "description": "Resolve git merge or rebase conflicts by intent, then prove the result builds and tests. Use when a merge or rebase stops on conflicts; never pushes without approval.",
           "shortDescription": "Resolve git merge or rebase conflicts by intent, then prove the result builds and tests. Use when a ",
           "defaultPrompt": "Use fix-conflicts for my current request.",
           "triggers": [
