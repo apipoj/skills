@@ -25,7 +25,7 @@ passed; exit 1 means a counterexample or incomplete capture; exit 2 means invali
 arguments. `complete=true` means finite evaluation finished, including when its
 verdict is FAIL. `complete=false` never establishes the requested property.
 
-Read [the model and source mapping](checks/model.md) and [the measured receipt](checks/receipt.md).
+Read [the model and source mapping](checks/model.md).
 The executable model is `scripts/verify-invariants.cjs`; regression and mutation
 checks are `tests/verify-invariants.test.js`. Run them with
 `npm test -- --runInBand tests/verify-invariants.test.js`.
