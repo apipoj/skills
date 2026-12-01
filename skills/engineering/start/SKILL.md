@@ -38,6 +38,7 @@ read its actual `SKILL.md`. Router summaries are orientation, not execution cont
 4. Route ตาม outcome:
    - ยังไม่รู้ว่าควรทำอะไรต่อก่อนเริ่มลงมือ → `guide-me` แบบ read-only เพื่อเลือก next action หนึ่งอย่างจากหลักฐาน
    - ทำ idea หรือเรื่องที่ต้องตัดสินใจให้ชัด → `ask-me`, `asking`, `ask-with-docs`; เรื่องที่ตอบเองไม่ได้ต้องส่งให้ผู้เชี่ยวชาญที่ไม่อยู่ตรงหน้าตอบ → `to-questionnaire`
+   - ยกระดับโจทย์หรือ prompt จากงานแก้เล็กน้อยเป็นเป้าหมายระดับ 10x–100x พร้อม invariant และเกณฑ์พิสูจน์ → `be-delusional`; ทำให้โจทย์หรืองานที่ทำอยู่ลึกขึ้นด้วยข้อมูลต้นทาง วิธีเฉพาะทาง และตัวตรวจอิสระโดยไม่ขยาย scope → `deepen-task`
    - คำตอบก่อนหน้ายังไม่โดน หรือผู้ใช้บอกว่า "งง" → `wait-what`
    - อธิบายความสัมพันธ์ด้วยภาพ → `show-me`; สอนแนวคิดยากให้มือใหม่ด้วยบทเรียนภาพ → `eli5`
    - สร้างตัวตรวจ acceptance, test, spec หรือ skill → `create-verification-skill`; พิสูจน์ invariant ของโค้ด → `create-formal-verification-skill`

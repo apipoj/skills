@@ -54,6 +54,7 @@ Before describing a workflow's behavior or recommending that a step be skipped, 
 
 - unsure what to do next before implementation → read-only `guide-me`; give one evidence-backed next action
 - sharpen an idea or decision → `ask-me`, `asking`, or `ask-with-docs`; turn a decision only an absent expert can answer into a questionnaire for them → `to-questionnaire`
+- escalate a tame task or improvement prompt by 10x–100x with a hard invariant and proof bar → `be-delusional`; deepen a task or prompt with primary sources, expert methods, and independent verification without widening scope → `deepen-task`
 - the last reply didn't land, or the user says "wait, what?" (or "งง") → `wait-what`
 - explain relationships visually → `show-me`; teach one difficult idea to a beginner with a visual lesson → `eli5`
 - create an engineering plan → `plan`; publish an existing discussion as a spec → `to-spec`

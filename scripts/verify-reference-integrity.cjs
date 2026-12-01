@@ -51,7 +51,7 @@ function walkFiles(rootDir, scanRoots = DEFAULT_SCAN_ROOTS) {
       const relDir = stack.pop();
       const absDir = path.join(rootDir, relDir);
       for (const entry of fs.readdirSync(absDir, { withFileTypes: true })) {
-        const rel = path.join(relDir, entry.name);
+        const rel = path.posix.join(relDir, entry.name);
         if (entry.isSymbolicLink()) continue;
         if (entry.isDirectory()) stack.push(rel);
         else if (entry.isFile() && isTextFile(rel)) results.push(rel);

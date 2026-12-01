@@ -143,7 +143,7 @@ function cut(source, start, end) {
 // siblings resolve from their actual source directory, not a copied node_modules.
 function loadModule(relative, mutate = source => source, options = {}) {
   const filename = path.join(ROOT, relative);
-  const source = mutate(fs.readFileSync(filename, 'utf8').replace(/^#![^\n]*\n/, ''));
+  const source = mutate(fs.readFileSync(filename, 'utf8').replace(/\r\n/g, '\n').replace(/^#![^\n]*\n/, ''));
   const nativeRequire = createRequire(filename);
   const localRequire = id => Object.hasOwn(options.dependencies || {}, id)
     ? options.dependencies[id] : nativeRequire(id);

@@ -1,6 +1,10 @@
 # Apipoj Skills
 
-## Unreleased
+## 7.3.0 - 2026-11-29
+
+- Add `/spk:be-delusional` (`$spk:be-delusional` in Codex), a read-only prompt escalation skill that names the tame ceiling of a task, pushes the same axis by 10x–100x (quantitative leap, radical subtraction, total systematization, or exhaustive proof/counterexample) paired with a hard invariant and objective proof bar plus honest floor, rewrites the prompt in one copyable block, and stops for user confirmation. Provenance: adapted from `DannyMac180/skills@ab09f6af925c2105bfbe54fe652f61a933e316e8` (MIT License, Copyright (c) 2026 Dan McAteer), inspired by Lauren Tan (`@poteto`).
+- Add `/spk:deepen-task` (`$spk:deepen-task` in Codex) to deepen a task or in-progress work like a top professional—starting from raw primary sources, naming field-standard methods and tools, and defining an independent check that can fail—without widening goal or scope. Case A rewrites an unstarted prompt and stops; Case B continues in-progress work unless goal, scope, or authority boundaries require pausing.
+- Ship both skills across the Thai and English sources (`skills/productivity/` and `locales/en/skills/productivity/`), the Claude Code and Codex payloads, the `start` router, user guides, and SkillLab corpus (now 50 public commands).
 
 - Rewrite 33 skills to numbered steps with verifying checks, Done-when lists, Recovery tables and tighter trigger descriptions. Safety, approval and authority rules are unchanged. Add `npm run quality:skills` (Uber-rubric linter, mean 67.6 to 90.8), `npm run verify:invariants` (release invariants, wired into `verify:release`) and 30 executable regression controls for historical fixes. Remove a stray English `start/agents/openai.yaml`. See `docs/quality/2026-11-29-skill-quality.md`.
 - Review upstream `mattpocock/skills` through `bbadaa6`: re-pin `to-tickets`, adapt the glossary bold-term rule, defer the `domain-modeling` re-pin. See `docs/upstream/reviews/2026-11-29.md`.
