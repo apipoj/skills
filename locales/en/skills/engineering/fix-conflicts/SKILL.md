@@ -1,6 +1,6 @@
 ---
 name: fix-conflicts
-description: Resolve merge or rebase conflicts hunk by hunk by preserving both sides' intent and verifying before continuing.
+description: Resolve git merge or rebase conflicts by intent, then prove the result builds and tests. Use when a merge or rebase stops on conflicts; never pushes without approval.
 ---
 
 # Resolve Merge Conflicts by Intent
@@ -19,14 +19,34 @@ Keep working without user input while the requested outcome remains inside curre
 
 ## Workflow
 
-1. Read the request, repository instructions, and full practice in [UPSTREAM.md](UPSTREAM.md).
-2. An explicit request to resolve this merge or rebase grants the bounded Git writes needed to finish it: staging resolved files, `git rebase --continue`/`git merge --continue`, and the conflict-resolution commit itself, including every remaining commit of a multi-commit rebase. If both sides changed the same logic and either choice loses behavior, stop and ask instead of guessing.
-3. Apply this skill's discipline in short slices and show only the progress needed for verification.
-4. Close with the outcome, evidence, risks, and remaining decisions without padding.
+1. **Identify the operation**: Read repository instructions and [UPSTREAM.md](UPSTREAM.md), and record the merge/rebase target and pre-existing user changes. Verify: `git status` identifies the active operation and `git diff --name-only --diff-filter=U` lists its unmerged paths.
+2. **Recover each side's intent**: Inspect the base and both revisions with their commit messages, callers, and available issue context before deciding a hunk's meaning. Verify: `git log --oneline --all -- <path>` and the relevant source explain the behavior each side adds, removes, or depends on.
+3. **Resolve one hunk**: Preserve both intents without inventing behavior; if either choice loses required behavior, stop with the conflicting requirements and one material question. Verify: `git diff -- <path>` matches the chosen intent and retains unrelated user edits.
+4. **Check the resolved behavior**: Discover and run the affected type, test, and formatting checks using the repository's configured commands. Verify: fresh output covers both sides' intended behavior, and `git diff --check` reports no whitespace errors or leftover conflict markers in the patch.
+5. **Stage only resolved paths**: Stage the files belonging to this operation after reviewing their final content, leaving unrelated work untouched. Verify: `git diff --cached` contains only the intended resolution and `git diff --name-only --diff-filter=U` is empty.
+6. **Complete the active operation**: Use the applicable `git rebase --continue` or `git merge --continue` under the bounded authorization below, repeating steps 2–5 for each remaining rebase stop. Verify: `git status` confirms the operation has ended and final relevant checks pass on the resulting tree.
 
-## Focus
+An explicit request to resolve this merge or rebase grants the bounded Git writes needed to finish it: staging resolved files, `git rebase --continue`/`git merge --continue`, and the conflict-resolution commit itself, including every remaining commit of a multi-commit rebase. An inspection-only request grants none of those writes.
 
-Resolve merge or rebase conflicts hunk by hunk, preserve both sides' intent, and verify before continuing.
+Use revision identities from Git rather than assuming “ours” and “theirs” mean the same thing during merge and rebase. Treat generated files according to repository policy; resolve their source before using an authorized generator.
+
+## Done when
+
+- Every hunk has an intent-based resolution; no incompatible behavior choice is hidden.
+- Fresh checks on the final tree pass, with commands and observed results recorded.
+- `git status` shows no active merge/rebase and no unmerged paths.
+- Unrelated user changes remain intact; no unapproved Git or remote action occurred.
+
+## Recovery
+
+| Failure | Recovery |
+| --- | --- |
+| No merge or rebase is active | Report `git status` and ask for the intended operation; do not initiate a merge or rebase to manufacture the task. |
+| Both sides require incompatible behavior | Leave that hunk unresolved and present both requirements with one recommended decision for the user. |
+| A resolved file fails a check | Trace the failure to the selected hunk or its callers and repair the resolution within the operation before staging it. |
+| A later rebase commit conflicts again | Inspect that commit's intent and repeat the hunk workflow; do not reuse the previous choice blindly. |
+| Continuation fails on an editor, hook, or signing error | Read the exact diagnostic, fix only an authorized local cause, and inspect `git status` before continuing; do not bypass checks or signing policy. |
+| A generated or binary conflict cannot be reconciled from source | Consult repository generation policy or request the required artifact decision; do not choose a side without evidence or abort the operation. |
 
 ## Autonomy Profile
 

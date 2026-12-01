@@ -32,12 +32,14 @@
     "verify:sync": "node scripts/verify-manifest-sync.cjs",
     "verify:refs": "node scripts/verify-reference-integrity.cjs",
     "verify:descriptions": "node scripts/verify-skill-descriptions.cjs",
+    "quality:skills": "node scripts/skill-quality.mjs",
     "verify:agents": "node scripts/verify-agent-contracts.cjs",
     "eval:skilllab": "node scripts/skilllab.cjs validate",
     "verify:metadata": "node scripts/verify-release-metadata.cjs",
+    "verify:invariants": "node scripts/verify-invariants.cjs",
     "verify:security": "npm audit --audit-level=high",
     "verify:coverage": "jest --coverage --runInBand",
-    "verify:release": "npm run validate:manifest && npm run verify:platforms && npm run regen:check && npm run verify:sync && npm run verify:refs && npm run verify:descriptions && npm run verify:agents && npm run verify:gates && npm run verify:native && npm run verify:response && npm run verify:mirror-parity && npm run verify:autonomy && npm run verify:invocation && npm run verify:router-coverage && npm run verify:upstream && npm run eval:skilllab && npm run verify:metadata && npm run verify:security && npm run verify:coverage",
+    "verify:release": "npm run validate:manifest && npm run verify:platforms && npm run regen:check && npm run verify:sync && npm run verify:refs && npm run verify:descriptions && npm run verify:agents && npm run verify:gates && npm run verify:native && npm run verify:response && npm run verify:mirror-parity && npm run verify:autonomy && npm run verify:invocation && npm run verify:router-coverage && npm run verify:upstream && npm run eval:skilllab && npm run verify:metadata && npm run verify:invariants && npm run verify:security && npm run verify:coverage",
     "prepare": "husky"
   },
   "devDependencies": {
@@ -64,6 +66,10 @@
         "lines": 70,
         "statements": 65
       }
-    }
+    },
+    "testPathIgnorePatterns": [
+      "/node_modules/",
+      "/evals/skill-ablation/"
+    ]
   }
 }

@@ -6,6 +6,9 @@
 - Add `/spk:deepen-task` (`$spk:deepen-task` in Codex) to deepen a task or in-progress work like a top professional—starting from raw primary sources, naming field-standard methods and tools, and defining an independent check that can fail—without widening goal or scope. Case A rewrites an unstarted prompt and stops; Case B continues in-progress work unless goal, scope, or authority boundaries require pausing.
 - Ship both skills across the Thai and English sources (`skills/productivity/` and `locales/en/skills/productivity/`), the Claude Code and Codex payloads, the `start` router, user guides, and SkillLab corpus (now 50 public commands).
 
+- Rewrite 33 skills to numbered steps with verifying checks, Done-when lists, Recovery tables and tighter trigger descriptions. Safety, approval and authority rules are unchanged. Add `npm run quality:skills` (Uber-rubric linter, mean 67.6 to 90.8), `npm run verify:invariants` (release invariants, wired into `verify:release`) and 30 executable regression controls for historical fixes. Remove a stray English `start/agents/openai.yaml`. See `docs/quality/2026-11-29-skill-quality.md`.
+- Review upstream `mattpocock/skills` through `bbadaa6`: re-pin `to-tickets`, adapt the glossary bold-term rule, defer the `domain-modeling` re-pin. See `docs/upstream/reviews/2026-11-29.md`.
+
 ## 7.2.1 - 2026-11-24
 
 - Fix the SPK doctor inventory check in Claude Code and Codex. Each plugin now ships the release manifest. Doctor reads its skill and agent counts and reports an installation error when the packaged roster is missing or the installed counts differ.

@@ -16,6 +16,11 @@ SPK's coding, comment review, and verification workflows draw on Cursor pstack.
 Copyright (c) 2026 Lauren Tan. Distributed under the MIT terms in LICENSE.
 Source: https://github.com/cursor/plugins/tree/7a583913eb1b8d1a0ee76753d1a2cf072e7b54f9/pstack
 
+Workflow wording in debug, tdd, code-review and the Recovery tables adapts ideas from obra/superpowers
+(systematic-debugging, test-driven-development, verification-before-completion, receiving-code-review).
+Copyright (c) 2025 Jesse Vincent. MIT License. https://github.com/obra/superpowers (reviewed at 22f0b463).
+Ideas were rephrased, not copied. The skill-quality rubric follows the Uber Engineering skills post.
+
 skills/productivity/be-delusional is adapted from
 DannyMac180/skills@ab09f6af925c2105bfbe54fe652f61a933e316e8 (MIT License),
 inspired by Lauren Tan (@poteto).

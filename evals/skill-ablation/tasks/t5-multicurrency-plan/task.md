@@ -1,0 +1,1 @@
+We want to sell in THB and EUR as well as USD (prices stored in USD today, tax and shipping thresholds are in USD). Write an implementation plan for adding multi-currency support to this codebase. Do not implement anything and do not edit any files. Give me the plan and tell me what you checked in the code to make it.
