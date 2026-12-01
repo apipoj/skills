@@ -8,5 +8,8 @@ coverage/
 .spk.installing.bak/
 
 # Machine-local Apipoj Skills runtime artifacts.
+.lavish/
 .claude/spk-webfetch-cache/
-/ai_context/
+/ai_context/**
+!/ai_context/sources/
+!/ai_context/sources/.gitignore
