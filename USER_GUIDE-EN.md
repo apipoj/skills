@@ -1,6 +1,6 @@
 # Apipoj Skills User Guide
 
-This guide covers Apipoj Skills **v7.2.1** for Claude Code, Codex, and Agent Skills-compatible tools.
+This guide covers Apipoj Skills **v7.3.0** for Claude Code, Codex, and Agent Skills-compatible tools.
 
 For the canonical Thai guide, see [USER_GUIDE.md](USER_GUIDE.md).
 
@@ -12,7 +12,7 @@ Apipoj Skills is a Thai-first set of software workflows for working with AI from
 - Important work must return evidence such as test results, diff scope, risks, and a verifiable next action.
 - Editing files never silently authorizes a commit, push, deployment, or publication.
 
-This source tree contains **48 skills**, each available as a command.
+This source tree contains **50 skills**, each available as a command.
 
 ## Start in two minutes
 
@@ -74,7 +74,7 @@ The skill table uses two invocation states:
 Typed-only example:
 
 ```text
-/spk:check-release Check v7.2.1 readiness without committing, tagging, or publishing anything.
+/spk:check-release Check v7.3.0 readiness without committing, tagging, or publishing anything.
 ```
 
 On Codex, use `$spk:check-release` instead.
@@ -85,7 +85,7 @@ When uncertain, always begin with `/spk:start`. Use this table when you want to 
 
 | Goal | Relevant skills |
 |---|---|
-| Start work and clarify decisions | `/spk:start`, `/spk:ask-me`, `/spk:asking`, `/spk:ask-with-docs`, `/spk:wait-what`, `/spk:teach`, `/spk:handoff`, `/spk:to-questionnaire` |
+| Start work and clarify decisions | `/spk:start`, `/spk:ask-me`, `/spk:asking`, `/spk:ask-with-docs`, `/spk:be-delusional`, `/spk:deepen-task`, `/spk:wait-what`, `/spk:teach`, `/spk:handoff`, `/spk:to-questionnaire` |
 | Set direction and design the work | `/spk:to-spec`, `/spk:plan`, `/spk:to-tickets`, `/spk:wayfinder`, `/spk:domain-modeling`, `/spk:codebase-design`, `/spk:prototype`, `/spk:design-options`, `/spk:bala`, `/spk:sunzi` |
 | Build, diagnose, and review | `/spk:poteto-mode`, `/spk:tdd`, `/spk:debug`, `/spk:triage`, `/spk:improve-codebase`, `/spk:code-review`, `/spk:test-changes`, `/spk:fix-conflicts`, `/spk:implement-spec`, `/spk:retro` |
 | Understand and maintain project knowledge | `/spk:setup`, `/spk:load-project`, `/spk:ask-project`, `/spk:research`, `/spk:add-knowledge`, `/spk:check-wiki`, `/spk:write-skills` |
@@ -260,5 +260,7 @@ Example requests
 - `/spk:code-review Trace the comment about preserving call order to the caller and suggest a test that catches a reversal.`
 - `/spk:no-comments Review and clean up comments and suppressions in this diff, preserve the vendor constraint, and run the affected checks.`
 - `/spk:create-formal-verification-skill Build a reusable check that retrying one job issues at most one receipt. Explore every ordering for two workers and show a counterexample with the guard removed.`
+- `/spk:be-delusional Speed up our CI test suite—it takes about 12 minutes right now.`
+- `/spk:deepen-task Deepen this customer churn analysis prompt like a top specialist using raw primary data and an independent check.`
 
 For the SPK source repository, [.agents/skills/verify-spk/SKILL.md](.agents/skills/verify-spk/SKILL.md) supplies the concrete check map and evidence-capturing helper. Semantic review and skill behavior remain separate from static gates.
