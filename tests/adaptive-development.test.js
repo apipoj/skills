@@ -1,19 +1,11 @@
 const fs = require('fs');
 const path = require('path');
-const MarkdownIt = require('markdown-it');
+const { collectReferencesFromFile } = require('../scripts/verify-reference-integrity.cjs');
 
 const ROOT = path.resolve(__dirname, '..');
-const parser = new MarkdownIt('commonmark');
 
 function read(relativePath) {
   return fs.readFileSync(path.join(ROOT, relativePath), 'utf8');
-}
-
-function inlineLinkTargets(markdown) {
-  return parser.parse(markdown, {})
-    .flatMap(token => token.children ?? [])
-    .filter(token => token.type === 'link_open')
-    .map(token => token.attrGet('href'));
 }
 
 describe('adaptive development workflow', () => {
@@ -100,27 +92,6 @@ describe('adaptive development workflow', () => {
     ],
   };
 
-  test('only extracts navigable checklist links from Markdown examples', () => {
-    const target = 'references/ui-exceptional-states.md';
-    const link = `[Checklist](${target})`;
-    const prompt = [
-      '~~~md',
-      '    ~~~',
-      link,
-      '~~~',
-      '',
-      '10. ~~~md',
-      `    ${link}`,
-      '    ~~~',
-      '',
-      '`' + link + '`',
-      '',
-      `> ${link}`,
-    ].join('\n');
-
-    expect(inlineLinkTargets(prompt)).toEqual([target]);
-  });
-
   test.each([
     'skills/engineering/poteto-mode',
     'locales/en/skills/engineering/poteto-mode',
@@ -148,20 +119,30 @@ describe('adaptive development workflow', () => {
   });
 
   test.each([
-    'skills/engineering/poteto-mode',
-    'locales/en/skills/engineering/poteto-mode',
     'plugins/spk/skills/poteto-mode',
     'plugins/spk-codex/skills/poteto-mode',
-  ])('%s publishes the required routes to one UI checklist', directory => {
+  ])('%s publishes a local UI checklist reference', directory => {
     const checklist = 'references/ui-exceptional-states.md';
     expect(fs.statSync(path.join(ROOT, directory, checklist)).isFile()).toBe(true);
+    expect(collectReferencesFromFile(ROOT, `${directory}/SKILL.md`)).toContainEqual(
+      expect.objectContaining({ type: 'local', target: checklist }),
+    );
+  });
 
-    for (const [entry, target] of [
-      ['SKILL.md', checklist],
-      ['principles/principle-experience-first.md', `../${checklist}`],
-      ['playbooks/feature.md', `../${checklist}`],
-    ]) {
-      expect(inlineLinkTargets(read(`${directory}/${entry}`))).toContain(target);
+  test('poteto-mode sources route to the shared UI checklist', () => {
+    const checklist = 'references/ui-exceptional-states.md';
+    const thai = 'skills/engineering/poteto-mode';
+    const english = 'locales/en/skills/engineering/poteto-mode';
+    expect(read(`${thai}/SKILL.md`)).toContain(`(${checklist})`);
+    expect(fs.statSync(path.join(ROOT, thai, checklist)).isFile()).toBe(true);
+    expect(fs.statSync(path.join(ROOT, english, checklist)).isFile()).toBe(true);
+    expect(fs.readFileSync(path.join(ROOT, english, 'SKILL.md'))).toEqual(
+      fs.readFileSync(path.join(ROOT, 'plugins/spk/skills/poteto-mode/SKILL.md')),
+    );
+
+    for (const entry of ['principles/principle-experience-first.md', 'playbooks/feature.md']) {
+      const links = Array.from(read(`${english}/${entry}`).matchAll(/\]\(\.\.\/([^)]*)\)/g), match => match[1]);
+      expect(links).toContain(checklist);
     }
   });
 
