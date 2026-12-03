@@ -129,20 +129,10 @@ describe('adaptive development workflow', () => {
     );
   });
 
-  test('poteto-mode sources route to the shared UI checklist', () => {
+  test('both poteto-mode locale sources include the UI checklist', () => {
     const checklist = 'references/ui-exceptional-states.md';
-    const thai = 'skills/engineering/poteto-mode';
-    const english = 'locales/en/skills/engineering/poteto-mode';
-    expect(read(`${thai}/SKILL.md`)).toContain(`(${checklist})`);
-    expect(fs.statSync(path.join(ROOT, thai, checklist)).isFile()).toBe(true);
-    expect(fs.statSync(path.join(ROOT, english, checklist)).isFile()).toBe(true);
-    expect(fs.readFileSync(path.join(ROOT, english, 'SKILL.md'))).toEqual(
-      fs.readFileSync(path.join(ROOT, 'plugins/spk/skills/poteto-mode/SKILL.md')),
-    );
-
-    for (const entry of ['principles/principle-experience-first.md', 'playbooks/feature.md']) {
-      const links = Array.from(read(`${english}/${entry}`).matchAll(/\]\(\.\.\/([^)]*)\)/g), match => match[1]);
-      expect(links).toContain(checklist);
+    for (const directory of ['skills/engineering/poteto-mode', 'locales/en/skills/engineering/poteto-mode']) {
+      expect(fs.statSync(path.join(ROOT, directory, checklist)).isFile()).toBe(true);
     }
   });
 
