@@ -129,6 +129,9 @@ describe('SPK reference integrity', () => {
     ['a quoted tilde fence', ['> ~~~md', '> LINK', '> ~~~']],
     ['a top-level fence showing a quote', ['```md', '> LINK', '```']],
     ['an indented delimiter in a top-level fence', ['```md', '    ```', 'LINK', '```']],
+    ['an indented code block', ['Example:', '', '    LINK']],
+    ['a tab-indented code block', ['Example:', '', '\tLINK']],
+    ['a list item’s indented code block', ['10. Example:', '', '        LINK']],
   ])('ignores a checklist link in %s and resumes scanning prose', (_, example) => {
     const root = makeFixtureRoot();
     try {
@@ -146,6 +149,20 @@ describe('SPK reference integrity', () => {
       writeText(path.join(root, skill), `${code}\n\n${link}\n`);
       expect(publishedLinks()).toEqual([
         { type: 'local', target: checklist, file: skill, line: example.length + 2 },
+      ]);
+    } finally {
+      fs.rmSync(root, { recursive: true, force: true });
+    }
+  });
+
+  test('checks an indented link that continues a paragraph', () => {
+    const root = makeFixtureRoot();
+    try {
+      const skill = 'plugins/spk/skills/poteto-mode/SKILL.md';
+      writeText(path.join(root, skill), 'Read the\n    [checklist](references/ui-exceptional-states.md).\n');
+
+      expect(collectReferenceIntegrityErrors(root, [skill])).toEqual([
+        `${skill}:2: missing local reference references/ui-exceptional-states.md`,
       ]);
     } finally {
       fs.rmSync(root, { recursive: true, force: true });

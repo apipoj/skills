@@ -153,16 +153,18 @@ function maskMarkdownCode(lines) {
       endParagraph(index);
       listIndent += item[0].length;
     }
-    const delimiter = body.slice(listIndent).match(/^ {0,3}(`{3,}|~{3,})(.*)$/);
+    const block = body.slice(listIndent);
+    const delimiter = block.match(/^ {0,3}(`{3,}|~{3,})(.*)$/);
     if (fence) {
       if (delimiter && delimiter[1].startsWith(fence) && !delimiter[2].trim()) fence = undefined;
     } else if (delimiter && (delimiter[1][0] === '~' || !delimiter[2].includes('`'))) {
       fence = delimiter[1];
-    } else if (body.trim()) {
-      continue;
-    } else {
+    } else if (!body.trim()) {
       endParagraph(index);
       paragraphStart = index + 1;
+      continue;
+    } else if (index !== paragraphStart || !/^(?: {4}| {0,3}\t)/.test(block)) {
+      // An indented code block cannot interrupt a paragraph.
       continue;
     }
     endParagraph(index);
