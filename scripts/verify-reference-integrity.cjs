@@ -123,7 +123,7 @@ function maskMarkdownCode(lines) {
   const prose = [...lines];
   let paragraphStart = 0;
   const containers = [];
-  const quoteMarker = /^ {0,3}>[ \t]?/;
+  const quoteMarker = /^ {0,3}> ?/;
   const listMarker = /^ {0,3}(?:\d{1,9}[.)]|[-+*]) {1,4}(?=\S)/;
   let fence;
 
@@ -137,7 +137,13 @@ function maskMarkdownCode(lines) {
   }
 
   for (const [index, line] of lines.entries()) {
-    let block = line;
+    // Markdown block indentation uses four-column tab stops. Keep prose unchanged.
+    let addedColumns = 0;
+    let block = line.replace(/\t/g, (_tab, offset) => {
+      const width = 4 - ((offset + addedColumns) % 4);
+      addedColumns += width - 1;
+      return ' '.repeat(width);
+    });
     let depth = 0;
     // A fence continues only within the same enclosing lists and blockquotes.
     for (const container of containers) {
@@ -175,7 +181,7 @@ function maskMarkdownCode(lines) {
       endParagraph(index);
       paragraphStart = index + 1;
       continue;
-    } else if (index !== paragraphStart || !/^(?: {4}| {0,3}\t)/.test(block)) {
+    } else if (index !== paragraphStart || !block.startsWith('    ')) {
       // An indented code block cannot interrupt a paragraph.
       continue;
     }

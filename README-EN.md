@@ -16,7 +16,7 @@ Install the plugin, then use one entry point:
 
 Describe the outcome normally. The router chooses the smallest fitting workflow, applies safe smart defaults, and asks one material question only when the answer changes scope or risk.
 
-Start coding work with `/spk:poteto-mode` or `$spk:poteto-mode` in Codex. The start router selects it for features, fixes and refactors. For example, if a retry creates duplicate records, inspect write ownership and replay the operation. [24 engineering principles](locales/en/skills/engineering/poteto-mode/references/principles.md) · [22 playbooks](locales/en/skills/engineering/poteto-mode/references/playbooks.md)
+Start coding work with `/spk:poteto-mode` or `$spk:poteto-mode` in Codex. The start router selects it for features, fixes and refactors. For example, if a retry creates duplicate records, inspect write ownership and replay the operation. [24 engineering principles](locales/en/skills/engineering/poteto-mode/references/principles.md) · [22 playbooks](locales/en/skills/engineering/poteto-mode/references/playbooks.md) · [Required checklist for UI changes](locales/en/skills/engineering/poteto-mode/references/ui-exceptional-states.md)
 
 Local work follows the requested outcome through implementation, relevant checks, and repair
 of failures caused by the change. Plan-only requests still stop at the plan. Verification
