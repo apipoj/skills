@@ -4,6 +4,7 @@ const path = require('path');
 const os = require('os');
 
 const {
+  collectReferencesFromFile,
   collectReferenceIntegrityErrors,
   collectResolverCoverageErrors,
   isUnderScanRoots,
@@ -115,6 +116,36 @@ describe('SPK reference integrity', () => {
 
       expect(collectReferenceIntegrityErrors(root, [skill])).toEqual([
         `${skill}:2: missing local reference actual.md`,
+      ]);
+    } finally {
+      fs.rmSync(root, { recursive: true, force: true });
+    }
+  });
+
+  test.each([
+    ['a multiline code span', ['Example: ``Read', 'LINK', 'as literal Markdown.``']],
+    ['an ordered-list code fence', ['10. Example', '', '    ```md', '    LINK', '    ```']],
+    ['a fence after a list marker', ['1. ```md', '   LINK', '   ```']],
+    ['a quoted tilde fence', ['> ~~~md', '> LINK', '> ~~~']],
+    ['a top-level fence showing a quote', ['```md', '> LINK', '```']],
+    ['an indented delimiter in a top-level fence', ['```md', '    ```', 'LINK', '```']],
+  ])('ignores a checklist link in %s and resumes scanning prose', (_, example) => {
+    const root = makeFixtureRoot();
+    try {
+      const skill = 'plugins/spk/skills/poteto-mode/SKILL.md';
+      const checklist = 'references/ui-exceptional-states.md';
+      const link = `[Checklist](${checklist})`;
+      writeText(path.join(root, path.dirname(skill), checklist), '# Checklist\n');
+      const code = example.join('\n').replace('LINK', link);
+      const publishedLinks = () => collectReferencesFromFile(root, skill)
+        .filter(ref => ref.type === 'local');
+
+      writeText(path.join(root, skill), `${code}\n`);
+      expect(publishedLinks()).toEqual([]);
+
+      writeText(path.join(root, skill), `${code}\n\n${link}\n`);
+      expect(publishedLinks()).toEqual([
+        { type: 'local', target: checklist, file: skill, line: example.length + 2 },
       ]);
     } finally {
       fs.rmSync(root, { recursive: true, force: true });

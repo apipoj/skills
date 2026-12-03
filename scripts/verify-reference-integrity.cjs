@@ -7,7 +7,7 @@ const REPO_ROOT = path.join(__dirname, '..');
 const COMMAND_REF_RE = /\/spk:([a-z][a-z0-9-]*)/g;
 const SPK_REF_RE = /(?<!\/)\bspk:([a-z][a-z0-9-]*)/g;
 const MARKDOWN_LINK_RE = /!?\[[^\]]*\]\(\s*(?:<([^>]+)>|([^\s)]+))/g;
-const INLINE_CODE_RE = /(?<![`\\])(`+)(?!`).*?(?<!`)\1(?!`)/g;
+const INLINE_CODE_RE = /(?<![`\\])(`+)(?!`).*?(?<!`)\1(?!`)/gs;
 const SCRIPT_REF_RE = /\bscripts\/([A-Za-z0-9][\w.-]*\.cjs)\b/g;
 const CANONICAL_SCRIPTS_DIR = 'plugins/spk/scripts';
 
@@ -118,11 +118,68 @@ function localMarkdownTarget(rawTarget) {
   }
 }
 
+// Keep line and column offsets while hiding code from the local-link scan.
+function maskMarkdownCode(lines) {
+  const prose = [...lines];
+  let paragraphStart = 0;
+  let listIndent = 0;
+  let quoteDepth = 0;
+  let fence;
+
+  function endParagraph(end) {
+    const paragraph = prose.slice(paragraphStart, end).join('\n');
+    const masked = paragraph.replace(INLINE_CODE_RE, span => span.replace(/[^\n]/g, ' '));
+    masked.split('\n').slice(0, end - paragraphStart).forEach((line, offset) => {
+      prose[paragraphStart + offset] = line;
+    });
+    paragraphStart = end;
+  }
+
+  for (const [index, line] of lines.entries()) {
+    const quotes = (line.match(/^(?: {0,3}>[ \t]?)+/)?.[0] || '').split('>');
+    const depth = fence ? Math.min(quoteDepth, quotes.length - 1) : quotes.length - 1;
+    const quotePrefix = depth ? quotes.slice(0, depth).join('>') + '>' : '';
+    const afterQuote = line.slice(quotePrefix.length);
+    const body = depth ? afterQuote.replace(/^[ \t]/, '') : afterQuote;
+    const indent = body.match(/^ */)[0].length;
+    if (depth !== quoteDepth || (body.trim() && indent < listIndent)) {
+      endParagraph(index);
+      fence = undefined;
+      listIndent = 0;
+      quoteDepth = depth;
+    }
+    const item = !fence && body.slice(listIndent).match(/^ {0,3}(?:\d{1,9}[.)]|[-+*]) {1,4}(?=\S)/);
+    if (item) {
+      endParagraph(index);
+      listIndent += item[0].length;
+    }
+    const delimiter = body.slice(listIndent).match(/^ {0,3}(`{3,}|~{3,})(.*)$/);
+    if (fence) {
+      if (delimiter && delimiter[1].startsWith(fence) && !delimiter[2].trim()) fence = undefined;
+    } else if (delimiter && (delimiter[1][0] === '~' || !delimiter[2].includes('`'))) {
+      fence = delimiter[1];
+    } else if (body.trim()) {
+      continue;
+    } else {
+      endParagraph(index);
+      paragraphStart = index + 1;
+      continue;
+    }
+    endParagraph(index);
+    prose[index] = '';
+    paragraphStart = index + 1;
+  }
+  endParagraph(lines.length);
+  return prose;
+}
+
 function collectReferencesFromFile(rootDir, relFile) {
   const content = fs.readFileSync(path.join(rootDir, relFile), 'utf-8');
+  const lines = content.split(/\r?\n/);
+  const prose = isPackagedSkillFile(relFile) ? maskMarkdownCode(lines) : null;
   const refs = [];
 
-  content.split('\n').forEach((line, idx) => {
+  lines.forEach((line, idx) => {
     const localLinkRanges = [];
     COMMAND_REF_RE.lastIndex = 0;
     let commandMatch;
@@ -136,18 +193,14 @@ function collectReferencesFromFile(rootDir, relFile) {
       refs.push({ type: 'spk', name: spkMatch[1], file: relFile, line: idx + 1 });
     }
 
-    if (isPackagedSkillFile(relFile)) {
-      const codeSpans = [...line.matchAll(INLINE_CODE_RE)];
-      MARKDOWN_LINK_RE.lastIndex = 0;
-      let linkMatch;
-      while ((linkMatch = MARKDOWN_LINK_RE.exec(line)) !== null) {
+    if (prose) {
+      for (const linkMatch of line.matchAll(MARKDOWN_LINK_RE)) {
         const target = localMarkdownTarget(linkMatch[1] || linkMatch[2]);
-        if (target) {
-          localLinkRanges.push([linkMatch.index, MARKDOWN_LINK_RE.lastIndex]);
-          if (!codeSpans.some(span => linkMatch.index > span.index && linkMatch.index < span.index + span[0].length)) {
-            refs.push({ type: 'local', target, file: relFile, line: idx + 1 });
-          }
-        }
+        if (target) localLinkRanges.push([linkMatch.index, linkMatch.index + linkMatch[0].length]);
+      }
+      for (const linkMatch of prose[idx].matchAll(MARKDOWN_LINK_RE)) {
+        const target = localMarkdownTarget(linkMatch[1] || linkMatch[2]);
+        if (target) refs.push({ type: 'local', target, file: relFile, line: idx + 1 });
       }
     }
 
