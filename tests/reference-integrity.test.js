@@ -104,6 +104,23 @@ describe('SPK reference integrity', () => {
     }
   });
 
+  test('does not publish a local reference from an inline code example', () => {
+    const root = makeFixtureRoot();
+    try {
+      const skill = 'plugins/spk/skills/poteto-mode/SKILL.md';
+      writeText(path.join(root, skill), [
+        'Example: ``Use `[checklist](literal.md)` here.``',
+        'Read [the checklist](actual.md).',
+      ].join('\n'));
+
+      expect(collectReferenceIntegrityErrors(root, [skill])).toEqual([
+        `${skill}:2: missing local reference actual.md`,
+      ]);
+    } finally {
+      fs.rmSync(root, { recursive: true, force: true });
+    }
+  });
+
   test('rejects a packaged UPSTREAM file that links to itself', () => {
     const root = makeFixtureRoot();
     try {

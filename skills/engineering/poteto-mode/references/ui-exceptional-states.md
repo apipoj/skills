@@ -10,4 +10,4 @@ Mandatory gate for user-facing UI changes: pages, forms, dialogs, drawers, table
 | Error | Network or timeout, 4xx/5xx, expired session or permission denial, and inline validation. Show a plain user-facing message; never a raw stack trace or a silent failure. |
 | Recovery | Explicit retry or next step, user input preserved across failures, a safe back or fallback path, and idempotent retry where applicable. |
 
-Record each state's handling in the verification receipt. A state that does not apply needs one stated reason, not silence. The change is not done while an applicable state is unhandled or unverified.
+Before reporting completion, give each of the five states its own receipt entry. Mark it verified with the observed check and result, not applicable with a reason, or open if handling or verification is missing. A missing entry or any open state keeps the UI change incomplete, including when a check was skipped by request.

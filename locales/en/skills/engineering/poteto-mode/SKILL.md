@@ -73,7 +73,7 @@ to implement a reviewed plan grants workspace authority only within that plan.
 - The requested public action or artifact was exercised on the changed build in this turn.
 - Required checks have fresh commands, full output, and recorded exit statuses; unrun coverage is named.
 - The scoped diff preserves unrelated changes and any affected documentation matches observed behavior.
-- For user-facing UI, every exceptional state is handled or explicitly waived per the [UI Exceptional States](references/ui-exceptional-states.md) gate.
+- For user-facing UI, the [UI Exceptional States](references/ui-exceptional-states.md) receipt accounts for all five states and has no open entries.
 - The receipt names changed artifacts and material risks without implying unapproved delivery.
 
 ## Recovery

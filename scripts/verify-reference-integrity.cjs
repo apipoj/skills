@@ -7,6 +7,7 @@ const REPO_ROOT = path.join(__dirname, '..');
 const COMMAND_REF_RE = /\/spk:([a-z][a-z0-9-]*)/g;
 const SPK_REF_RE = /(?<!\/)\bspk:([a-z][a-z0-9-]*)/g;
 const MARKDOWN_LINK_RE = /!?\[[^\]]*\]\(\s*(?:<([^>]+)>|([^\s)]+))/g;
+const INLINE_CODE_RE = /(?<![`\\])(`+)(?!`).*?(?<!`)\1(?!`)/g;
 const SCRIPT_REF_RE = /\bscripts\/([A-Za-z0-9][\w.-]*\.cjs)\b/g;
 const CANONICAL_SCRIPTS_DIR = 'plugins/spk/scripts';
 
@@ -136,13 +137,16 @@ function collectReferencesFromFile(rootDir, relFile) {
     }
 
     if (isPackagedSkillFile(relFile)) {
+      const codeSpans = [...line.matchAll(INLINE_CODE_RE)];
       MARKDOWN_LINK_RE.lastIndex = 0;
       let linkMatch;
       while ((linkMatch = MARKDOWN_LINK_RE.exec(line)) !== null) {
         const target = localMarkdownTarget(linkMatch[1] || linkMatch[2]);
         if (target) {
-          refs.push({ type: 'local', target, file: relFile, line: idx + 1 });
           localLinkRanges.push([linkMatch.index, MARKDOWN_LINK_RE.lastIndex]);
+          if (!codeSpans.some(span => linkMatch.index > span.index && linkMatch.index < span.index + span[0].length)) {
+            refs.push({ type: 'local', target, file: relFile, line: idx + 1 });
+          }
         }
       }
     }
