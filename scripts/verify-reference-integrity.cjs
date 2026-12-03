@@ -122,8 +122,9 @@ function localMarkdownTarget(rawTarget) {
 function maskMarkdownCode(lines) {
   const prose = [...lines];
   let paragraphStart = 0;
-  let listIndent = 0;
-  let quoteDepth = 0;
+  const containers = [];
+  const quoteMarker = /^ {0,3}>[ \t]?/;
+  const listMarker = /^ {0,3}(?:\d{1,9}[.)]|[-+*]) {1,4}(?=\S)/;
   let fence;
 
   function endParagraph(end) {
@@ -136,30 +137,41 @@ function maskMarkdownCode(lines) {
   }
 
   for (const [index, line] of lines.entries()) {
-    const quotes = (line.match(/^(?: {0,3}>[ \t]?)+/)?.[0] || '').split('>');
-    const depth = fence ? Math.min(quoteDepth, quotes.length - 1) : quotes.length - 1;
-    const quotePrefix = depth ? quotes.slice(0, depth).join('>') + '>' : '';
-    const afterQuote = line.slice(quotePrefix.length);
-    const body = depth ? afterQuote.replace(/^[ \t]/, '') : afterQuote;
-    const indent = body.match(/^ */)[0].length;
-    if (depth !== quoteDepth || (body.trim() && indent < listIndent)) {
+    let block = line;
+    let depth = 0;
+    // A fence continues only within the same enclosing lists and blockquotes.
+    for (const container of containers) {
+      if (container.type === 'quote') {
+        const marker = block.match(quoteMarker);
+        if (!marker) break;
+        block = block.slice(marker[0].length);
+      } else {
+        if (block.trim() && !block.startsWith(' '.repeat(container.indent))) break;
+        block = block.slice(container.indent);
+      }
+      depth += 1;
+    }
+    if (depth < containers.length) {
       endParagraph(index);
       fence = undefined;
-      listIndent = 0;
-      quoteDepth = depth;
+      containers.length = depth;
     }
-    const item = !fence && body.slice(listIndent).match(/^ {0,3}(?:\d{1,9}[.)]|[-+*]) {1,4}(?=\S)/);
-    if (item) {
+    while (!fence) {
+      const quote = block.match(quoteMarker);
+      const item = quote ? null : block.match(listMarker);
+      const marker = quote || item;
+      if (!marker) break;
       endParagraph(index);
-      listIndent += item[0].length;
+      const width = marker[0].length;
+      containers.push(quote ? { type: 'quote' } : { type: 'list', indent: width });
+      block = block.slice(width);
     }
-    const block = body.slice(listIndent);
     const delimiter = block.match(/^ {0,3}(`{3,}|~{3,})(.*)$/);
     if (fence) {
       if (delimiter && delimiter[1].startsWith(fence) && !delimiter[2].trim()) fence = undefined;
     } else if (delimiter && (delimiter[1][0] === '~' || !delimiter[2].includes('`'))) {
       fence = delimiter[1];
-    } else if (!body.trim()) {
+    } else if (!block.trim()) {
       endParagraph(index);
       paragraphStart = index + 1;
       continue;

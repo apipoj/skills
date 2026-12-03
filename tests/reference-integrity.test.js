@@ -127,6 +127,7 @@ describe('SPK reference integrity', () => {
     ['an ordered-list code fence', ['10. Example', '', '    ```md', '    LINK', '    ```']],
     ['a fence after a list marker', ['1. ```md', '   LINK', '   ```']],
     ['a quoted tilde fence', ['> ~~~md', '> LINK', '> ~~~']],
+    ['a quoted tilde fence inside an ordered list', ['1. > ~~~md', '   > LINK', '   > ~~~']],
     ['a top-level fence showing a quote', ['```md', '> LINK', '```']],
     ['an indented delimiter in a top-level fence', ['```md', '    ```', 'LINK', '```']],
     ['an indented code block', ['Example:', '', '    LINK']],
