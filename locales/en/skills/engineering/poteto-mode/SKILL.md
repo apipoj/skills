@@ -52,11 +52,11 @@ Exercise the real surface (the actual CLI, endpoint, UI or artifact) rather than
 ## Workflow
 
 1. **Bound the change**: Read repository instructions, the current diff, relevant code, and supplied acceptance criteria to identify the permitted outcome. Verify: `git status --short`, `git diff --stat` and `git diff --cached --stat` list staged, unstaged and untracked changes to preserve, or record that the workspace has no Git metadata.
-2. **Choose the task shape**: Classify once as Quick patch, Feature, Bug fix, or Refactor, using an internal micro-plan when no plan artifact exists. Verify: each planned file and its observable acceptance check serves the requested outcome; a quick patch needs no plan artifact or independent verifier.
+2. **Choose the task shape**: Classify once as Quick patch, Feature, Bug fix, or Refactor, using an internal micro-plan when no plan artifact exists. For user-facing UI, open the [UI Exceptional States](references/ui-exceptional-states.md) gate and use it to design the slice before implementation. Verify: each planned file and its observable acceptance check serves the requested outcome; a quick patch needs no plan artifact or independent verifier.
 3. **Pin the baseline**: For a bug, reproduce the bug on the same surface, then prove its root cause; for a refactor, capture public inputs, outputs, and side effects; for a feature, name the user action and expected result. Verify: run the focused baseline command and record the actual failure, equivalence baseline, or missing capability before implementation.
 4. **Locate the owner**: Trace callers to the existing decision owner, preferring reuse or removal of an unnecessary path over a new abstraction. Verify: the inspected caller paths identify who owns the changed data and, for replayable or shared state, its operation key and write boundary.
 5. **Implement one slice**: Make the smallest change through that owner, preserving refactor behavior and capturing a failing regression test first when the bug seam is cheap and reliable. Verify: exercise the affected public entry point on the changed build against the baseline; retain runtime RED evidence when a reliable test seam is unavailable.
-6. **Run the required checks**: Use a project-local verification skill's check map when present, with focused checks during editing and broader regression, type, lint, build, browser, or release gates as required by blast radius and repository instructions. Verify: run the applicable commands in this turn and read their full output and exit statuses before claiming they pass.
+6. **Run the required checks**: Use a project-local verification skill's check map when present, with focused checks during editing and broader regression, type, lint, build, browser, or release gates as required by blast radius and repository instructions. When the change touches user-facing UI, run the [UI Exceptional States](references/ui-exceptional-states.md) gate and record how each state is handled or why it does not apply. Verify: run the applicable commands in this turn and read their full output and exit statuses before claiming they pass.
 7. **Align documentation**: Update documentation only where the change affects public behavior, commands, APIs, data, or operations. Verify: `git diff --check` passes and the final diff describes the same interface and behavior exercised by the acceptance check.
 8. **Review the result**: Compare the final patch with the request and inspect for unrelated changes or unresolved risk. Verify: `git diff` and fresh acceptance results support every completion claim, with unrun coverage and remaining boundaries explicitly recorded.
 
@@ -73,6 +73,7 @@ to implement a reviewed plan grants workspace authority only within that plan.
 - The requested public action or artifact was exercised on the changed build in this turn.
 - Required checks have fresh commands, full output, and recorded exit statuses; unrun coverage is named.
 - The scoped diff preserves unrelated changes and any affected documentation matches observed behavior.
+- For user-facing UI, the [UI Exceptional States](references/ui-exceptional-states.md) receipt accounts for all five states and has no open entries.
 - The receipt names changed artifacts and material risks without implying unapproved delivery.
 
 ## Recovery

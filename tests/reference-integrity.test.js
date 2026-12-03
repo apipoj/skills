@@ -4,6 +4,7 @@ const path = require('path');
 const os = require('os');
 
 const {
+  collectReferencesFromFile,
   collectReferenceIntegrityErrors,
   collectResolverCoverageErrors,
   isUnderScanRoots,
@@ -99,6 +100,72 @@ describe('SPK reference integrity', () => {
         '# Full practice\n',
       );
       expect(collectReferenceIntegrityErrors(root, [skill])).toEqual([]);
+    } finally {
+      fs.rmSync(root, { recursive: true, force: true });
+    }
+  });
+
+  test('does not publish a local reference from an inline code example', () => {
+    const root = makeFixtureRoot();
+    try {
+      const skill = 'plugins/spk/skills/poteto-mode/SKILL.md';
+      writeText(path.join(root, skill), [
+        'Example: ``Use `[checklist](literal.md)` here.``',
+        'Read [the checklist](actual.md).',
+      ].join('\n'));
+
+      expect(collectReferenceIntegrityErrors(root, [skill])).toEqual([
+        `${skill}:2: missing local reference actual.md`,
+      ]);
+    } finally {
+      fs.rmSync(root, { recursive: true, force: true });
+    }
+  });
+
+  test.each([
+    ['a multiline code span', ['Example: ``Read', 'LINK', 'as literal Markdown.``']],
+    ['an ordered-list code fence', ['10. Example', '', '    ```md', '    LINK', '    ```']],
+    ['a fence after a list marker', ['1. ```md', '   LINK', '   ```']],
+    ['a quoted tilde fence', ['> ~~~md', '> LINK', '> ~~~']],
+    ['a quoted tilde fence inside an ordered list', ['1. > ~~~md', '   > LINK', '   > ~~~']],
+    ['a quoted tilde fence after a tab-separated list marker', ['1.\t> ~~~md', '    > LINK', '    > ~~~']],
+    ['a top-level fence showing a quote', ['```md', '> LINK', '```']],
+    ['an indented delimiter in a top-level fence', ['```md', '    ```', 'LINK', '```']],
+    ['an indented code block', ['Example:', '', '    LINK']],
+    ['a tab-indented code block', ['Example:', '', '\tLINK']],
+    ['a list item’s indented code block', ['10. Example:', '', '        LINK']],
+  ])('ignores a checklist link in %s and resumes scanning prose', (_, example) => {
+    const root = makeFixtureRoot();
+    try {
+      const skill = 'plugins/spk/skills/poteto-mode/SKILL.md';
+      const checklist = 'references/ui-exceptional-states.md';
+      const link = `[Checklist](${checklist})`;
+      writeText(path.join(root, path.dirname(skill), checklist), '# Checklist\n');
+      const code = example.join('\n').replace('LINK', link);
+      const publishedLinks = () => collectReferencesFromFile(root, skill)
+        .filter(ref => ref.type === 'local');
+
+      writeText(path.join(root, skill), `${code}\n`);
+      expect(publishedLinks()).toEqual([]);
+
+      writeText(path.join(root, skill), `${code}\n\n${link}\n`);
+      expect(publishedLinks()).toEqual([
+        { type: 'local', target: checklist, file: skill, line: example.length + 2 },
+      ]);
+    } finally {
+      fs.rmSync(root, { recursive: true, force: true });
+    }
+  });
+
+  test('checks an indented link that continues a paragraph', () => {
+    const root = makeFixtureRoot();
+    try {
+      const skill = 'plugins/spk/skills/poteto-mode/SKILL.md';
+      writeText(path.join(root, skill), 'Read the\n    [checklist](references/ui-exceptional-states.md).\n');
+
+      expect(collectReferenceIntegrityErrors(root, [skill])).toEqual([
+        `${skill}:2: missing local reference references/ui-exceptional-states.md`,
+      ]);
     } finally {
       fs.rmSync(root, { recursive: true, force: true });
     }

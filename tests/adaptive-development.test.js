@@ -1,5 +1,7 @@
 const fs = require('fs');
+const os = require('os');
 const path = require('path');
+const { collectReferencesFromFile } = require('../scripts/verify-reference-integrity.cjs');
 
 const ROOT = path.resolve(__dirname, '..');
 
@@ -114,6 +116,46 @@ describe('adaptive development workflow', () => {
           expect(fs.statSync(path.resolve(ROOT, directory, path.dirname(target), ref)).isFile()).toBe(true);
         }
       }
+    }
+  });
+
+  test.each([
+    'plugins/spk/skills/poteto-mode',
+    'plugins/spk-codex/skills/poteto-mode',
+  ])('%s publishes a local UI checklist reference', directory => {
+    const checklist = 'references/ui-exceptional-states.md';
+    expect(fs.statSync(path.join(ROOT, directory, checklist)).isFile()).toBe(true);
+    expect(collectReferencesFromFile(ROOT, `${directory}/SKILL.md`)).toContainEqual(
+      expect.objectContaining({ type: 'local', target: checklist }),
+    );
+  });
+
+  test('a packaged checklist link in a quoted list fence cannot satisfy the route', () => {
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), 'spk-checklist-route-'));
+    try {
+      const directory = 'plugins/spk/skills/poteto-mode';
+      const entry = `${directory}/SKILL.md`;
+      const checklist = 'references/ui-exceptional-states.md';
+      fs.mkdirSync(path.join(root, directory, 'references'), { recursive: true });
+      fs.writeFileSync(path.join(root, directory, checklist), '# UI Exceptional States\n');
+      fs.writeFileSync(path.join(root, entry), [
+        '1. > ~~~md',
+        `   > [Checklist](${checklist})`,
+        '   > ~~~',
+      ].join('\n'));
+
+      expect(collectReferencesFromFile(root, entry)).not.toContainEqual(
+        expect.objectContaining({ type: 'local', target: checklist }),
+      );
+    } finally {
+      fs.rmSync(root, { recursive: true, force: true });
+    }
+  });
+
+  test('both poteto-mode locale sources include the UI checklist', () => {
+    const checklist = 'references/ui-exceptional-states.md';
+    for (const directory of ['skills/engineering/poteto-mode', 'locales/en/skills/engineering/poteto-mode']) {
+      expect(fs.statSync(path.join(ROOT, directory, checklist)).isFile()).toBe(true);
     }
   });
 

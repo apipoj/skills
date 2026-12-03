@@ -18,7 +18,7 @@ Apipoj Skills ใช้ skill ที่เล็กและ composable จา�
 
 บอกสิ่งที่อยากได้ตามปกติ ระบบจะเลือก workflow ที่เล็กที่สุด ใช้ smart defaults เมื่อปลอดภัย และถามทีละหนึ่ง decision เฉพาะตอนที่คำตอบเปลี่ยน scope หรือความเสี่ยง
 
-งานเขียนโค้ดใช้ `/spk:poteto-mode` หรือ `$spk:poteto-mode` ใน Codex ส่วน `/spk:start` เลือกโหมดนี้ให้เมื่อขอเพิ่ม feature แก้บั๊ก หรือ refactor ตัวอย่างเช่น ถ้า retry แล้วเกิดรายการซ้ำ ให้ตรวจว่าใครเป็นเจ้าของการเขียนและลองรัน operation เดิมอีกครั้ง [หลักการ 24 ข้อ](skills/engineering/poteto-mode/references/principles.md) · [playbooks 22 แบบ](skills/engineering/poteto-mode/references/playbooks.md)
+งานเขียนโค้ดใช้ `/spk:poteto-mode` หรือ `$spk:poteto-mode` ใน Codex ส่วน `/spk:start` เลือกโหมดนี้ให้เมื่อขอเพิ่ม feature แก้บั๊ก หรือ refactor ตัวอย่างเช่น ถ้า retry แล้วเกิดรายการซ้ำ ให้ตรวจว่าใครเป็นเจ้าของการเขียนและลองรัน operation เดิมอีกครั้ง [หลักการ 24 ข้อ](skills/engineering/poteto-mode/references/principles.md) · [playbooks 22 แบบ](skills/engineering/poteto-mode/references/playbooks.md) · [checklist ที่ต้องใช้เมื่องานแตะ UI](skills/engineering/poteto-mode/references/ui-exceptional-states.md)
 
 งาน local ทำต่อจนได้ผลตามคำขอ รวม implementation, การตรวจที่เกี่ยวข้อง และแก้ failure ที่เกิดจาก change ใน scope ส่วนคำขอ plan-only ยังหยุดที่แผน เลือกการตรวจตามความเสี่ยง: ใช้ strict TDD เมื่อขอชัดเจนหรือมีจุดเสี่ยงสูงที่ทดสอบได้มั่นใจ และรันทั้งชุดเมื่อ repo/release กำหนดหรือจับคู่ test ไม่มั่นใจ Review รวมเป็นรายการปัญหาที่จัดลำดับแล้ว พร้อมบอก spec ที่ขาดและสิ่งที่ยังไม่ได้ตรวจ
 

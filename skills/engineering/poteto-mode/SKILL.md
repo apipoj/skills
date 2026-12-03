@@ -32,7 +32,8 @@ reference is ambiguous. Fetching a ticket grants no tracker or Git write authori
    authority คำขอปัจจุบันที่ระบุให้ implement, fix, update, refactor, test หรือ
    plan-and-implement ถือเป็น bounded workspace authority ถ้าไม่มี plan file ให้สร้าง
    internal micro-plan แล้วทำต่อ
-2. จัดงานเป็นหนึ่งรูปทรงแล้วใช้ playbook ที่ตรง:
+2. จัดงานเป็นหนึ่งรูปทรงแล้วใช้ playbook ที่ตรง ถ้างานแตะ user-facing UI ให้เปิด gate
+   [UI Exceptional States](references/ui-exceptional-states.md) แล้วใช้ checklist ออกแบบงานก่อนลงมือแก้
    - **Quick patch** — ดูหลักฐาน แก้ smallest change โดยตรง แล้วรัน check ที่เล็กที่สุดซึ่งจับ
      regression ได้ ค่าเริ่มต้นไม่ต้องมี plan artifact, subagent หรือ independent verifier
    - **Feature** — ระบุ user-visible outcome และ data shape ที่จำเป็น เขียน micro-plan สั้นตาม
@@ -45,7 +46,8 @@ reference is ambiguous. Fetching a ticket grants no tracker or Git write authori
 3. หากมี verification skill ในโปรเจกต์ ให้อ่าน check map และรัน checks ที่เกี่ยวข้องภายใน authority เดิม รายงานหลักฐานและสิ่งที่ยังไม่รัน ถ้าผู้ใช้ขอวิธีตรวจที่ใช้ซ้ำได้และยังไม่มี ให้ใช้ `create-verification-skill`
    รัน focused tests ระหว่างแก้ และเพิ่ม regression, type, lint, build, browser หรือ release gates
    ตาม blast radius กับ repository instructions รัน full suite เมื่อ repo หรือ release gate กำหนด
-   ไม่ใช่พิธีบังคับสำหรับ local edit ทุกครั้ง
+   ไม่ใช่พิธีบังคับสำหรับ local edit ทุกครั้ง ถ้างานแตะ user-facing UI ให้รัน gate
+   [UI Exceptional States](references/ui-exceptional-states.md) แล้วรายงานผลแยกตามสถานะให้ครบ งานยังไม่เสร็จถ้ามีสถานะที่ยังเปิดอยู่
 4. อัปเดต docs เมื่อ public behavior, command, API, data หรือ operation เปลี่ยน
 5. ยกระดับ workflow เมื่อหลักฐานและความเสี่ยงสมควร งาน cross-boundary, security, concurrency,
    migration, architecture ที่ยังเห็นต่าง หรือ diff ใหญ่อาจต้องใช้ `plan`, `codebase-design`, strict

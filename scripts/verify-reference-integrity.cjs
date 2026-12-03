@@ -7,6 +7,7 @@ const REPO_ROOT = path.join(__dirname, '..');
 const COMMAND_REF_RE = /\/spk:([a-z][a-z0-9-]*)/g;
 const SPK_REF_RE = /(?<!\/)\bspk:([a-z][a-z0-9-]*)/g;
 const MARKDOWN_LINK_RE = /!?\[[^\]]*\]\(\s*(?:<([^>]+)>|([^\s)]+))/g;
+const INLINE_CODE_RE = /(?<![`\\])(`+)(?!`).*?(?<!`)\1(?!`)/gs;
 const SCRIPT_REF_RE = /\bscripts\/([A-Za-z0-9][\w.-]*\.cjs)\b/g;
 const CANONICAL_SCRIPTS_DIR = 'plugins/spk/scripts';
 
@@ -117,11 +118,88 @@ function localMarkdownTarget(rawTarget) {
   }
 }
 
+// Keep line and column offsets while hiding code from the local-link scan.
+function maskMarkdownCode(lines) {
+  const prose = [...lines];
+  let paragraphStart = 0;
+  const containers = [];
+  const quoteMarker = /^ {0,3}> ?/;
+  const listMarker = /^ {0,3}(?:\d{1,9}[.)]|[-+*]) {1,4}(?=\S)/;
+  let fence;
+
+  function endParagraph(end) {
+    const paragraph = prose.slice(paragraphStart, end).join('\n');
+    const masked = paragraph.replace(INLINE_CODE_RE, span => span.replace(/[^\n]/g, ' '));
+    masked.split('\n').slice(0, end - paragraphStart).forEach((line, offset) => {
+      prose[paragraphStart + offset] = line;
+    });
+    paragraphStart = end;
+  }
+
+  for (const [index, line] of lines.entries()) {
+    // Markdown block indentation uses four-column tab stops. Keep prose unchanged.
+    let addedColumns = 0;
+    let block = line.replace(/\t/g, (_tab, offset) => {
+      const width = 4 - ((offset + addedColumns) % 4);
+      addedColumns += width - 1;
+      return ' '.repeat(width);
+    });
+    let depth = 0;
+    // A fence continues only within the same enclosing lists and blockquotes.
+    for (const container of containers) {
+      if (container.type === 'quote') {
+        const marker = block.match(quoteMarker);
+        if (!marker) break;
+        block = block.slice(marker[0].length);
+      } else {
+        if (block.trim() && !block.startsWith(' '.repeat(container.indent))) break;
+        block = block.slice(container.indent);
+      }
+      depth += 1;
+    }
+    if (depth < containers.length) {
+      endParagraph(index);
+      fence = undefined;
+      containers.length = depth;
+    }
+    while (!fence) {
+      const quote = block.match(quoteMarker);
+      const item = quote ? null : block.match(listMarker);
+      const marker = quote || item;
+      if (!marker) break;
+      endParagraph(index);
+      const width = marker[0].length;
+      containers.push(quote ? { type: 'quote' } : { type: 'list', indent: width });
+      block = block.slice(width);
+    }
+    const delimiter = block.match(/^ {0,3}(`{3,}|~{3,})(.*)$/);
+    if (fence) {
+      if (delimiter && delimiter[1].startsWith(fence) && !delimiter[2].trim()) fence = undefined;
+    } else if (delimiter && (delimiter[1][0] === '~' || !delimiter[2].includes('`'))) {
+      fence = delimiter[1];
+    } else if (!block.trim()) {
+      endParagraph(index);
+      paragraphStart = index + 1;
+      continue;
+    } else if (index !== paragraphStart || !block.startsWith('    ')) {
+      // An indented code block cannot interrupt a paragraph.
+      continue;
+    }
+    endParagraph(index);
+    prose[index] = '';
+    paragraphStart = index + 1;
+  }
+  endParagraph(lines.length);
+  return prose;
+}
+
 function collectReferencesFromFile(rootDir, relFile) {
   const content = fs.readFileSync(path.join(rootDir, relFile), 'utf-8');
+  const lines = content.split(/\r?\n/);
+  const prose = isPackagedSkillFile(relFile) ? maskMarkdownCode(lines) : null;
   const refs = [];
 
-  content.split('\n').forEach((line, idx) => {
+  lines.forEach((line, idx) => {
     const localLinkRanges = [];
     COMMAND_REF_RE.lastIndex = 0;
     let commandMatch;
@@ -135,15 +213,14 @@ function collectReferencesFromFile(rootDir, relFile) {
       refs.push({ type: 'spk', name: spkMatch[1], file: relFile, line: idx + 1 });
     }
 
-    if (isPackagedSkillFile(relFile)) {
-      MARKDOWN_LINK_RE.lastIndex = 0;
-      let linkMatch;
-      while ((linkMatch = MARKDOWN_LINK_RE.exec(line)) !== null) {
+    if (prose) {
+      for (const linkMatch of line.matchAll(MARKDOWN_LINK_RE)) {
         const target = localMarkdownTarget(linkMatch[1] || linkMatch[2]);
-        if (target) {
-          refs.push({ type: 'local', target, file: relFile, line: idx + 1 });
-          localLinkRanges.push([linkMatch.index, MARKDOWN_LINK_RE.lastIndex]);
-        }
+        if (target) localLinkRanges.push([linkMatch.index, linkMatch.index + linkMatch[0].length]);
+      }
+      for (const linkMatch of prose[idx].matchAll(MARKDOWN_LINK_RE)) {
+        const target = localMarkdownTarget(linkMatch[1] || linkMatch[2]);
+        if (target) refs.push({ type: 'local', target, file: relFile, line: idx + 1 });
       }
     }
 
