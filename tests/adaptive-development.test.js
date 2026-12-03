@@ -1,37 +1,19 @@
 const fs = require('fs');
 const path = require('path');
+const MarkdownIt = require('markdown-it');
 
 const ROOT = path.resolve(__dirname, '..');
+const parser = new MarkdownIt('commonmark');
 
 function read(relativePath) {
   return fs.readFileSync(path.join(ROOT, relativePath), 'utf8');
 }
 
 function inlineLinkTargets(markdown) {
-  let fence;
-  const prose = markdown.replace(/<!--.*?-->/gs, '').split(/\r?\n/).map(line => {
-    const quotePrefix = /^(?:[ \t]*>[ \t]?)*/.exec(line)[0];
-    const quoteDepth = quotePrefix.replace(/[^>]/g, '').length;
-    const content = line.slice(quotePrefix.length);
-    const delimiter = /^[ \t]*(`{3,}|~{3,})(.*)$/.exec(content);
-
-    if (fence && quoteDepth < fence.quoteDepth) fence = undefined;
-    if (fence) {
-      if (quoteDepth === fence.quoteDepth && delimiter &&
-          delimiter[1][0] === fence.marker && delimiter[1].length >= fence.length && !delimiter[2].trim()) {
-        fence = undefined;
-      }
-      return '';
-    }
-
-    if (delimiter && (delimiter[1][0] === '~' || !delimiter[2].includes('`'))) {
-      fence = { marker: delimiter[1][0], length: delimiter[1].length, quoteDepth };
-      return '';
-    }
-    return content;
-  }).join('\n').replace(/(?<!`)(`+)(?!`).*?(?<!`)\1(?!`)/gs, ' ');
-
-  return Array.from(prose.matchAll(/(?<![!\\])\[[^\]\r\n]+\]\(([^)\s]+)\)/g), ([, target]) => target);
+  return parser.parse(markdown, {})
+    .flatMap(token => token.children ?? [])
+    .filter(token => token.type === 'link_open')
+    .map(token => token.attrGet('href'));
 }
 
 describe('adaptive development workflow', () => {
@@ -117,6 +99,27 @@ describe('adaptive development workflow', () => {
       'worktree-cleanup',
     ],
   };
+
+  test('only extracts navigable checklist links from Markdown examples', () => {
+    const target = 'references/ui-exceptional-states.md';
+    const link = `[Checklist](${target})`;
+    const prompt = [
+      '~~~md',
+      '    ~~~',
+      link,
+      '~~~',
+      '',
+      '10. ~~~md',
+      `    ${link}`,
+      '    ~~~',
+      '',
+      '`' + link + '`',
+      '',
+      `> ${link}`,
+    ].join('\n');
+
+    expect(inlineLinkTargets(prompt)).toEqual([target]);
+  });
 
   test.each([
     'skills/engineering/poteto-mode',
