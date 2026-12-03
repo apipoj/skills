@@ -7,6 +7,33 @@ function read(relativePath) {
   return fs.readFileSync(path.join(ROOT, relativePath), 'utf8');
 }
 
+function inlineLinkTargets(markdown) {
+  let fence;
+  const prose = markdown.replace(/<!--.*?-->/gs, '').split(/\r?\n/).map(line => {
+    const quotePrefix = /^(?: {0,3}>[ \t]?)*/.exec(line)[0];
+    const quoteDepth = quotePrefix.replace(/[^>]/g, '').length;
+    const content = line.slice(quotePrefix.length);
+    const delimiter = /^ {0,3}(`{3,}|~{3,})(.*)$/.exec(content);
+
+    if (fence && quoteDepth < fence.quoteDepth) fence = undefined;
+    if (fence) {
+      if (quoteDepth === fence.quoteDepth && delimiter &&
+          delimiter[1][0] === fence.marker && delimiter[1].length >= fence.length && !delimiter[2].trim()) {
+        fence = undefined;
+      }
+      return '';
+    }
+
+    if (delimiter && (delimiter[1][0] === '~' || !delimiter[2].includes('`'))) {
+      fence = { marker: delimiter[1][0], length: delimiter[1].length, quoteDepth };
+      return '';
+    }
+    return content;
+  }).join('\n').replace(/(?<!`)(`+)(?!`).*?(?<!`)\1(?!`)/gs, ' ');
+
+  return Array.from(prose.matchAll(/(?<![!\\])\[[^\]\r\n]+\]\(([^)\s]+)\)/g), ([, target]) => target);
+}
+
 describe('adaptive development workflow', () => {
   test('/poteto-mode stays lightweight while /tdd keeps the strict orchestrated path', () => {
     const manifest = JSON.parse(read('manifest.json'));
@@ -123,19 +150,15 @@ describe('adaptive development workflow', () => {
     'plugins/spk/skills/poteto-mode',
     'plugins/spk-codex/skills/poteto-mode',
   ])('%s publishes the required routes to one UI checklist', directory => {
-    const checklist = path.join(directory, 'references/ui-exceptional-states.md');
-    expect(fs.statSync(path.join(ROOT, checklist)).isFile()).toBe(true);
+    const checklist = 'references/ui-exceptional-states.md';
+    expect(fs.statSync(path.join(ROOT, directory, checklist)).isFile()).toBe(true);
 
-    for (const entry of ['SKILL.md', 'principles/principle-experience-first.md', 'playbooks/feature.md']) {
-      const entryPath = path.join(directory, entry);
-      const markdown = read(entryPath)
-        .replace(/<!--.*?-->/gs, '')
-        .replace(/^ {0,3}((`|~)\2{2,})[^\n]*\n[\s\S]*?(?:^ {0,3}\1\2*[ \t]*\r?$|(?![\s\S]))/gm, '')
-        .replace(/(?<!`)(`+)(?!`).*?(?<!`)\1(?!`)/gs, ' ');
-      const destinations = Array.from(markdown.matchAll(/(?<![!\\])\[[^\]]+\]\(([^)\s]+)\)/g), ([, target]) =>
-        path.normalize(path.join(path.dirname(entryPath), target)),
-      );
-      expect(destinations).toContain(checklist);
+    for (const [entry, target] of [
+      ['SKILL.md', checklist],
+      ['principles/principle-experience-first.md', `../${checklist}`],
+      ['playbooks/feature.md', `../${checklist}`],
+    ]) {
+      expect(inlineLinkTargets(read(`${directory}/${entry}`))).toContain(target);
     }
   });
 
