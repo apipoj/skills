@@ -10,10 +10,10 @@ function read(relativePath) {
 function inlineLinkTargets(markdown) {
   let fence;
   const prose = markdown.replace(/<!--.*?-->/gs, '').split(/\r?\n/).map(line => {
-    const quotePrefix = /^(?: {0,3}>[ \t]?)*/.exec(line)[0];
+    const quotePrefix = /^(?:[ \t]*>[ \t]?)*/.exec(line)[0];
     const quoteDepth = quotePrefix.replace(/[^>]/g, '').length;
     const content = line.slice(quotePrefix.length);
-    const delimiter = /^ {0,3}(`{3,}|~{3,})(.*)$/.exec(content);
+    const delimiter = /^[ \t]*(`{3,}|~{3,})(.*)$/.exec(content);
 
     if (fence && quoteDepth < fence.quoteDepth) fence = undefined;
     if (fence) {
