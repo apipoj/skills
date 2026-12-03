@@ -117,6 +117,25 @@ describe('adaptive development workflow', () => {
     }
   });
 
+  test.each([
+    'skills/engineering/poteto-mode',
+    'locales/en/skills/engineering/poteto-mode',
+    'plugins/spk/skills/poteto-mode',
+    'plugins/spk-codex/skills/poteto-mode',
+  ])('%s publishes the required routes to one UI checklist', directory => {
+    const checklist = path.join(directory, 'references/ui-exceptional-states.md');
+    expect(fs.statSync(path.join(ROOT, checklist)).isFile()).toBe(true);
+
+    for (const entry of ['SKILL.md', 'principles/principle-experience-first.md', 'playbooks/feature.md']) {
+      const entryPath = path.join(directory, entry);
+      const markdown = read(entryPath).replace(/<!--.*?-->/gs, '');
+      const destinations = Array.from(markdown.matchAll(/\[[^\]]+\]\(([^)]+)\)/g), ([, target]) =>
+        path.normalize(path.join(path.dirname(entryPath), target)),
+      );
+      expect(destinations).toContain(checklist);
+    }
+  });
+
   test('router describes code as adaptive and reserves strict orchestration for tdd', () => {
     for (const relativePath of [
       'skills/engineering/start/SKILL.md',

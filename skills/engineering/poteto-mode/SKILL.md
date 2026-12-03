@@ -32,7 +32,8 @@ reference is ambiguous. Fetching a ticket grants no tracker or Git write authori
    authority คำขอปัจจุบันที่ระบุให้ implement, fix, update, refactor, test หรือ
    plan-and-implement ถือเป็น bounded workspace authority ถ้าไม่มี plan file ให้สร้าง
    internal micro-plan แล้วทำต่อ
-2. จัดงานเป็นหนึ่งรูปทรงแล้วใช้ playbook ที่ตรง:
+2. จัดงานเป็นหนึ่งรูปทรงแล้วใช้ playbook ที่ตรง ถ้างานแตะ user-facing UI ให้เปิด gate
+   [UI Exceptional States](references/ui-exceptional-states.md) แล้วใช้ checklist ออกแบบงานก่อนลงมือแก้
    - **Quick patch** — ดูหลักฐาน แก้ smallest change โดยตรง แล้วรัน check ที่เล็กที่สุดซึ่งจับ
      regression ได้ ค่าเริ่มต้นไม่ต้องมี plan artifact, subagent หรือ independent verifier
    - **Feature** — ระบุ user-visible outcome และ data shape ที่จำเป็น เขียน micro-plan สั้นตาม
