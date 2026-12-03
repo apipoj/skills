@@ -128,8 +128,11 @@ describe('adaptive development workflow', () => {
 
     for (const entry of ['SKILL.md', 'principles/principle-experience-first.md', 'playbooks/feature.md']) {
       const entryPath = path.join(directory, entry);
-      const markdown = read(entryPath).replace(/<!--.*?-->/gs, '');
-      const destinations = Array.from(markdown.matchAll(/\[[^\]]+\]\(([^)]+)\)/g), ([, target]) =>
+      const markdown = read(entryPath)
+        .replace(/<!--.*?-->/gs, '')
+        .replace(/^ {0,3}((`|~)\2{2,})[^\n]*\n[\s\S]*?(?:^ {0,3}\1\2*[ \t]*\r?$|(?![\s\S]))/gm, '')
+        .replace(/(?<!`)(`+)(?!`).*?(?<!`)\1(?!`)/gs, ' ');
+      const destinations = Array.from(markdown.matchAll(/(?<![!\\])\[[^\]]+\]\(([^)\s]+)\)/g), ([, target]) =>
         path.normalize(path.join(path.dirname(entryPath), target)),
       );
       expect(destinations).toContain(checklist);
