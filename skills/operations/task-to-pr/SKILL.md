@@ -40,6 +40,7 @@ production action, unrelated tracker write, credential exposure หรือ sco
    authority ห้าม repurpose shared dirty checkout
 3. **กำหนด change ที่เล็กแต่ครบ** ทำ internal outline ที่ map ทุก acceptance criterion
    ไป code, tests, browser behavior ที่เกี่ยวข้อง และ verification ห้ามขยาย scope ไป cleanup
+   Assign work that requires inspecting a `claude.ai` design artifact or mockup to a Claude worker with access. Codex, Pi, and Antigravity cannot open those artifacts. Mark the dependent work blocked if a Claude worker cannot access the artifact.
 4. **Implement และ verify local** พิสูจน์ focused RED ก่อน minimum GREEN รัน focused
    checks และ full required gate อัปเดต docs/generated source เมื่อ public behavior เปลี่ยน
    ถ้าไฟล์เดียวปน task hunks กับ unrelated hunks ให้ `BLOCKED` ห้ามดูดงานนั้นเข้ามา
@@ -74,10 +75,13 @@ production action, unrelated tracker write, credential exposure หรือ sco
    scope แล้ว rerun tests, fresh review และ browser QA ที่เกี่ยวข้อง จากนั้น commit/push
    โดยไม่ถามซ้ำ จำกัด post-publication repair สองรอบและ observation สามครั้งต่อ head ห้าม
    remotely rerun หรือ cancel CI และห้ามรอไม่มีกำหนด
+   Never rebase or force-push a published PR. For an existing PR, run `no-mistakes` with `--skip rebase,pr` and keep any automatic history rewrite disabled. If the head needs updating, merge the base branch into it by hand and verify the result before pushing normally.
 10. **จบตามหลักฐาน** คืน `READY_FOR_HUMAN_MERGE` เมื่อ latest head mergeable, required
     CI ผ่านหรือไม่มี, task-relevant checks ผ่านหรือพิสูจน์ว่าไม่เกี่ยว, browser QA ที่ต้องทำ
     ผ่าน, important feedback ถูกแก้ และ acceptance criteria ครบ ไม่เช่นนั้นคืน `BLOCKED`
     พร้อม branch/worktree ที่เก็บไว้และ checkpoint ที่ resume ได้
+
+    The coordinator records the net production-only diff against the PR base for each review round, excluding tests, generated code, docs, and specs. Before asking for merge, flag significant growth with the before and after line counts and what drove it.
 
 ## Task Snapshot Drift
 

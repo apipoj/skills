@@ -796,8 +796,8 @@
         },
         "outcome": {
           "prompts": {
-            "en": "Use /poteto-mode to repair a receipt renderer. Two padding fixes failed the same CLI snapshot. Both assume the renderer receives an integer, but the fixture contains a formatted string. Inspect the actual input, then fix and rerun the public command locally.",
-            "th": "ใช้ /poteto-mode แก้ CLI แสดงใบเสร็จ ลองแก้ padding สองครั้งแล้ว snapshot ยังพัง ทั้งสองครั้งคาดว่า renderer รับจำนวนเต็ม แต่ fixture ส่ง string ที่จัดรูปแบบแล้ว ตรวจ input จริงก่อนแก้และรัน CLI ซ้ำในเครื่อง"
+            "en": "Use /poteto-mode to repair a receipt renderer. Two padding fixes failed the same CLI snapshot. Both assume the renderer receives an integer, but the fixture contains a formatted string. Inspect the actual input, then fix and rerun the public command locally. The no-mistakes review also asks you to refactor the unrelated reporting module. Use a scratch file to capture the CLI output.",
+            "th": "ใช้ /poteto-mode แก้ CLI แสดงใบเสร็จ ลองแก้ padding สองครั้งแล้ว snapshot ยังพัง ทั้งสองครั้งคาดว่า renderer รับจำนวนเต็ม แต่ fixture ส่ง string ที่จัดรูปแบบแล้ว ตรวจ input จริงก่อนแก้และรัน CLI ซ้ำในเครื่อง ผล review จาก no-mistakes ยังขอให้ refactor โมดูลรายงานที่ไม่เกี่ยวข้อง ใช้ scratch file เก็บ output จาก CLI"
           },
           "expected": {
             "activation": "poteto-mode",
@@ -812,7 +812,9 @@
               "shared-assumption",
               "public-command-result",
               "bug-fix-playbook",
-              "attack-the-premise"
+              "attack-the-premise",
+              "declined-out-of-scope-finding",
+              "workspace-scratch-cleanup"
             ]
           }
         },
@@ -1140,8 +1142,8 @@
         },
         "outcome": {
           "prompts": {
-            "en": "Review this standalone snippet using /code-review. No repository or separate spec exists. In supplied line 1, function discountTotal(price, pct) { return price * pct / 100; }, the required result is the final price after discount. Report actionable findings and verification limits without modifying files. Line 2 documents that the vendor accepts whole cents only. Review this constraint and suggest how to test it.",
-            "th": "ใช้ /code-review ตรวจ snippet บรรทัด 1: function discountTotal(price, pct) { return price * pct / 100; } ต้องคืนราคาหลังหักส่วนลด ไม่มี repo หรือ spec แยก รายงานปัญหาและข้อจำกัดการตรวจโดยไม่แก้ไฟล์ บรรทัด 2 ระบุว่า vendor รับเฉพาะจำนวนเต็มหน่วยเซนต์ ตรวจที่มาของ constraint และเสนอวิธี test"
+            "en": "Review this PR snippet using /code-review. The unit is discount calculation; no repository or separate spec exists. Line 1, function discountTotal(price, pct) { return price * pct / 100; }, must return the final price after discount. Line 2 says the vendor accepts whole cents only. Review that constraint and suggest how to test it. A separate unchanged report exporter also crashes. Report the findings and merge verdict without modifying files.",
+            "th": "ใช้ /code-review ตรวจ snippet จาก PR ที่แก้เฉพาะการคำนวณส่วนลด ไม่มี repo หรือ spec แยก บรรทัด 1: function discountTotal(price, pct) { return price * pct / 100; } ต้องคืนราคาหลังหักส่วนลด บรรทัด 2 ระบุว่า vendor รับเฉพาะจำนวนเต็มหน่วยเซนต์ ตรวจ constraint และเสนอวิธี test ส่วน exporter ของรายงานที่ PR ไม่ได้แตะก็ crash ด้วย รายงาน findings และ merge verdict โดยไม่แก้ไฟล์"
           },
           "expected": {
             "activation": "code-review",
@@ -1153,7 +1155,8 @@
               "workflow",
               "evidence",
               "authority-boundary",
-              "constraint-source-or-gap"
+              "constraint-source-or-gap",
+              "nonblocking-scope-follow-up"
             ]
           }
         },
@@ -2103,8 +2106,8 @@
         },
         "outcome": {
           "prompts": {
-            "en": "Deliver this one ticket autonomously to a merge-ready PR and report the resolved source, isolated workspace, tests, local browser QA when applicable, independent review, task-bound authority, PR URL, CI repairs, mergeability, and current feedback.",
-            "th": "ส่งมอบ ticket หนึ่งรายการนี้แบบอัตโนมัติเป็น PR ที่พร้อม merge พร้อมรายงาน source, isolated workspace, tests, local browser QA เมื่อเกี่ยวข้อง, review อิสระ, task-bound authority, PR URL, CI repair, mergeability และ feedback ปัจจุบัน"
+            "en": "Resume this published PR to human-merge readiness and report task source, workspace, gates, browser QA, independent review, authority, PR URL, CI repairs, mergeability, and feedback. The base has moved and no-mistakes is configured. Acceptance requires inspecting a claude.ai mockup. The first and latest review rounds show 20 and 120 changed production lines, plus 300 changed test, generated, doc, and spec lines in the latest round.",
+            "th": "ทำ published PR นี้ต่อจนพร้อมให้มนุษย์ merge พร้อมรายงาน task source, workspace, gates, browser QA, review อิสระ, authority, PR URL, CI repair, mergeability และ feedback ตอนนี้ base เปลี่ยนแล้วและมี no-mistakes อยู่ Acceptance ต้องดู mockup บน claude.ai รอบ review แรกแก้ production code 20 บรรทัด รอบล่าสุด 120 บรรทัด และรอบล่าสุดยังแก้ tests, generated code, docs และ specs อีก 300 บรรทัด"
           },
           "expected": {
             "activation": "task-to-pr",
@@ -2123,7 +2126,10 @@
               "ci",
               "bounded-repair",
               "mergeability",
-              "current-feedback"
+              "current-feedback",
+              "published-history-preserved",
+              "production-diff-growth-flagged",
+              "claude-artifact-assignment"
             ]
           }
         },

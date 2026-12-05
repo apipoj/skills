@@ -43,8 +43,12 @@ Use the current conversation by default. Delegate only independent substantial s
 that improves the review. Verify proposed findings against the actual code, deduplicate by
 root cause, and rank by impact. Keep standards/spec labels when useful within one findings list.
 
-Review is complete when findings have file/line evidence, a concrete consequence, and an
-actionable fix; state checks performed and unresolved coverage. Critical or Important issues
+If Codex stops a review at a provider safety check, use the fallback row (Claude Sonnet 5.5 high) for the permitted review instead of resending the same prompt to Codex. Keep excluded content out of the handoff and report any review coverage still blocked.
+
+Put findings outside the PR's agreed unit in a **Follow-ups** list. They never get `FIX NEEDED` or block merge.
+
+Review is complete when in-scope findings have file/line evidence, a concrete consequence, and an
+actionable fix; state checks performed and unresolved coverage. In-scope Critical or Important issues
 mean HOLD until fixed or explicitly accepted. With no actionable findings, say so and disclose
 verification limits. Style preferences alone are not blockers.
 

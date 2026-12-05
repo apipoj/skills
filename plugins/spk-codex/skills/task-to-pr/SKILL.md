@@ -70,6 +70,8 @@ Preserve unrelated local work. Reuse a clean checkout only when it is already de
 
 Create a short internal execution outline that maps every acceptance criterion to code, tests, browser behavior when applicable, and verification. Do not create a planning ceremony or broaden the task with cleanup.
 
+Assign work that requires inspecting a `claude.ai` design artifact or mockup to a Claude worker with access. Codex, Pi, and Antigravity cannot open those artifacts. Mark the dependent work blocked if a Claude worker cannot access the artifact.
+
 ### Implement and verify locally
 
 For changed behavior, prove focused RED before the minimum GREEN implementation. Run focused checks and the repository's full required gate. Update documentation and generated sources when public behavior, configuration, APIs, or commands change. If one file mixes task changes with unrelated user hunks, return `BLOCKED`; never absorb the file or expose its raw unrelated diff.
@@ -104,7 +106,11 @@ Re-read state, then distinguish material drift from incidental metadata. Stage o
 
 Check required CI, every task-relevant check, automated review, mergeability, and current human or bot feedback. Diagnose a failure first. Repair only valid in-scope findings; rerun tests, fresh review, and local browser QA when applicable; then commit and push without another prompt. Allow at most two post-publication repair rounds and three CI observations per head. Never remotely rerun/cancel CI, wait indefinitely, or absorb an unrelated failure.
 
+Never rebase or force-push a published PR. For an existing PR, run `no-mistakes` with `--skip rebase,pr` and keep any automatic history rewrite disabled. If the head needs updating, merge the base branch into it by hand and verify the result before pushing normally.
+
 ### Finish truthfully
+
+The coordinator records the net production-only diff against the PR base for each review round, excluding tests, generated code, docs, and specs. Before asking for merge, flag significant growth with the before and after line counts and what drove it.
 
 Return `READY_FOR_HUMAN_MERGE` only when the latest head is mergeable, required CI passes or is absent, every task-relevant check passes or is proven not applicable, applicable browser QA is green, important feedback is resolved, and no acceptance criterion is partial or missing. Otherwise return `BLOCKED` with the retained branch/worktree and a durable resumable checkpoint.
 

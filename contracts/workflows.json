@@ -994,7 +994,7 @@
         },
         {
           "phase": "repair",
-          "instruction": "Diagnose failures and repair autonomously within the profile budget. Pause only for a material user-owned decision, security risk, missing access, scope expansion, or an undeclared Git, remote, or destructive effect. After two fixes fail the same check, test their shared assumption before another edit. For requested comment cleanup, verify the constraint before replacing it with an executable check."
+          "instruction": "Diagnose failures and repair autonomously within the profile budget. Decline out-of-scope review findings, including no-mistakes findings, and report them as follow-ups. Pause only for a material user-owned decision, security risk, missing access, scope expansion, or an undeclared Git, remote, or destructive effect. After two fixes fail the same check, test their shared assumption before another edit. For requested comment cleanup, verify the constraint before replacing it with an executable check."
         }
       ],
       "artifacts": [
@@ -1009,6 +1009,7 @@
       "guardrails": [
         "Match the user's language and keep Thai cultural fit while preserving exact technical identifiers.",
         "Do not expand scope or cross a Git, external, or destructive boundary without exact approval.",
+        "Keep scratch files in the worker's own workspace and remove them when done.",
         "Report evidence gaps instead of guessing."
       ],
       "autonomyProfile": "afk_local"
@@ -1383,7 +1384,7 @@
         },
         {
           "phase": "execute",
-          "instruction": "Review the requested scope using relevant standards and requirements. Verify, deduplicate, and rank actionable findings in one list; missing specs are an evidence gap, not a setup gate. Include all relevant coding guidance, including existing CODING_STANDARDS.md and CONTRIBUTING.md; aggregate any delegated reviews only after their reports return. For a comment-focused review, trace constraints and suppressions to source, retain external rationale, and propose an enforceable check within read-only scope."
+          "instruction": "Review the requested scope using relevant standards and requirements. Verify, deduplicate, and rank actionable findings in one list. Keep findings outside the agreed PR unit in a non-blocking follow-up list. Missing specs are an evidence gap, not a setup gate. Include existing CODING_STANDARDS.md, CONTRIBUTING.md, and other relevant guidance. If Codex stops at a provider safety check, use Claude Sonnet 5.5 high for the permitted scope, preserving safety boundaries and reporting remaining coverage gaps. Wait for any delegated reports before aggregating. For a comment-focused review, trace constraints and suppressions to source, retain external rationale, and propose an enforceable check within read-only scope."
         },
         {
           "phase": "verify",
@@ -2738,7 +2739,7 @@
         },
         {
           "phase": "implement",
-          "instruction": "Implement the smallest complete task change with focused RED/GREEN evidence, required documentation, generated-source updates, and full local gates."
+          "instruction": "Implement the smallest complete task change with focused RED/GREEN evidence, required documentation, generated-source updates, and full local gates. Assign inspection of claude.ai design artifacts or mockups to a Claude worker with access."
         },
         {
           "phase": "review",
@@ -2758,7 +2759,7 @@
         },
         {
           "phase": "finish",
-          "instruction": "Return READY_FOR_HUMAN_MERGE only when acceptance criteria, local gates, applicable browser QA, independent review, and task-relevant CI are green; otherwise return a durable resumable checkpoint."
+          "instruction": "Before asking for merge, compare production-only diff size across review rounds, excluding tests, generated code, docs, and specs, and flag significant growth. Return READY_FOR_HUMAN_MERGE only when acceptance criteria, local gates, applicable browser QA, independent review, and task-relevant CI are green; otherwise return a durable resumable checkpoint."
         }
       ],
       "artifacts": [
@@ -2778,6 +2779,7 @@
       "guardrails": [
         "Invocation authorizes only the identified task-bound development-to-PR lifecycle; never absorb unrelated user changes or expand scope.",
         "Never merge or deploy, push a default or protected branch, force-push, perform destructive production actions, or write unrelated tracker state.",
+        "Never rebase a published PR. Run no-mistakes with --skip rebase,pr for an existing PR, disable automatic history rewrites, and manually merge the base branch when updating the head.",
         "Never stage a file that mixes task and unrelated hunks; block instead of exposing or absorbing unrelated content.",
         "Never publish secrets or a known-bad task head; tests, applicable browser QA, independent review, and task-relevant checks must pass.",
         "Keep the task branch/worktree for recovery and stop when the repair budget is exhausted."

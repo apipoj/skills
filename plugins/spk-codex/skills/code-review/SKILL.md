@@ -46,7 +46,9 @@ For a comment-focused review, trace each claimed constraint to its caller, spec,
 
 5. **Validate the findings**: Check candidates against actual callers, contracts, and existing tests before recommending a fix, executing checks only when known not to write project files. Verify: fresh command output supports every claimed check result, and unrun checks remain recommendations with an explicit evidence gap.
 
-6. **Deliver the review**: Deduplicate by root cause and rank actionable findings by impact, retaining standards/spec labels where useful and waiting for any delegated reports. Verify: every finding has an actionable fix, the report states scope and coverage limits, and Critical or Important issues receive HOLD unless fixed or explicitly accepted.
+6. **Deliver the review**: Deduplicate by root cause and rank actionable findings by impact, retaining standards/spec labels where useful and waiting for any delegated reports. Verify: every in-scope finding has an actionable fix, the report states scope and coverage limits, and in-scope Critical or Important issues receive HOLD unless fixed or explicitly accepted.
+
+Put findings outside the PR's agreed unit in a **Follow-ups** list. They never get `FIX NEEDED` or block merge.
 
 Read [UPSTREAM.md](UPSTREAM.md) for the source review rationale; the current scope, single-review default, aggregation, and guardrails above take precedence over its historical procedure.
 
@@ -65,6 +67,7 @@ Read [UPSTREAM.md](UPSTREAM.md) for the source review rationale; the current sco
 | Diff is empty | State that there are no changes in the selected comparison and name the resulting review limit. |
 | Spec is unavailable | Continue supported correctness and standards checks, marking requirements coverage unverified. |
 | Candidate defect contradicts a caller or documented convention | Drop or narrow the finding using that evidence before ranking it. |
+| Codex stops a review at a provider safety check | Use the fallback row (Claude Sonnet 5.5 high) for the permitted review instead of resending the same prompt to Codex. Keep excluded content out of the handoff and report any review coverage still blocked. |
 | A verification command may write files | Recommend the exact command without running it and mark its result unverified. |
 | Secret-shaped content appears in a hunk | Redact its value and retain an unresolved finding until evidence establishes it is safe. |
 
