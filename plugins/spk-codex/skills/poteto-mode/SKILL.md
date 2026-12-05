@@ -102,6 +102,8 @@ Do not make the user read an internal receipt format.
 ## Guardrails
 
 - Stay inside the approved scope and preserve unrelated user changes.
+- Decline review findings outside the assigned unit, including findings from `no-mistakes`. List them as follow-ups in the report and keep the production diff to the smallest complete change.
+- Keep temporary and scratch files inside your own workspace. On some machines, `/tmp` is a quota-limited RAM mount. Remove your scratch files at the end of the task.
 - Never modify the workspace without a clear explicit implementation outcome and bounded
   workspace authority for that scope.
 - Never skip a required failing gate, invent test results, or describe unverified work as

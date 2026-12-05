@@ -70,6 +70,8 @@ risk หรือ approval boundary ที่สำคัญ และ next acti
 ## ข้อควรระวัง
 
 - อยู่ใน scope ที่อนุมัติและรักษา unrelated user changes
+- Decline review findings outside the assigned unit, including findings from `no-mistakes`. List them as follow-ups in the report and keep the production diff to the smallest complete change.
+- Keep temporary and scratch files inside your own workspace. On some machines, `/tmp` is a quota-limited RAM mount. Remove your scratch files at the end of the task.
 - ห้ามแก้ workspace โดยไม่มี implementation outcome ที่ชัดและ bounded authority ของ scope นั้น
 - ห้ามข้าม failing gate ที่จำเป็น แต่งผล test หรือบอกว่างานเสร็จทั้งที่ยังไม่ได้ตรวจ
 - ห้าม commit, push, เปิด PR, deploy หรือทำ remote write อื่นโดยไม่มีการอนุมัติ action นั้นแยกต่างหาก
