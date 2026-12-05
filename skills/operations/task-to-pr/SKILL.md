@@ -40,7 +40,7 @@ production action, unrelated tracker write, credential exposure หรือ sco
    authority ห้าม repurpose shared dirty checkout
 3. **กำหนด change ที่เล็กแต่ครบ** ทำ internal outline ที่ map ทุก acceptance criterion
    ไป code, tests, browser behavior ที่เกี่ยวข้อง และ verification ห้ามขยาย scope ไป cleanup
-   Assign work that requires inspecting a `claude.ai` design artifact or mockup to a Claude worker with access. Codex, Pi, and Antigravity cannot open those artifacts. Mark the dependent work blocked if a Claude worker cannot access the artifact.
+   Assign live inspection of a `claude.ai` design artifact or mockup only to a Claude worker with access on this host or a paired host. If none is available, ask the owner for an exported snapshot, HTML, or screenshot and mark the dependent work blocked until it can be inspected. Codex, Pi, and Antigravity need an export.
 4. **Implement และ verify local** พิสูจน์ focused RED ก่อน minimum GREEN รัน focused
    checks และ full required gate อัปเดต docs/generated source เมื่อ public behavior เปลี่ยน
    ถ้าไฟล์เดียวปน task hunks กับ unrelated hunks ให้ `BLOCKED` ห้ามดูดงานนั้นเข้ามา

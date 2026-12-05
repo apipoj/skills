@@ -69,7 +69,7 @@ Preserve unrelated local work. Reuse a clean checkout only when it is already de
 
 Create a short internal execution outline that maps every acceptance criterion to code, tests, browser behavior when applicable, and verification. Do not create a planning ceremony or broaden the task with cleanup.
 
-Assign work that requires inspecting a `claude.ai` design artifact or mockup to a Claude worker with access. Codex, Pi, and Antigravity cannot open those artifacts. Mark the dependent work blocked if a Claude worker cannot access the artifact.
+Assign live inspection of a `claude.ai` design artifact or mockup only to a Claude worker with access on this host or a paired host. If none is available, ask the owner for an exported snapshot, HTML, or screenshot and mark the dependent work blocked until it can be inspected. Codex, Pi, and Antigravity need an export.
 
 ### Implement and verify locally
 

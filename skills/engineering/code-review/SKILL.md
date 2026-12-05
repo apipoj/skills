@@ -43,7 +43,7 @@ Use the current conversation by default. Delegate only independent substantial s
 that improves the review. Verify proposed findings against the actual code, deduplicate by
 root cause, and rank by impact. Keep standards/spec labels when useful within one findings list.
 
-If Codex stops a review at a provider safety check, use the fallback row (Claude Sonnet 5.5 high) for the permitted review instead of resending the same prompt to Codex. Keep excluded content out of the handoff and report any review coverage still blocked.
+If the primary reviewer stops at a provider safety check, retry the permitted review once with a configured fallback available and signed in on this host. Prefer Claude Sonnet 5.5 high when available. Keep excluded content out of the handoff. If no fallback is ready or it also stops, end local retries, report the uncovered scope, and ask the owner or hand off to a paired host with a ready fallback.
 
 Put findings outside the PR's agreed unit in a **Follow-ups** list. They never get `FIX NEEDED` or block merge.
 

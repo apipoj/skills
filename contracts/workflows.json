@@ -1384,7 +1384,7 @@
         },
         {
           "phase": "execute",
-          "instruction": "Review the requested scope using relevant standards and requirements. Verify, deduplicate, and rank actionable findings in one list. Keep findings outside the agreed PR unit in a non-blocking follow-up list. Missing specs are an evidence gap, not a setup gate. Include existing CODING_STANDARDS.md, CONTRIBUTING.md, and other relevant guidance. If Codex stops at a provider safety check, use Claude Sonnet 5.5 high for the permitted scope, preserving safety boundaries and reporting remaining coverage gaps. Wait for any delegated reports before aggregating. For a comment-focused review, trace constraints and suppressions to source, retain external rationale, and propose an enforceable check within read-only scope."
+          "instruction": "Review the requested scope using relevant standards and requirements. Verify, deduplicate, and rank actionable findings in one list. Keep findings outside the agreed PR unit in a non-blocking follow-up list. Missing specs are an evidence gap, not a setup gate. Include existing CODING_STANDARDS.md, CONTRIBUTING.md, and other relevant guidance. After a provider safety stop, retry the permitted scope once with a configured, signed-in fallback available on this host, preferring Claude Sonnet 5.5 high. Preserve safety boundaries. If no fallback is ready or it also stops, end local retries, report uncovered scope, and ask the owner or hand off to a paired host with a ready fallback. Wait for any delegated reports before aggregating. For a comment-focused review, trace constraints and suppressions to source, retain external rationale, and propose an enforceable check within read-only scope."
         },
         {
           "phase": "verify",
@@ -2739,7 +2739,7 @@
         },
         {
           "phase": "implement",
-          "instruction": "Implement the smallest complete task change with focused RED/GREEN evidence, required documentation, generated-source updates, and full local gates. Assign inspection of claude.ai design artifacts or mockups to a Claude worker with access."
+          "instruction": "Implement the smallest complete task change with focused RED/GREEN evidence, required documentation, generated-source updates, and full local gates. Assign live inspection of claude.ai design artifacts or mockups only to a Claude worker with access on this host or a paired host. If none is available, ask the owner for an exported snapshot, HTML, or screenshot and mark dependent work blocked until inspection is possible."
         },
         {
           "phase": "review",

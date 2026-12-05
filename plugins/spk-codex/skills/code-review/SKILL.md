@@ -67,7 +67,7 @@ Read [UPSTREAM.md](UPSTREAM.md) for the source review rationale; the current sco
 | Diff is empty | State that there are no changes in the selected comparison and name the resulting review limit. |
 | Spec is unavailable | Continue supported correctness and standards checks, marking requirements coverage unverified. |
 | Candidate defect contradicts a caller or documented convention | Drop or narrow the finding using that evidence before ranking it. |
-| Codex stops a review at a provider safety check | Use the fallback row (Claude Sonnet 5.5 high) for the permitted review instead of resending the same prompt to Codex. Keep excluded content out of the handoff and report any review coverage still blocked. |
+| The primary reviewer stops at a provider safety check | Retry the permitted review once with a configured fallback available and signed in on this host. Prefer Claude Sonnet 5.5 high when available. Keep excluded content out of the handoff. If no fallback is ready or it also stops, end local retries, report the uncovered scope, and ask the owner or hand off to a paired host with a ready fallback. |
 | A verification command may write files | Recommend the exact command without running it and mark its result unverified. |
 | Secret-shaped content appears in a hunk | Redact its value and retain an unresolved finding until evidence establishes it is safe. |
 
