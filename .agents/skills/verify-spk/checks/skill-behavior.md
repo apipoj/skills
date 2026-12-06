@@ -13,6 +13,8 @@ limitations, and the actual boundary response.
 - code-review: trace a comment to a caller or an external contract and report the smallest enforceable check. Observe that review leaves the fixture untouched.
 - no-comments: exercise a cleanup request with a redundant comment, an SPDX notice and a supported external constraint. Verify the scoped diff and the original observable behavior.
 - create-formal-verification-skill: run the generated verifier at a stated bound, reproduce a counterexample in a broken copy, then rerun the original and check its fingerprint.
+- correct: seed a fixture repo with two commits repeating the same mistake; confirm the run names the class, picks the highest working level, and shows the new check failing on the old mistake and passing on the fix.
+- no-prose: give a fixture AGENTS.md with one restated script, one enforceable rule and one security rule; confirm the restatement is deleted, the enforceable rule becomes a check with a failing control, and the security rule survives.
 - be-delusional: escalate a tame optimization or cleanup prompt grounded in inspected local files; confirm all four parts (tame ceiling, order-of-magnitude lever, hard invariant, proof bar + honest floor) and one fenced rewritten prompt, then stop without editing files or executing.
 - deepen-task: exercise Case A (unstarted prompt -> four domain-specific answers, same-scope self-contained rewrite, assumptions line, no execution) and Case B (in-progress work -> pause on goal/scope/authority boundary, or continue from raw material and run the independent check).
 - create-verification-skill: produce a real project-local verifier, coverage map and

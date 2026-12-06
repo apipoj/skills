@@ -44,4 +44,4 @@ Select by the requested outcome. For a quick patch, use the short path in the pa
 | Prepare dependent changes and hand over verified PR heads. | [Autopilot for a stack](../playbooks/autopilot-stack.md) |
 | Inventory and reclaim explicitly selected worktrees or test artifacts. | [Worktree cleanup](../playbooks/worktree-cleanup.md) |
 
-Adapted for SPK from the [reviewed pstack source](https://github.com/cursor/plugins/tree/7a583913eb1b8d1a0ee76753d1a2cf072e7b54f9/pstack/skills/poteto-mode/playbooks).
+Adapted for SPK from the [reviewed pstack source](https://github.com/cursor/plugins/tree/aa9d1dfec8a1e0a24e6cd71fb4f85d8ce66e75cb/pstack/skills/poteto-mode/playbooks).

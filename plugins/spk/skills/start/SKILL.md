@@ -62,6 +62,7 @@ Before describing a workflow's behavior or recommending that a step be skipped, 
 - implement, fix, refactor, or plan-and-implement → adaptive `poteto-mode`; use strict red-green or risk-driven orchestration → `tdd`
 - create reusable acceptance, test, spec or skill checks → `create-verification-skill`; prove a code invariant → `create-formal-verification-skill`
 - review and clean up comments or suppressions → `no-comments`; review only → `code-review`
+- make a mistake agents keep repeating impossible → `correct`; replace agent-facing prose with checks and prune the rest → `no-prose`
 - investigate a failure → `debug`; review a diff → `code-review`; get fast test feedback → `test-changes`
 - answer a code-shape question → `prototype`; compare UI directions → `design-options`
 - improve module shape → `codebase-design` or `improve-codebase`

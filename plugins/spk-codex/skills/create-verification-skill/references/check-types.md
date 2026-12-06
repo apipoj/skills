@@ -7,7 +7,7 @@
 | Spec review | Canonical requirement sources, scope, terminology, implementation constraints | Trace requirements, detect contradictions, missing acceptance criteria and edge cases; compare implementation only when requested | Requirement ID with exact file/line citations, reasoned finding and coverage/decision gaps |
 | Skill validation | Frontmatter, invocation, referenced assets, effect/approval policy, sample tasks | Parse metadata and resolve references; run representative positive, near-miss and safety scenarios in disposable context | Actual activation, produced result, safe boundary behavior, tools available, and untested behavior |
 
-For an app, launch the documented local command and wait for an observed readiness signal.
+For an app, launch the documented local command and wait for an observed readiness signal that shows the app is usable, not just that a process answers.
 Use stable accessibility labels, data attributes, route paths or prompt strings rather than
 coordinates. Capture the action and resulting state, including relevant side effects. For a
 CLI/library, run the public entry point and assert literal outputs; no long-lived server is needed.

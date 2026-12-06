@@ -63,4 +63,4 @@ Report accepted edits and preserved constraints, diagnostic or source evidence, 
 
 ## Source
 
-Adapted from [Cursor pstack](https://github.com/cursor/plugins/blob/7a583913eb1b8d1a0ee76753d1a2cf072e7b54f9/pstack/skills/no-comments/SKILL.md).
+Adapted from [Cursor pstack](https://github.com/cursor/plugins/blob/aa9d1dfec8a1e0a24e6cd71fb4f85d8ce66e75cb/pstack/skills/no-comments/SKILL.md).

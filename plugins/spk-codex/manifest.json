@@ -1,6 +1,6 @@
 {
-  "version": "7.3.0",
-  "released": "2026-11-29",
+  "version": "7.4.0",
+  "released": "2026-12-06",
   "brand": "Apipoj Skills",
   "slug": "spk",
   "tagline": "Thai-first, ready-to-use engineering skills with evidence and safe defaults",
@@ -335,6 +335,14 @@
     },
     {
       "name": "/deepen-task",
+      "direct": true
+    },
+    {
+      "name": "/correct",
+      "direct": true
+    },
+    {
+      "name": "/no-prose",
       "direct": true
     }
   ]

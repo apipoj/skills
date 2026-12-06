@@ -43,6 +43,7 @@ read its actual `SKILL.md`. Router summaries are orientation, not execution cont
    - อธิบายความสัมพันธ์ด้วยภาพ → `show-me`; สอนแนวคิดยากให้มือใหม่ด้วยบทเรียนภาพ → `eli5`
    - สร้างตัวตรวจ acceptance, test, spec หรือ skill → `create-verification-skill`; พิสูจน์ invariant ของโค้ด → `create-formal-verification-skill`
    - ตรวจและแก้ comment หรือ suppression → `no-comments`; รีวิวอย่างเดียว → `code-review`
+   - ทำให้ความผิดพลาดที่ agent ทำซ้ำเกิดไม่ได้ → `correct`; เปลี่ยน prose ที่เขียนให้ agent อ่านเป็น check แล้วตัดส่วนที่เหลือ → `no-prose`
    - ทำ engineering plan → `plan`; สรุป discussion เป็น spec → `to-spec`
    - แตกงาน → `to-tickets`; งานใหญ่ที่ยังมีหมอก → `wayfinder`
    - implement, fix, refactor หรือ plan-and-implement → adaptive `poteto-mode`; ต้องการ strict RED-GREEN หรือ orchestration ตามความเสี่ยง → `tdd`

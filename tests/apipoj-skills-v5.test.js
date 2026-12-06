@@ -42,6 +42,8 @@ const spkCore = [
   'create-verification-skill',
   'create-formal-verification-skill',
   'no-comments',
+  'correct',
+  'no-prose',
   'show-me',
   'eli5',
   'plan',
@@ -64,7 +66,7 @@ const spkCore = [
 describe('Apipoj Skills v5 migration contract', () => {
   test('uses the approved product identity and version', () => {
     expect(manifest).toMatchObject({
-      version: '7.3.0',
+      version: '7.4.0',
       brand: 'Apipoj Skills',
       slug: 'spk',
     });
