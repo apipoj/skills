@@ -51,4 +51,4 @@ Choose a principle whose condition changes the next decision. Read its linked gu
 | --- | --- |
 | A correction recurs or a comment alone enforces a constraint. | [Encode Lessons in Structure](../principles/principle-encode-lessons-in-structure.md) |
 
-Adapted for SPK from the [reviewed pstack source](https://github.com/cursor/plugins/tree/7a583913eb1b8d1a0ee76753d1a2cf072e7b54f9/pstack/skills).
+Adapted for SPK from the [reviewed pstack source](https://github.com/cursor/plugins/tree/aa9d1dfec8a1e0a24e6cd71fb4f85d8ce66e75cb/pstack/skills).

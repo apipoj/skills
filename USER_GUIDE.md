@@ -1,6 +1,6 @@
 # คู่มือผู้ใช้ Apipoj Skills
 
-คู่มือนี้ครอบคลุม Apipoj Skills **v7.3.0** สำหรับ Claude Code, Codex และเครื่องมือที่รองรับ Agent Skills
+คู่มือนี้ครอบคลุม Apipoj Skills **v7.4.0** สำหรับ Claude Code, Codex และเครื่องมือที่รองรับ Agent Skills
 
 อ่านฉบับภาษาอังกฤษได้ที่ [USER_GUIDE-EN.md](USER_GUIDE-EN.md)
 
@@ -12,7 +12,7 @@ Apipoj Skills คือชุด workflow สำหรับทำงาน soft
 - งานสำคัญต้องมีหลักฐาน เช่น test result, diff scope, risk และ next action
 - การแก้ไฟล์ไม่ได้แปลว่าอนุญาตให้ commit, push, deploy หรือ publish
 
-source tree นี้มี **50 skills** และเรียกใช้เป็น command ได้ทุกตัว
+source tree นี้มี **52 skills** และเรียกใช้เป็น command ได้ทุกตัว
 
 ## เริ่มใน 2 นาที
 
@@ -74,7 +74,7 @@ npx skills@latest add apipoj/skills
 ตัวอย่าง typed-only:
 
 ```text
-/spk:check-release ตรวจความพร้อม v7.3.0 โดยยังไม่ commit, tag หรือ publish
+/spk:check-release ตรวจความพร้อม v7.4.0 โดยยังไม่ commit, tag หรือ publish
 ```
 
 บน Codex ให้เปลี่ยนรูปแบบเป็น `$spk:check-release`
@@ -87,7 +87,7 @@ npx skills@latest add apipoj/skills
 |---|---|
 | เริ่มงานและทำ decision ให้ชัด | `/spk:start`, `/spk:ask-me`, `/spk:asking`, `/spk:ask-with-docs`, `/spk:be-delusional`, `/spk:deepen-task`, `/spk:wait-what`, `/spk:teach`, `/spk:handoff`, `/spk:to-questionnaire` |
 | วางทิศทางและออกแบบงาน | `/spk:to-spec`, `/spk:plan`, `/spk:to-tickets`, `/spk:wayfinder`, `/spk:domain-modeling`, `/spk:codebase-design`, `/spk:prototype`, `/spk:design-options`, `/spk:bala`, `/spk:sunzi` |
-| พัฒนา แก้ปัญหา และตรวจงาน | `/spk:poteto-mode`, `/spk:tdd`, `/spk:debug`, `/spk:triage`, `/spk:improve-codebase`, `/spk:code-review`, `/spk:test-changes`, `/spk:fix-conflicts`, `/spk:implement-spec`, `/spk:retro` |
+| พัฒนา แก้ปัญหา และตรวจงาน | `/spk:poteto-mode`, `/spk:tdd`, `/spk:debug`, `/spk:triage`, `/spk:improve-codebase`, `/spk:code-review`, `/spk:correct`, `/spk:no-prose`, `/spk:test-changes`, `/spk:fix-conflicts`, `/spk:implement-spec`, `/spk:retro` |
 | เข้าใจและดูแลความรู้ project | `/spk:setup`, `/spk:load-project`, `/spk:ask-project`, `/spk:research`, `/spk:add-knowledge`, `/spk:check-wiki`, `/spk:write-skills` |
 | ตรวจระบบและเตรียมส่งงาน | `/spk:doctor`, `/spk:check-release`, `/spk:pr`, `/spk:task-to-pr`, `/spk:deploy`, `/spk:wizard`, `/spk:uninstall` |
 
@@ -260,6 +260,8 @@ approval_required: <true|false>
 - `/spk:code-review ตรวจ comment ที่บอกว่าห้ามเปลี่ยนลำดับนี้ ไล่ดูว่า caller ไหนพึ่งมัน และเสนอ test ที่จับกรณีสลับลำดับได้`
 - `/spk:no-comments ตรวจและแก้ comment กับ suppression ใน diff นี้ เก็บข้อกำหนดของ vendor แล้วรัน checks ที่เกี่ยวข้อง`
 - `/spk:create-formal-verification-skill สร้างตัวตรวจว่า retry งานเดียวกันแล้วออกใบเสร็จได้อย่างมากหนึ่งใบ ลองทุกลำดับภายใต้ขอบเขต worker สองตัว พร้อมแสดงลำดับที่ทำให้พังเมื่อเอา guard ออก`
+- `/spk:correct agent ชอบแก้ไฟล์ Codex payload ที่ generate แล้วด้วยมือ ทำให้ทำแบบนี้แล้ว check fail`
+- `/spk:no-prose ตรวจ AGENTS.md กับ rules ใน .claude เปลี่ยนส่วนที่ check บังคับได้เป็น check แล้วรายงานสิ่งที่เหลือ`
 - `/spk:be-delusional เร่ง CI test suite ของเราให้เร็วขึ้น ตอนนี้รันประมาณ 12 นาที`
 - `/spk:deepen-task ทำให้โจทย์วิเคราะห์ churn ลูกค้านี้ลึกขึ้นแบบมืออาชีพ โดยเริ่มจากข้อมูลดิบและมีตัวตรวจอิสระ`
 

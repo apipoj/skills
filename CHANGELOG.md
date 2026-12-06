@@ -1,5 +1,12 @@
 # Apipoj Skills
 
+## 7.4.0 - 2026-12-06
+
+- Add `/spk:correct` (`$spk:correct` in Codex): find the mistakes agents keep repeating in a repo and make each one fail a check, trying architecture, then types, then a lint whose error names the fix, then a test, with docs last. Every new check must fail on a real past mistake.
+- Add `/spk:no-prose` (`$spk:no-prose` in Codex): classify agent-facing prose, turn enforceable rules into checks, keep security and approval guardrails, and prune the rest by a pre-registered blinded ablation.
+- Ship both skills across the Thai and English sources, the Claude Code and Codex payloads, the `start` router, user guides and SkillLab corpus (now 52 public commands).
+- Review Cursor pstack 0.15.51 at `aa9d1df`: adopt the evaluation controls in the poteto-mode eval playbook and the "ready means usable" verifier rules in `create-verification-skill`; re-pin no-comments, create-formal-verification-skill and the poteto-mode principles, which are unchanged upstream. See `docs/upstream/reviews/2026-12-06.md`.
+
 ## 7.3.0 - 2026-11-29
 
 - Add `/spk:be-delusional` (`$spk:be-delusional` in Codex), a read-only prompt escalation skill that names the tame ceiling of a task, pushes the same axis by 10x–100x (quantitative leap, radical subtraction, total systematization, or exhaustive proof/counterexample) paired with a hard invariant and objective proof bar plus honest floor, rewrites the prompt in one copyable block, and stops for user confirmation. Provenance: adapted from `DannyMac180/skills@ab09f6af925c2105bfbe54fe652f61a933e316e8` (MIT License, Copyright (c) 2026 Dan McAteer), inspired by Lauren Tan (`@poteto`).

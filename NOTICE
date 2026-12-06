@@ -12,9 +12,9 @@ humanlayer/skills@653b6411c1f70c275a18e37673b042ff99f67ceb (MIT License).
 https://github.com/humanlayer/skills
 Copyright (c) 2026 HumanLayer
 
-SPK's coding, comment review, and verification workflows draw on Cursor pstack.
+SPK's coding, comment review, verification, correct, and no-prose workflows draw on Cursor pstack 0.15.51.
 Copyright (c) 2026 Lauren Tan. Distributed under the MIT terms in LICENSE.
-Source: https://github.com/cursor/plugins/tree/7a583913eb1b8d1a0ee76753d1a2cf072e7b54f9/pstack
+Source: https://github.com/cursor/plugins/tree/aa9d1dfec8a1e0a24e6cd71fb4f85d8ce66e75cb/pstack
 
 Workflow wording in debug, tdd, code-review and the Recovery tables adapts ideas from obra/superpowers
 (systematic-debugging, test-driven-development, verification-before-completion, receiving-code-review).

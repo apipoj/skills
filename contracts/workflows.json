@@ -3631,7 +3631,8 @@
       "tier": "core",
       "origin": {
         "repository": "cursor/plugins",
-        "skill": "create-verification-skill"
+        "skill": "create-verification-skill",
+        "commit": "aa9d1dfec8a1e0a24e6cd71fb4f85d8ce66e75cb"
       },
       "sources": {
         "th": "skills/engineering/create-verification-skill",
@@ -3904,7 +3905,7 @@
       "origin": {
         "repository": "cursor/plugins",
         "skill": "no-comments",
-        "commit": "7a583913eb1b8d1a0ee76753d1a2cf072e7b54f9"
+        "commit": "aa9d1dfec8a1e0a24e6cd71fb4f85d8ce66e75cb"
       },
       "sources": {
         "th": "skills/engineering/no-comments",
@@ -3987,7 +3988,7 @@
       "origin": {
         "repository": "cursor/plugins",
         "skill": "create-formal-verification-skill",
-        "commit": "7a583913eb1b8d1a0ee76753d1a2cf072e7b54f9"
+        "commit": "aa9d1dfec8a1e0a24e6cd71fb4f85d8ce66e75cb"
       },
       "sources": {
         "th": "skills/engineering/create-formal-verification-skill",
@@ -4223,6 +4224,175 @@
         "Never execute the task or modify files in Case A.",
         "In Case B pause before any goal/scope change, user-owned decision, spend, access request, Git write, publication, deployment, or irreversible action.",
         "Never fabricate unavailable primary sources or unrun verification checks."
+      ],
+      "autonomyProfile": "afk_local"
+    },
+    {
+      "id": "correct",
+      "tier": "core",
+      "origin": {
+        "repository": "cursor/plugins",
+        "skill": "correct",
+        "commit": "aa9d1dfec8a1e0a24e6cd71fb4f85d8ce66e75cb"
+      },
+      "sources": {
+        "th": "skills/engineering/correct",
+        "en": "locales/en/skills/engineering/correct"
+      },
+      "locales": {
+        "en": {
+          "displayName": "Correct repeated mistakes",
+          "description": "Turn mistakes agents keep repeating in this repo into checks that fail on the next attempt. Use when asked to /correct, or to stop a repeated agent mistake; use no-prose to audit instruction text.",
+          "shortDescription": "Turn mistakes agents keep repeating in this repo into checks that fail on the next attempt. Use when",
+          "defaultPrompt": "Find the mistakes agents keep repeating in this repo and make each one fail a check.",
+          "triggers": [
+            "/correct — you keep importing the internal store directly; make that impossible.",
+            "Agents keep repeating the same mistakes in this repo; turn them into lints or types that fail.",
+            "Stop agents from hand-editing the generated Codex payload again."
+          ],
+          "negativeTriggers": [
+            "Review this PR for correctness problems — code-review.",
+            "Trim our AGENTS.md and prove which rules still help — no-prose.",
+            "Remove redundant comments in my diff — no-comments."
+          ]
+        },
+        "th": {
+          "displayName": "ทำให้ความผิดพลาดซ้ำเกิดไม่ได้",
+          "description": "ทำให้ความผิดพลาดที่ agent ทำซ้ำใน repo เกิดซ้ำไม่ได้ โดยแก้ที่ architecture, type, lint หรือ test ก่อนเขียน docs และพิสูจน์ว่า check ใหม่จับความผิดพลาดจริงในอดีตได้",
+          "shortDescription": "ทำให้ความผิดพลาดซ้ำเกิดไม่ได้",
+          "defaultPrompt": "หาความผิดพลาดที่ agent ทำซ้ำใน repo นี้ แล้วทำให้แต่ละเรื่องโดน check จับ",
+          "triggers": [
+            "/correct agent ชอบแก้ไฟล์ generated ตรง ๆ ทำให้ทำแบบนี้ไม่ได้อีก",
+            "agent ทำพลาดเรื่องเดิมซ้ำ ช่วยเปลี่ยนเป็น lint หรือ type ที่ fail"
+          ],
+          "negativeTriggers": [
+            "ขอรีวิว PR นี้",
+            "ขอตัด AGENTS.md ให้สั้นลง"
+          ]
+        }
+      },
+      "activation": {
+        "allowImplicitInvocation": true
+      },
+      "effectLevel": "workspace_write",
+      "role": "repeated_mistake_enforcer",
+      "workflow": [
+        {
+          "phase": "collect",
+          "instruction": "Read recent commits, reverts, review comments, agent instruction files and workaround comments; group mistakes into classes that happened at least twice or that the operator just corrected."
+        },
+        {
+          "phase": "choose",
+          "instruction": "For each class pick the highest level that prevents it: architecture, types, a lint or CI check whose error names the fix, a behavioral test, and docs last for judgment calls only."
+        },
+        {
+          "phase": "apply",
+          "instruction": "Fix the most frequent classes in scope as one reviewable change per class; exceptions carry a reason, an expiry date and a human approver."
+        },
+        {
+          "phase": "verify",
+          "instruction": "Prove each new check fails on a real past mistake and passes on the fix through the same command locally and in CI, then update the rule table."
+        }
+      ],
+      "artifacts": [
+        "mistake class inventory",
+        "enforcing checks and rule table"
+      ],
+      "evidence": [
+        "mistake classes with occurrences",
+        "chosen level and why higher levels did not work",
+        "failing-then-passing control per new check",
+        "gaps"
+      ],
+      "guardrails": [
+        "Prove every new check against a real past mistake before claiming it enforces anything.",
+        "Prefer architecture, types and checks over prose; add docs only for judgment calls.",
+        "Git, CI configuration, destructive and external effects require their own approval."
+      ],
+      "autonomyProfile": "afk_local"
+    },
+    {
+      "id": "no-prose",
+      "tier": "core",
+      "origin": {
+        "repository": "cursor/plugins",
+        "skill": "no-prose",
+        "commit": "aa9d1dfec8a1e0a24e6cd71fb4f85d8ce66e75cb"
+      },
+      "sources": {
+        "th": "skills/engineering/no-prose",
+        "en": "locales/en/skills/engineering/no-prose"
+      },
+      "locales": {
+        "en": {
+          "displayName": "Replace prose with checks",
+          "description": "Audit agent-facing prose, replace enforceable rules with code, types, lints or tests, and prune the rest by blinded ablation. Use when asked to /no-prose or trim AGENTS.md, rules or skills; use correct for mistakes.",
+          "shortDescription": "Audit agent-facing prose, replace enforceable rules with code, types, lints or tests, and prune the ",
+          "defaultPrompt": "Audit the agent-facing prose in this repo, encode what a check can enforce, and prune the rest by the evidence.",
+          "triggers": [
+            "/no-prose on AGENTS.md and the .claude rules.",
+            "Our CLAUDE.md is huge; turn enforceable rules into lints and tests and delete the rest that doesn't help.",
+            "Prove which of our project skills actually change agent behavior and drop the ones that don't."
+          ],
+          "negativeTriggers": [
+            "Agents keep importing the internal store; make that mistake impossible — correct.",
+            "Remove redundant comments in my diff — no-comments.",
+            "Write a README for the new package — docs."
+          ]
+        },
+        "th": {
+          "displayName": "เปลี่ยน prose ของ agent เป็น check",
+          "description": "ตรวจข้อความที่เขียนให้ agent อ่าน เปลี่ยนกฎที่บังคับได้เป็น code, type, lint หรือ test แล้วตัดข้อความที่เหลือด้วย blinded ablation ตามเกณฑ์ที่ตั้งไว้ล่วงหน้า",
+          "shortDescription": "เปลี่ยน prose ของ agent เป็น check",
+          "defaultPrompt": "ตรวจข้อความที่เขียนให้ agent อ่านใน repo นี้ เปลี่ยนส่วนที่บังคับได้เป็น check แล้วตัดส่วนที่เหลือตามหลักฐาน",
+          "triggers": [
+            "/no-prose กับ AGENTS.md และ rules ใน .claude",
+            "CLAUDE.md ยาวเกินไป เปลี่ยนกฎที่บังคับได้เป็น lint แล้วตัดส่วนที่ไม่ช่วย"
+          ],
+          "negativeTriggers": [
+            "ลบ comment ที่ซ้ำใน diff",
+            "เขียน README ให้ package ใหม่"
+          ]
+        }
+      },
+      "activation": {
+        "allowImplicitInvocation": true
+      },
+      "effectLevel": "workspace_write",
+      "role": "agent_prose_auditor",
+      "workflow": [
+        {
+          "phase": "inventory",
+          "instruction": "List agent-facing files in scope with byte sizes and classify each claim as restates code, mechanically enforceable, or judgment call."
+        },
+        {
+          "phase": "enforce",
+          "instruction": "Delete claims that restate code or existing checks, convert enforceable claims into types, lints or tests proven against a real violation, and delete the replaced prose."
+        },
+        {
+          "phase": "ablate",
+          "instruction": "For surviving prose that must justify itself, run a pre-registered blinded ablation across full, domain-only and minimal instruction conditions with transcript audits."
+        },
+        {
+          "phase": "verify",
+          "instruction": "Report the scorecard and byte counts, prune by the pre-registered rule, and turn recurring failures into checks instead of new prose."
+        }
+      ],
+      "artifacts": [
+        "claim inventory",
+        "enforcing checks",
+        "ablation scorecard"
+      ],
+      "evidence": [
+        "claim classes and byte counts before and after",
+        "failing-then-passing control per new check",
+        "ablation results or the reason it was skipped",
+        "gaps"
+      ],
+      "guardrails": [
+        "Never delete an operational, security or approval rule without passing enforcing code.",
+        "Prune only by the pre-registered rule; never rationalize keeping prose that missed the bar.",
+        "Git, destructive and external effects require their own approval."
       ],
       "autonomyProfile": "afk_local"
     }
