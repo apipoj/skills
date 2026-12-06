@@ -4391,6 +4391,7 @@
       ],
       "guardrails": [
         "Never delete an operational, security or approval rule without passing enforcing code.",
+        "Keep audit-only requests read-only.",
         "Prune only by the pre-registered rule; never rationalize keeping prose that missed the bar.",
         "Git, destructive and external effects require their own approval."
       ],

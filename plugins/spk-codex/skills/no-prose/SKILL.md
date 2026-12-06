@@ -23,12 +23,12 @@ Scope defaults to the repository root, or to the directories and files the calle
 
 ## Workflow
 
-1. **Inventory and classify**: List every agent-facing file in scope with its byte size, and classify each claim as restates code or types, mechanically enforceable, or judgment call. Verify: every claim in scope has exactly one class, and the starting byte total is recorded.
+1. **Inventory and classify**: List every agent-facing file in scope with its byte size, and classify each claim as restates code or types, mechanically enforceable, or judgment call. Verify: every claim in scope has exactly one class and the starting byte total is recorded; an audit-only request stops here and reports the proposed deletions and checks without editing.
 2. **Delete dead prose**: Delete claims that restate code, types, package scripts, or rules an existing linter or compiler check already enforces. Verify: each deletion cites the code or check that already carries the rule.
 3. **Enforce first**: Convert the remaining enforceable claims into types, typed APIs, lints whose error names the replacement, or tests, following [encode lessons in structure](../poteto-mode/principles/principle-encode-lessons-in-structure.md). Verify: each new check fails on a real violation and passes on correct code before the replaced prose is deleted, with no duplicate left beside it.
 4. **Keep unenforced guardrails**: Keep every operational, runtime, security or approval rule unless enforcing code you inspected exists and passes. Verify: each retained guardrail either stays as prose or points to a check that passed in this run.
 5. **Shrink always-on files**: Reduce root files such as `AGENTS.md` and `CLAUDE.md` to survivors that checks cannot catch. Move task-specific judgment into on-demand skills or path-scoped rules. Verify: byte counts after editing sit beside the starting counts.
-6. **Decide whether to ablate**: Stop without an ablation when no prose survives, or when one short file keeps only unencodable operational or policy guardrails. For an audit-only request across several files, end with a one-line pointer to the ablation step instead. Verify: the reply states which branch applied.
+6. **Decide whether to ablate**: Stop without an ablation when no prose survives, or when one short file keeps only unencodable operational or policy guardrails. When surviving prose spans several files and the caller did not ask for the ablation, end with a one-line pointer to it instead. Verify: the reply states which branch applied.
 7. **Pre-register the ablation**: Pick one or two real tasks with an objective rubric and probe tests, and freeze the prune rule before any arm runs, as the [Evaluation playbook](../poteto-mode/playbooks/eval.md) describes. Verify: the rule, the conditions in the table below and their clean commits are recorded before results exist.
 8. **Run and audit the replicates**: Run three fresh isolated replicates per condition, then read each transcript for the files the agent actually opened and any read of git history, sibling branches or other runs. Verify: leaks and blinding defects are listed, and leaked runs are discarded and rerun.
 9. **Grade blind**: Grade diffs and built artifacts with branch names, commit SHAs and agent notes stripped, using automated probes plus a judge from another vendor with counterbalanced order. Verify: when no other-vendor judge is available, the report says so and relies on the probes.
@@ -41,6 +41,8 @@ Scope defaults to the repository root, or to the directories and files the calle
 | A | Full current instructions and skills. |
 | B | Domain-only instructions. |
 | C | Minimal root instructions, with no skills and no extra docs. |
+
+Every condition keeps the operational, security and approval guardrails that step 4 retained, so no arm runs without them.
 
 An example prune rule: drop the larger text set unless its median beats the smaller set by at least 2 points with no probe regressions.
 
@@ -72,6 +74,7 @@ Report the claim inventory and classes, deleted and encoded claims with their fa
 ## Guardrails
 
 - Never delete an operational, security or approval rule without passing enforcing code.
+- Keep audit-only requests read-only.
 - Prune only by the pre-registered rule; never rationalize keeping prose that missed the bar.
 - Git, destructive and external effects require their own approval.
 
