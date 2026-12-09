@@ -31,16 +31,15 @@ describe('agent status contract', () => {
 
   test('search-aware agents use host search without requiring an MCP', () => {
     const AGENTS_DIR = path.join(__dirname, '..', 'plugins', 'spk', 'agents');
-    for (const f of ['researcher', 'implementer', 'plan-orchestrator', 'build-orchestrator']) {
+    for (const f of ['researcher']) {
       const t = fs.readFileSync(path.join(AGENTS_DIR, `${f}.md`), 'utf-8');
       expect(t).toMatch(/file search|Grep\/Glob/i);
       expect(t).not.toMatch(/spk-codebase-search/i);
     }
   });
 
-  test('tester agent prefers scoped tests in the inner loop', () => {
-    const AGENTS_DIR = path.join(__dirname, '..', 'plugins', 'spk', 'agents');
-    const t = fs.readFileSync(path.join(AGENTS_DIR, 'tester.md'), 'utf-8');
+  test('test-changes skill prefers scoped tests in the inner loop', () => {
+    const t = fs.readFileSync(path.join(__dirname, '..', 'plugins', 'spk', 'skills', 'test-changes', 'SKILL.md'), 'utf-8');
     expect(t).toMatch(/scoped[- ]?tests|scoped-tests\.cjs/i);
     expect(t).toMatch(/full suite|before sign-?off/i);
   });

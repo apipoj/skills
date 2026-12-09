@@ -65,7 +65,7 @@ Use one installation method per project to avoid duplicate skills.
 ## Inventory
 
 <!-- SPK-COUNTS:start -->
-**21 subagents** (4 orchestrators + 17 specialists) · **52 skills**
+**1 subagent** (0 orchestrators + 1 specialist) · **52 skills**
 <!-- SPK-COUNTS:end -->
 
 ### Agents
@@ -73,27 +73,7 @@ Use one installation method per project to avoid duplicate skills.
 <!-- SPK-AGENTS:start -->
 | Name | Role | Model | Color | Phase |
 |---|---|---|---|---|
-| `plan-orchestrator` | orchestrator | claude-opus-5-5 | green | planning |
-| `build-orchestrator` | orchestrator | claude-opus-5-5 | blue | building |
-| `audit-orchestrator` | orchestrator | claude-opus-5-5 | purple | auditing |
-| `deploy-orchestrator` | orchestrator | claude-opus-5-5 | orange | shipping |
-| `prd-writer` | specialist | claude-opus-5-5 | green | planning |
-| `business-analyst` | specialist | claude-opus-5-5 | green | planning |
-| `architect` | specialist | claude-opus-5-5 | green | planning |
-| `planner` | specialist | claude-opus-5-5 | green | planning |
-| `designer` | specialist | claude-sonnet-5-5 | green | planning |
-| `primer` | specialist | claude-sonnet-5-5 | green | planning |
-| `debugger` | specialist | claude-opus-5-5 | purple | auditing |
-| `code-auditor` | specialist | claude-opus-5-5 | purple | auditing |
-| `implementer` | specialist | claude-sonnet-5-5 | blue | building |
-| `tester` | specialist | claude-sonnet-5-5 | blue | building |
-| `docs` | specialist | claude-sonnet-5-5 | blue | building |
 | `researcher` | specialist | claude-sonnet-5-5 | blue | building |
-| `verifier` | specialist | claude-sonnet-5-5 | purple | auditing |
-| `pr-manager` | specialist | claude-sonnet-5-5 | orange | shipping |
-| `devops` | specialist | claude-sonnet-5-5 | orange | shipping |
-| `deployment-smoke` | specialist | claude-sonnet-5-5 | orange | shipping |
-| `browser-tester` | specialist | claude-sonnet-5-5 | orange | shipping |
 <!-- SPK-AGENTS:end -->
 
 ### Skills
@@ -104,22 +84,22 @@ Use one installation method per project to avoid duplicate skills.
 | Skill | Dispatches to | Invocation |
 |---|---|---|
 | `/spk:start` | direct main-thread workflow | model or typed |
-| `/spk:debug` | debugger | model or typed |
+| `/spk:debug` | direct main-thread workflow | model or typed |
 | `/spk:ask-with-docs` | direct main-thread workflow | typed only |
 | `/spk:triage` | direct main-thread workflow | typed only |
 | `/spk:improve-codebase` | direct main-thread workflow | typed only |
 | `/spk:setup` | direct main-thread workflow | typed only |
-| `/spk:tdd` | build-orchestrator | model or typed |
+| `/spk:tdd` | direct main-thread workflow | model or typed |
 | `/spk:to-spec` | direct main-thread workflow | typed only |
 | `/spk:to-tickets` | direct main-thread workflow | typed only |
 | `/spk:to-questionnaire` | direct main-thread workflow | typed only |
 | `/spk:wayfinder` | direct main-thread workflow | typed only |
 | `/spk:poteto-mode` | direct main-thread workflow | model or typed |
-| `/spk:prototype` | designer | model or typed |
+| `/spk:prototype` | direct main-thread workflow | model or typed |
 | `/spk:research` | researcher | model or typed |
 | `/spk:domain-modeling` | direct main-thread workflow | model or typed |
 | `/spk:codebase-design` | direct main-thread workflow | model or typed |
-| `/spk:code-review` | audit-orchestrator | model or typed |
+| `/spk:code-review` | direct main-thread workflow | model or typed |
 | `/spk:fix-conflicts` | direct main-thread workflow | model or typed |
 | `/spk:asking` | direct main-thread workflow | model or typed |
 | `/spk:guide-me` | direct main-thread workflow | model or typed |
@@ -130,18 +110,18 @@ Use one installation method per project to avoid duplicate skills.
 | `/spk:write-skills` | direct main-thread workflow | typed only |
 | `/spk:ask-me` | direct main-thread workflow | model or typed |
 | `/spk:wait-what` | direct main-thread workflow | typed only |
-| `/spk:plan` | plan-orchestrator | model or typed |
-| `/spk:design-options` | designer | model or typed |
-| `/spk:deploy` | deploy-orchestrator | typed only |
+| `/spk:plan` | direct main-thread workflow | model or typed |
+| `/spk:design-options` | direct main-thread workflow | model or typed |
+| `/spk:deploy` | direct main-thread workflow | typed only |
 | `/spk:wizard` | direct main-thread workflow | model or typed |
-| `/spk:pr` | pr-manager | typed only |
+| `/spk:pr` | direct main-thread workflow | typed only |
 | `/spk:task-to-pr` | direct main-thread workflow | typed only |
 | `/spk:add-knowledge` | direct main-thread workflow | typed only |
-| `/spk:load-project` | primer | model or typed |
+| `/spk:load-project` | direct main-thread workflow | model or typed |
 | `/spk:ask-project` | researcher | model or typed |
-| `/spk:check-wiki` | audit-orchestrator | model or typed |
+| `/spk:check-wiki` | direct main-thread workflow | model or typed |
 | `/spk:doctor` | direct main-thread workflow | model or typed |
-| `/spk:check-release` | verifier | typed only |
+| `/spk:check-release` | direct main-thread workflow | typed only |
 | `/spk:test-changes` | direct main-thread workflow | model or typed |
 | `/spk:uninstall` | direct main-thread workflow | typed only |
 | `/spk:bala` | direct main-thread workflow | typed only |

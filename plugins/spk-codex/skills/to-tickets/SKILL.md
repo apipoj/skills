@@ -29,14 +29,14 @@ otherwise retain explicit blocker references. Local tickets always keep blocker 
 
 ## Workflow
 
-1. **Resolve the source**: read the complete supplied spec, plan, or conversation, including comments on a referenced issue and repository instructions. Verify: the draft identifies one source reference and accounts for its acceptance criteria without inventing missing requirements.
-2. **Inspect implementation boundaries**: examine relevant modules, glossary, ADRs, and existing tests using the slicing rules in [UPSTREAM.md](UPSTREAM.md). Verify: each proposed slice names its behavioral boundary and any prefactoring that genuinely gates it.
-3. **Draft complete slices**: give each ticket a narrow end-to-end deliverable through every applicable layer, sized for one fresh worker context. Verify: each ticket has its own demo or observable acceptance result rather than delivering only a schema, API, or UI layer.
-4. **Declare real blockers**: assign stable draft IDs and add only dependencies whose missing behavior prevents a ticket from starting. Verify: every blocker resolves to a ticket, no cycle exists, and each edge states the prerequisite it supplies.
-5. **Review the breakdown**: present titles, blockers, and delivered behavior using reversible defaults for granularity. Verify: each source requirement maps to a ticket, genuine prefactoring precedes its consumers, and any material merge, split, or scope question has one recommended resolution.
-6. **Prepare durable ticket bodies**: use the local or tracker template from [UPSTREAM.md](UPSTREAM.md), with behavioral acceptance criteria, parent reference, and blockers. Verify: each body is independently understandable without brittle file paths or code, except a trimmed, attributed prototype decision snippet.
-7. **Prepare publication order**: resolve the configured destination and list the exact ticket bodies, labels, parent links, and blocking edges in dependency order. Verify: every blocker precedes its consumer and the explicit tracker selector and full batch payload are ready for approval before any remote write.
-8. **Materialize authorized tickets**: write one local file per ticket or execute only the approved tracker batch. Verify: a fresh `cat <ticket-path>` or tracker read in this turn confirms each body's acceptance criteria, real blocker IDs, and parent relationship against the draft.
+1. **Resolve the source**: read the complete supplied spec, plan, or conversation, including comments on a referenced issue and repository instructions.
+2. **Inspect implementation boundaries**: examine relevant modules, glossary, ADRs, and existing tests using the slicing rules in [UPSTREAM.md](UPSTREAM.md).
+3. **Draft complete slices**: give each ticket a narrow end-to-end deliverable through every applicable layer, sized for one fresh worker context.
+4. **Declare real blockers**: assign stable draft IDs and add only dependencies whose missing behavior prevents a ticket from starting.
+5. **Review the breakdown**: present titles, blockers, and delivered behavior using reversible defaults for granularity.
+6. **Prepare durable ticket bodies**: use the local or tracker template from [UPSTREAM.md](UPSTREAM.md), with behavioral acceptance criteria, parent reference, and blockers. Avoid brittle file paths or code, except a trimmed, attributed prototype decision snippet.
+7. **Prepare publication order**: resolve the configured destination and list the exact ticket bodies, labels, parent links, and blocking edges in dependency order. Have the explicit tracker selector and full batch payload ready for approval before any remote write.
+8. **Materialize authorized tickets**: write one local file per ticket or execute only the approved tracker batch.
 
 ## Slicing exceptions and output
 

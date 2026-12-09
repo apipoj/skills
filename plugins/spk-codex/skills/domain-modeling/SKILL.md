@@ -25,12 +25,12 @@ Follow repository-scoped domain-reading instructions and `docs/agents/domain.md`
 
 ## Workflow
 
-1. **Locate the vocabulary owner**: Read repository instructions, `docs/agents/artifacts.md` when present, the Domain documents, and [UPSTREAM.md](UPSTREAM.md) to select the relevant context. Verify: the session notes identify one authoritative glossary path and its context boundary, or explicitly record unresolved authority without writing.
-2. **Expose conflicting terms**: Compare the user's terminology with glossary definitions and actual code usage, proposing precise canonical terms for overloaded words. Verify: each mismatch includes the existing definition or code location and the competing meaning rather than an unsupported assertion.
-3. **Probe the boundaries**: Stress-test relationships with concrete edge cases such as partial cancellation, shared ownership, or one actor holding multiple roles. Verify: each relevant scenario has a stated expected interpretation, and any material user-owned ambiguity is recorded as a question instead of silently resolved.
-4. **Capture a resolved term**: Update the authoritative glossary as each meaning settles, following [CONTEXT-FORMAT.md](CONTEXT-FORMAT.md) while preserving existing filename conventions. Verify: each entry defines a project-specific concept in one or two sentences, lists rejected synonyms, bolds related glossary terms, and excludes implementation detail.
-5. **Record qualifying rationale**: Offer an ADR only when the decision is hard to reverse, surprising without context, and the result of a real trade-off, using [ADR-FORMAT.md](ADR-FORMAT.md). Verify: any new ADR uses the next available number in the relevant `docs/adr/`, states the decision and why, and names the alternatives that made the trade-off real.
-6. **Review the model changes**: Inspect the glossary and ADR changes without implementing code renames or treating the glossary as a specification. Verify: a fresh `git diff --check` and targeted artifact read in this turn support the reported edits, while code disagreements and unresolved definitions remain explicit.
+1. **Locate the vocabulary owner**: Read repository instructions, `docs/agents/artifacts.md` when present, the Domain documents, and [UPSTREAM.md](UPSTREAM.md) to select the relevant context. If authority is unresolved, record that and do not write.
+2. **Expose conflicting terms**: Compare the user's terminology with glossary definitions and actual code usage, proposing precise canonical terms for overloaded words.
+3. **Probe the boundaries**: Stress-test relationships with concrete edge cases such as partial cancellation, shared ownership, or one actor holding multiple roles.
+4. **Capture a resolved term**: Update the authoritative glossary as each meaning settles, following [CONTEXT-FORMAT.md](CONTEXT-FORMAT.md) while preserving existing filename conventions.
+5. **Record qualifying rationale**: Offer an ADR only when the decision is hard to reverse, surprising without context, and the result of a real trade-off, using [ADR-FORMAT.md](ADR-FORMAT.md).
+6. **Review the model changes**: Inspect the glossary and ADR changes without implementing code renames or treating the glossary as a specification.
 
 ## Focus
 

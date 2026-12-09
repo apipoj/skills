@@ -37,7 +37,7 @@ to perform a network write.
 6. **Deploy once**: Pass the full approved intent and token to the bounded deployment worker or execute sequentially. Verify: the single deployment attempt targets only the listed revision, provider/project, and environment with actual exit status recorded.
 7. **Probe deployed health**: Run the approved health/API smoke probes only after deploy success. Verify: the single smoke pass records actual results and any failed probe halts the workflow before UI checks.
 8. **Check visible behavior**: Run optional approved UI checks only after smoke passes. Verify: the single UI pass records observed behavior at the expected URL without expanding scope.
-9. **Verify final state**: Run the final verifier node over revision, URL, probes, and rollback readiness. Verify: fresh verifier output identifies the deployed revision and evidence for each required probe and rollback path.
+9. **Verify final state**: Check revision, URL, probes, and rollback readiness against the live target. Verify: fresh output identifies the deployed revision and evidence for each required probe and rollback path.
 10. **Prepare separate rollback intent**: If rollback is needed, return a new envelope bound to its command and deployed revision without executing it. Verify: the receipt identifies the halted deployment state and separate approval requirement; no automatic rollback or retry occurred.
 
 ## Execution details
@@ -68,7 +68,7 @@ Delegate to an available deployment worker or run sequentially in the main conve
 
 ### Verify explicitly
 
-On deploy success, run health/API smoke probes, then optional UI checks. A failed smoke test halts the workflow. Run a final verifier node over revision, URL, probes, and rollback readiness.
+On deploy success, run health/API smoke probes, then optional UI checks. A failed smoke test halts the workflow. Finish with one check of revision, URL, probes, and rollback readiness.
 
 ### Handle rollback separately
 

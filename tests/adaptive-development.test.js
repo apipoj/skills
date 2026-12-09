@@ -10,13 +10,13 @@ function read(relativePath) {
 }
 
 describe('adaptive development workflow', () => {
-  test('/poteto-mode stays lightweight while /tdd keeps the strict orchestrated path', () => {
+  test('/poteto-mode and /tdd both run directly in the main conversation', () => {
     const manifest = JSON.parse(read('manifest.json'));
     const code = manifest.commands.find(command => command.name === '/poteto-mode');
     const tdd = manifest.commands.find(command => command.name === '/tdd');
 
     expect(code).toEqual({ name: '/poteto-mode', direct: true });
-    expect(tdd).toEqual({ name: '/tdd', orchestrator: 'build-orchestrator' });
+    expect(tdd).toEqual({ name: '/tdd', direct: true });
   });
 
   test.each([
@@ -177,10 +177,8 @@ describe('adaptive development workflow', () => {
     }
   });
 
-  test('build orchestrator is an escalation path, not the generic implementation default', () => {
-    const orchestrator = read('plugins/spk/agents/build-orchestrator.md');
-
-    expect(orchestrator).toMatch(/strict TDD|high-risk|parallel implementation/i);
-    expect(orchestrator).not.toMatch(/Use for "implement X"/i);
+  test('no build orchestrator agent ships; strict TDD lives in the tdd skill', () => {
+    expect(fs.existsSync(path.join(__dirname, '..', 'plugins/spk/agents/build-orchestrator.md'))).toBe(false);
+    expect(read('plugins/spk/skills/tdd/SKILL.md')).toMatch(/RED/);
   });
 });

@@ -33,13 +33,13 @@ Inspect design guidance, relevant routes/components, current screenshots/URLs, a
 
 ## Design Shotgun Loop
 
-1. **Ground the screen**: Read `DESIGN.md`, target routes/components, current screenshots/URLs, and prior approvals to identify the audience, task, and constraints. Verify: the artifact `README.md` names the screen, inspected inputs, realistic content, important edge states, and assumptions.
-2. **Separate the concepts**: Define three default directions with different product emphasis, layout, typography, palette, and density. Verify: a comparison matrix in `README.md` gives each direction a distinct stance on all five dimensions.
-3. **Build disposable variants**: Create self-contained HTML mockups with the same realistic content and important edge states inside the artifact directory; use images if suitable tooling exists. Verify: `variant-a.html`, `variant-b.html`, and `variant-c.html` open independently, or equivalent image artifacts are present, with no production source edits.
-4. **Inspect visual quality**: Apply every Anti-Convergence Rule and Anti-Slop Gate to each variant, using browser/vision QA when available and fixing scores below 3. Verify: recorded Philosophy / Hierarchy / Execution / Specificity / Restraint / Variety scores are each 1–5 and at least 3, with screenshots or explicit visual-QA gaps.
-5. **Present the comparison**: Build `board.html` with the variants side-by-side, their scores, concrete trade-offs, and one recommended direction. Verify: opening `board.html` shows working variant links and the same content across options so the user can compare their design choices.
-6. **Collect the decision**: Offer choose A/B/C, remix, regenerate, or approve for implementation through a structured choice prompt when available. Verify: the feedback record distinguishes a preference or requested revision from explicit approval for the named direction.
-7. **Record the approved direction**: Write `approved.json` in the documented shape only after confirmation, and return its path to the implementation workflow. Verify: its variant, feedback, implementation notes, timestamp, and branch match the confirmed direction; without confirmation, it remains absent.
+1. **Ground the screen**: Read `DESIGN.md`, target routes/components, current screenshots/URLs, and prior approvals to identify the audience, task, and constraints.
+2. **Separate the concepts**: Define three default directions with different product emphasis, layout, typography, palette, and density.
+3. **Build disposable variants**: Create self-contained HTML mockups with the same realistic content and important edge states inside the artifact directory; use images if suitable tooling exists.
+4. **Inspect visual quality**: Apply every Anti-Convergence Rule and Anti-Slop Gate to each variant, using browser/vision QA when available and fixing scores below 3. Score Philosophy / Hierarchy / Execution / Specificity / Restraint / Variety 1–5; each needs at least 3, backed by screenshots or an explicit visual-QA gap.
+5. **Present the comparison**: Build `board.html` with the variants side-by-side, their scores, concrete trade-offs, and one recommended direction.
+6. **Collect the decision**: Offer choose A/B/C, remix, regenerate, or approve for implementation through a structured choice prompt when available.
+7. **Record the approved direction**: Write `approved.json` in the documented shape only after confirmation, and return its path to the implementation workflow.
 
 ## Anti-Convergence Rules
 

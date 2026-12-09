@@ -46,22 +46,22 @@ Select skills from the Thai-first `skills/` tree. Do not combine this with a nat
 | Skill | Dispatches to | Invocation |
 |---|---|---|
 | `/spk:start` | direct main-thread workflow | model or typed |
-| `/spk:debug` | debugger | model or typed |
+| `/spk:debug` | direct main-thread workflow | model or typed |
 | `/spk:ask-with-docs` | direct main-thread workflow | typed only |
 | `/spk:triage` | direct main-thread workflow | typed only |
 | `/spk:improve-codebase` | direct main-thread workflow | typed only |
 | `/spk:setup` | direct main-thread workflow | typed only |
-| `/spk:tdd` | build-orchestrator | model or typed |
+| `/spk:tdd` | direct main-thread workflow | model or typed |
 | `/spk:to-spec` | direct main-thread workflow | typed only |
 | `/spk:to-tickets` | direct main-thread workflow | typed only |
 | `/spk:to-questionnaire` | direct main-thread workflow | typed only |
 | `/spk:wayfinder` | direct main-thread workflow | typed only |
 | `/spk:poteto-mode` | direct main-thread workflow | model or typed |
-| `/spk:prototype` | designer | model or typed |
+| `/spk:prototype` | direct main-thread workflow | model or typed |
 | `/spk:research` | researcher | model or typed |
 | `/spk:domain-modeling` | direct main-thread workflow | model or typed |
 | `/spk:codebase-design` | direct main-thread workflow | model or typed |
-| `/spk:code-review` | audit-orchestrator | model or typed |
+| `/spk:code-review` | direct main-thread workflow | model or typed |
 | `/spk:fix-conflicts` | direct main-thread workflow | model or typed |
 | `/spk:asking` | direct main-thread workflow | model or typed |
 | `/spk:guide-me` | direct main-thread workflow | model or typed |
@@ -72,18 +72,18 @@ Select skills from the Thai-first `skills/` tree. Do not combine this with a nat
 | `/spk:write-skills` | direct main-thread workflow | typed only |
 | `/spk:ask-me` | direct main-thread workflow | model or typed |
 | `/spk:wait-what` | direct main-thread workflow | typed only |
-| `/spk:plan` | plan-orchestrator | model or typed |
-| `/spk:design-options` | designer | model or typed |
-| `/spk:deploy` | deploy-orchestrator | typed only |
+| `/spk:plan` | direct main-thread workflow | model or typed |
+| `/spk:design-options` | direct main-thread workflow | model or typed |
+| `/spk:deploy` | direct main-thread workflow | typed only |
 | `/spk:wizard` | direct main-thread workflow | model or typed |
-| `/spk:pr` | pr-manager | typed only |
+| `/spk:pr` | direct main-thread workflow | typed only |
 | `/spk:task-to-pr` | direct main-thread workflow | typed only |
 | `/spk:add-knowledge` | direct main-thread workflow | typed only |
-| `/spk:load-project` | primer | model or typed |
+| `/spk:load-project` | direct main-thread workflow | model or typed |
 | `/spk:ask-project` | researcher | model or typed |
-| `/spk:check-wiki` | audit-orchestrator | model or typed |
+| `/spk:check-wiki` | direct main-thread workflow | model or typed |
 | `/spk:doctor` | direct main-thread workflow | model or typed |
-| `/spk:check-release` | verifier | typed only |
+| `/spk:check-release` | direct main-thread workflow | typed only |
 | `/spk:test-changes` | direct main-thread workflow | model or typed |
 | `/spk:uninstall` | direct main-thread workflow | typed only |
 | `/spk:bala` | direct main-thread workflow | typed only |

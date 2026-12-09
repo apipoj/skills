@@ -41,7 +41,7 @@ describe('pipeline smoke', () => {
       .replace(/\r\n/g, '\n');
     const match = readme.match(/<!-- SPK-COUNTS:start -->\n(.+?)\n<!-- SPK-COUNTS:end -->/s);
     expect(match).not.toBeNull();
-    expect(match[1]).toMatch(/\*\*\d+ subagents\*\*/);
+    expect(match[1]).toMatch(/\*\*\d+ subagents?\*\*/);
     expect(match[1]).toContain(`**${manifest.commands.length} skills**`);
   });
 

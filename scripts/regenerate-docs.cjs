@@ -65,13 +65,15 @@ function renderBlock(name, manifest, contract = null, relativePath = '') {
       const orch = manifest.agents.orchestrators.length;
       const spec = manifest.agents.specialists.length;
       const total = orch + spec;
+      const n = (count, word) => `${count} ${word}${count === 1 ? '' : 's'}`;
+      const agents = `**${n(total, 'subagent')}** (${n(orch, 'orchestrator')} + ${n(spec, 'specialist')})`;
       if (aliases.length > 0) {
         const roster = thai
           ? `**${canonical.length} skills หลัก** + **${aliases.length} ชื่อเดิม**`
           : `**${canonical.length} canonical skills** + **${aliases.length} compatibility aliases**`;
-        return `**${total} subagents** (${orch} orchestrators + ${spec} specialists) · ${roster}`;
+        return `${agents} · ${roster}`;
       }
-      return `**${total} subagents** (${orch} orchestrators + ${spec} specialists) · **${canonical.length} skills**`;
+      return `${agents} · **${canonical.length} skills**`;
     }
     case 'SPK-AGENTS': {
       const rows = [

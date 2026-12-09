@@ -47,14 +47,14 @@ record their exact invocations rather than assuming a particular test runner.
 A build worker is optional when delegation is available; the main conversation
 remains responsible for checking the evidence.
 
-1. **Choose one behavior**: Name one observable outcome at an agreed public seam, including the known input and independent expected result. Verify: the test scope states what the seam catches and misses and identifies the behavior change that would make its assertion fail.
-2. **Write RED**: Add one minimal test through that public interface without writing implementation for the new behavior. Verify: the test diff contains one behavior slice with a specification-derived expectation and no assertions on private methods or internal call order.
-3. **Observe RED**: Run the focused test before implementing and inspect its complete output. Verify: the exact command exits nonzero because the intended behavior is missing or broken, rather than a typo, import failure, or harness error.
-4. **Implement GREEN**: Write only the code needed for the observed failing behavior, without speculative features or unrelated cleanup. Verify: reading `git diff` shows only code that the current RED assertion needs at its agreed seam (`git diff --stat` for file scope only).
-5. **Observe GREEN**: Run the same focused command against the new implementation. Verify: its fresh full output shows the intended test passing with exit zero and the original RED assertion satisfied.
-6. **Check regression**: Run the relevant existing suite and any repository-required checks before treating the slice as stable. Verify: exact commands, full output, and exit statuses identify passing coverage and every failure or unrun gate.
-7. **Refactor after GREEN**: Remove duplication or clarify names only while preserving the now-proven behavior. Verify: rerun the focused and relevant regression commands after any refactor and record fresh passing output before starting another RED slice.
-8. **Record the cycle**: Return changed files, each behavior's RED/GREEN evidence, regression result, and uncovered behavior. Verify: `git diff` matches the recorded slices and every completion claim cites a command run in this turn.
+1. **Choose one behavior**: Name one observable outcome at an agreed public seam, including the known input and independent expected result.
+2. **Write RED**: Add one minimal test through that public interface without writing implementation for the new behavior. Derive the expectation from the specification; do not assert on private methods or internal call order.
+3. **Observe RED**: Run the focused test before implementing and inspect its complete output. It must fail because the intended behavior is missing or broken, not because of a typo, import failure, or harness error.
+4. **Implement GREEN**: Write only the code needed for the observed failing behavior, without speculative features or unrelated cleanup. Write only the code the current RED assertion needs at its agreed seam.
+5. **Observe GREEN**: Run the same focused command against the new implementation.
+6. **Check regression**: Run the relevant existing suite and any repository-required checks before treating the slice as stable.
+7. **Refactor after GREEN**: Remove duplication or clarify names only while preserving the now-proven behavior.
+8. **Record the cycle**: Return changed files, each behavior's RED/GREEN evidence, regression result, and uncovered behavior.
 
 Repeat vertically: one behavior, one failing test, one minimal implementation.
 Do not write a batch of speculative tests followed by a batch of implementation.

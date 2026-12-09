@@ -1,5 +1,13 @@
 # Apipoj Skills
 
+## Unreleased
+
+- Unhobble the Claude payload for current models, following Anthropic's "unhobbling agent harnesses" guidance. See `docs/unhobbling-audit.md` for the per-agent and per-skill table.
+- Remove 20 of the 21 subagents (all four orchestrators and 16 specialists). Their fixed pipelines (plan: PRD → analyst → architect → planner → verifier; build: implementer → tester → docs with per-step review loops; audit and deploy with mandatory verifier nodes) duplicated what the matching skill already asks the main agent to do. Every slash command stays; commands that pointed at a removed agent now run directly in the main conversation. `researcher` stays as the one read-only, context-isolating subagent and also covers market and UX research.
+- Fold the primer agent's context-file template into `load-project` (`context-files.md`), keeping its "ground every claim in source" and Corrections rules.
+- Drop the per-step `Verify:` clauses from 25 skills and keep one completion check per skill in `## Done when`. Guidance that lived inside a `Verify:` clause (for example `NEEDS_REPRO` handling in `debug` and the RED-for-the-right-reason rule in `tdd`) moves into the step text. `poteto-mode` now requires a real screenshot from the running build as proof for user-facing UI work; `code-review` keeps its HOLD verdict as a done criterion; `research` reads locally by default and delegates only when the reading would crowd the conversation.
+- Unchanged on purpose: approval envelopes for merge, deploy, publish, send and store submission, secret handling, repair caps, and the gate procedures in `deploy`, `pr`, `task-to-pr`, `fix-conflicts`, `check-release`, `implement-spec`, `wizard`, `correct`, `no-prose` and `create-formal-verification-skill`.
+
 ## 7.4.0 - 2026-12-06
 
 - Add `/spk:correct` (`$spk:correct` in Codex): find the mistakes agents keep repeating in a repo and make each one fail a check, trying architecture, then types, then a lint whose error names the fix, then a test, with docs last. Every new check must fail on a real past mistake.

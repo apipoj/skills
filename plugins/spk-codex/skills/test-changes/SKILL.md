@@ -24,19 +24,19 @@ Run this workflow directly in the current conversation.
 
 ## Workflow
 
-1. **Resolve the packaged planner**: Locate the installed plugin root from host metadata or SPK_PLUGIN_ROOT, PLUGIN_ROOT, or legacy CLAUDE_PLUGIN_ROOT, rather than selecting a same-named repository script. Verify: [scripts/scoped-tests.cjs](../../scripts/scoped-tests.cjs) exists under that installed root.
+1. **Resolve the packaged planner**: Locate the installed plugin root from host metadata or SPK_PLUGIN_ROOT, PLUGIN_ROOT, or legacy CLAUDE_PLUGIN_ROOT, rather than selecting a same-named repository script.
 
-2. **Collect the changed scope**: Use explicit user paths or the repository's tracked and untracked changes, requiring explicit paths outside a git worktree. Verify: `git status --short` or the supplied path list accounts for every input, including paths that cannot be mapped confidently.
+2. **Collect the changed scope**: Use explicit user paths or the repository's tracked and untracked changes, requiring explicit paths outside a git worktree.
 
-3. **Generate the test plan**: Invoke `node <plugin-root>/scripts/scoped-tests.cjs -- <path>...` with the project as current working directory. Verify: the returned spk.scoped-tests/v1 JSON identifies mode, runner, selected, unmapped, focused, and full for the collected scope.
+3. **Generate the test plan**: Invoke `node <plugin-root>/scripts/scoped-tests.cjs -- <path>...` with the project as current working directory.
 
-4. **Select the execution scope**: Choose focused for scoped mode, explain the conservative full-suite fallback for full mode, or report the missing/unsupported runner and stop for blocked mode. Verify: ambiguous paths are disclosed under unmapped and never silently dropped to obtain a focused run.
+4. **Select the execution scope**: Choose focused for scoped mode, explain the conservative full-suite fallback for full mode, or report the missing/unsupported runner and stop for blocked mode. Disclose ambiguous paths under unmapped; never drop them silently to obtain a focused run.
 
-5. **Run the selected tests**: Execute the returned command and args as an argv array through a process API or tool that preserves argument boundaries, never as a concatenated shell string. Verify: fresh complete output and exit status show whether tests ran and passed, failed, or selected no tests.
+5. **Run the selected tests**: Execute the returned command and args as an argv array through a process API or tool that preserves argument boundaries, never as a concatenated shell string.
 
-6. **Resolve broader coverage**: Run the returned full command when repository policy, a release gate, or uncertain mapping requires it; otherwise retain the bounded focused result and its coverage limits. Verify: the receipt records the full-suite status, with any separately required release command distinguished from the helper's full test command.
+6. **Resolve broader coverage**: Run the returned full command when repository policy, a release gate, or uncertain mapping requires it; otherwise retain the bounded focused result and its coverage limits.
 
-7. **Report the evidence**: Return spk.evidence/v1 with every changed path, selected test input, unmapped path, runner, mode, command/argv, exit status, full-suite status, risks, and next action. Verify: every pass claim cites a command run in this turn, and any rerun or broader testing is justified by new changes, failures, or unresolved risk.
+7. **Report the evidence**: Return spk.evidence/v1 with every changed path, selected test input, unmapped path, runner, mode, command/argv, exit status, full-suite status, risks, and next action.
 
 This review/testing skill reports failures; repair them only when an enclosing
 implementation request authorizes those edits. A focused pass may complete a bounded

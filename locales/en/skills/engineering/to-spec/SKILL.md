@@ -20,14 +20,14 @@ Keep working without user input while the requested outcome remains inside curre
 
 ## Workflow
 
-1. **Recover agreed requirements**: synthesize the conversation, supplied artifacts, and prototype decisions without starting another interview. Verify: a requirement ledger distinguishes explicit decisions, reversible assumptions, and unresolved scope questions.
-2. **Ground the domain**: inspect repository instructions, relevant code, glossary, ADRs, and the spec template in [UPSTREAM.md](UPSTREAM.md). Verify: each proposed capability is marked existing or new using inspected code, and no decision contradicts an applicable ADR.
-3. **Choose the canonical destination**: read the project's artifact and tracker policies when present. Verify: `docs/agents/artifacts.md` and `docs/agents/issue-tracker.md`, or their recorded absence, identify one destination and any publication boundary.
-4. **Define acceptance seams**: prefer the highest existing public seam that can prove the user-visible behavior, with as few seams as practical. Verify: each requirement names an observable expected result and a test seam, with prior-art tests or an explicit proposal for a missing seam.
-5. **Write the local spec**: use the linked template's Problem Statement, Solution, User Stories, Implementation Decisions, Testing Decisions, Out of Scope, and Further Notes sections. Verify: `ai_context/work/specs/YYYY-MM-DD-spec-<slug>.md` or the configured draft contains testable stories covering normal, error, and boundary behavior supported by the evidence.
-6. **Check decision durability**: describe modules and contracts without implementation paths or code, except a trimmed prototype snippet that preserves a decision more precisely than prose. Verify: every requirement in the ledger appears in the draft or is explicitly out of scope, and assumptions are not presented as user decisions.
-7. **Verify the draft**: run a fresh read of the actual draft with `cat <draft-path>` and compare it against the requirement ledger. Verify: the full output contains every required section and acceptance result, with unresolved decisions named rather than guessed.
-8. **Promote within authority**: prepare the exact canonical target, body, and any configured label before an authorized promotion. Verify: the returned tracker body or canonical file matches the reviewed draft; without publication approval, report the local draft and the pending action.
+1. **Recover agreed requirements**: synthesize the conversation, supplied artifacts, and prototype decisions without starting another interview.
+2. **Ground the domain**: inspect repository instructions, relevant code, glossary, ADRs, and the spec template in [UPSTREAM.md](UPSTREAM.md).
+3. **Choose the canonical destination**: read the project's artifact and tracker policies when present.
+4. **Define acceptance seams**: prefer the highest existing public seam that can prove the user-visible behavior, with as few seams as practical.
+5. **Write the local spec**: use the linked template's Problem Statement, Solution, User Stories, Implementation Decisions, Testing Decisions, Out of Scope, and Further Notes sections.
+6. **Check decision durability**: describe modules and contracts without implementation paths or code, except a trimmed prototype snippet that preserves a decision more precisely than prose.
+7. **Verify the draft**: run a fresh read of the actual draft with `cat <draft-path>` and compare it against the requirement ledger.
+8. **Promote within authority**: prepare the exact canonical target, body, and any configured label before an authorized promotion. Without publication approval, report the local draft and the pending action.
 
 ## Artifact Destination
 

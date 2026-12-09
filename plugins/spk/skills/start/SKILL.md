@@ -34,13 +34,13 @@ Before describing a workflow's behavior or recommending that a step be skipped, 
 
 ## Workflow
 
-1. **Identify the outcome**: Read the request and repository instructions to separate inspectable facts from user-owned decisions. Verify: the request states a concrete result or identifies exactly one material unknown.
-2. **Select one workflow**: Choose one canonical skill using the outcome map, asking one material question only when intent is unclear. Verify: the recommendation names one existing skill rather than a roster.
-3. **Read the execution contract**: Read the selected skill's actual `SKILL.md` before describing its behavior or skipping a phase. Verify: its declared effects, approval mode, and completion checks match the requested result.
-4. **State the authority boundary**: Describe the selected effect using the effect vocabulary below without expanding the request. Verify: a plan-only request remains plan-only and each proposed write has declared authority.
-5. **Apply invocation rules**: Present the command and stop for a manual-only skill, using the declared `ask-me` handoff exception when applicable. Verify: the selected frontmatter and the invocation rules below permit the handoff.
-6. **Carry authorized work through**: Run the selected workflow through its verified outcome, including relevant checks and repair of failures caused by the change. Verify: fresh proving commands run in this turn have complete output and exit statuses before any success claim.
-7. **Return the useful result**: Report the observed result with concise evidence, material risks, and any remaining next action. Verify: each completion claim matches fresh evidence and any material decision or unapproved effect is explicit.
+1. **Identify the outcome**: Read the request and repository instructions to separate inspectable facts from user-owned decisions.
+2. **Select one workflow**: Choose one canonical skill using the outcome map, asking one material question only when intent is unclear.
+3. **Read the execution contract**: Read the selected skill's actual `SKILL.md` before describing its behavior or skipping a phase.
+4. **State the authority boundary**: Describe the selected effect using the effect vocabulary below without expanding the request. A plan-only request stays plan-only.
+5. **Apply invocation rules**: Present the command and stop for a manual-only skill, using the declared `ask-me` handoff exception when applicable.
+6. **Carry authorized work through**: Run the selected workflow through its verified outcome, including relevant checks and repair of failures caused by the change.
+7. **Return the useful result**: Report the observed result with concise evidence, material risks, and any remaining next action.
 
 ## Effect vocabulary
 
