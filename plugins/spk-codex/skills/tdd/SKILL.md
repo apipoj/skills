@@ -55,7 +55,7 @@ remains responsible for checking the evidence.
 4. **Implement GREEN**: Write only the code needed for the observed failing behavior, without speculative features or unrelated cleanup. Write only the code the current RED assertion needs at its agreed seam.
 5. **Observe GREEN**: Run the same focused command against the new implementation.
 6. **Check regression**: Run the relevant existing suite and any repository-required checks before treating the slice as stable. When the slice changes user-visible behavior, also start the documented local app and walk its acceptance flows in a browser on localhost with disposable fixtures, capturing a screenshot; unit tests do not show what the user sees. Use the available browser tool rather than installing Playwright or browser binaries, never run destructive flows against production, repair valid in-scope failures at most twice, and record `NOT_APPLICABLE` with the reason for non-UI work.
-7. **Refactor after GREEN**: Remove duplication or clarify names only while preserving the now-proven behavior.
+7. **Refactor after GREEN**: Remove duplication or clarify names only while preserving the now-proven behavior. For a user-visible slice, walk the acceptance flows again on the refactored build, because a refactor can change what the user sees without failing a unit test.
 8. **Record the cycle**: Return changed files, each behavior's RED/GREEN evidence, regression result, and uncovered behavior.
 
 Repeat vertically: one behavior, one failing test, one minimal implementation.
@@ -70,6 +70,7 @@ preserve pre-existing user changes and unrelated work.
 - The same focused commands pass on the final code with fresh output from this turn.
 - Relevant regression and required checks pass; any unrun gate keeps its coverage claim open.
 - Any refactor preserves behavior through fresh focused and regression results.
+- For user-visible behavior, browser acceptance flows and a screenshot come from the final build (after any refactor), within the same two repair rounds; non-UI work records `NOT_APPLICABLE` with the reason.
 - The receipt names changed artifacts, seam limits, and remaining risks without inventing test results.
 
 ## Recovery

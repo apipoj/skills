@@ -184,7 +184,7 @@ The blast radius is the potential impact or scope of the changes introduced by t
 5. **Bind the payload**: Canonicalize the complete proposed write object with stable key ordering. Verify: `intent_digest` is the complete 64-character lowercase SHA-256 hex digest of that object.
 6. **Obtain exact approval**: Apply the confirm protocol below only after displaying the target, paths, commits, and commands. Verify: a qualifying approving response follows the shown intent or the workflow stops with `NEEDS_USER_INPUT`.
 7. **Revalidate the envelope**: Reinspect branch state, paths, outgoing commits, title/body, commands, auth, and digest immediately before writing. Verify: the recomputed intent matches the approved envelope exactly; any drift requires a new approval.
-8. **Execute the envelope**: Perform only the approved staging, optional commit, push, and API writes through the bounded worker or sequential execution. After staging and right before the commit and push, secret-scan the actual index (`git diff --cached`), because hooks, a later `git add`, or partial staging can make it differ from the reviewed diff; any finding stops with `BLOCKED` before anything leaves the machine. Verify: the staged paths, resulting commit/ref, and PR body match the approved intent.
+8. **Execute the envelope**: Perform only the approved staging, optional commit, push, and API writes through the bounded worker or sequential execution. After staging and before committing, secret-scan the staged index (`git diff --cached`), because a later `git add` or partial staging can make it differ from the reviewed diff. Before pushing, secret-scan the exact outgoing commits (`git log -p <remote>/<ref>..HEAD`, or from the merge base with the base branch when the ref is new) and confirm they are the approved commits, because commit hooks and earlier commits can add content the index scan never saw. Any finding stops with `BLOCKED` before anything leaves the machine. Verify: the staged paths, resulting commit/ref, and PR body match the approved intent.
 9. **Read publication state**: Inspect the returned commit, remote ref, PR URL, and CI state. Verify: the URL belongs to the explicitly selected repository and CI results refer to the published head.
 
 ## Execution details
@@ -215,7 +215,7 @@ Recompute branch state, file list, outgoing commits, title/body, commands, auth,
 
 ### Execute exact intent
 
-Delegate to an available PR worker or run sequentially. Pass the approved intent and token. Stage only listed paths, secret-scan the actual index (`git diff --cached`) before committing or pushing, commit only if listed, push only the approved ref, then perform only listed API writes. After approval, write the same PR body template used in prepare-only.
+Delegate to an available PR worker or run sequentially. Pass the approved intent and token. Stage only listed paths, secret-scan the staged index (`git diff --cached`) before committing, commit only if listed, secret-scan the exact outgoing commits and confirm they match the approved list before pushing, push only the approved ref, then perform only listed API writes. After approval, write the same PR body template used in prepare-only.
 
 ### Verify outcome
 
