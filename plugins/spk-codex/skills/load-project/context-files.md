@@ -40,6 +40,11 @@ in every folder. Skip generated, vendor, ignored, private and credential paths
 `AGENTS.md` lacks, move that content into `AGENTS.md` first, then reduce `CLAUDE.md` to the
 pointer. Preserve `AGENT.md` and lowercase variants and point them at `AGENTS.md`.
 
+Context files are committed and read by every agent, so never write secrets, credentials,
+PII, raw `.env` values or private source excerpts into them. Do not overwrite
+human-authored memory or identity sections (personal notes, persona, team agreements); edit
+around them, because they record decisions the source cannot show.
+
 Keep each file short and operational, roughly 80 to 150 lines. Fill `## Scoped Commands`
 with the commands for that subtree (for example `npm test -- packages/api`), so an agent
 editing there runs only what is relevant. End each file with a one-line note to re-run
@@ -82,14 +87,15 @@ Use the host's file search and Grep/Glob tools; scope searches to this subtree.
 ## When Editing Here
 - <The checks that prove a change here works.>
 
-Re-run `/load-project <scope>` after a structural change so this file does not rot.
+Re-run the SPK `load-project` skill for this scope after a structural change so this file does not rot.
 ```
 
 ## Done when
 
 - Every written claim was checked against source in this run, and the report carries the
   Corrections list (or says none).
-- No product source, secrets, raw env values or private source excerpts were written.
+- No product source, secrets, PII, raw env values or private source excerpts were written, and
+  human-authored memory or identity sections are unchanged.
 - Each `CLAUDE.md` next to an `AGENTS.md` contains only `@AGENTS.md`.
 - Each `AGENTS.md` has filled `## Scoped Commands` and `## Code Navigation` sections and the
   staleness note, and a root `.claudeignore` exists.

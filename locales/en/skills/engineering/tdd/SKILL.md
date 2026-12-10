@@ -52,7 +52,7 @@ remains responsible for checking the evidence.
 3. **Observe RED**: Run the focused test before implementing and inspect its complete output. It must fail because the intended behavior is missing or broken, not because of a typo, import failure, or harness error.
 4. **Implement GREEN**: Write only the code needed for the observed failing behavior, without speculative features or unrelated cleanup. Write only the code the current RED assertion needs at its agreed seam.
 5. **Observe GREEN**: Run the same focused command against the new implementation.
-6. **Check regression**: Run the relevant existing suite and any repository-required checks before treating the slice as stable.
+6. **Check regression**: Run the relevant existing suite and any repository-required checks before treating the slice as stable. When the slice changes user-visible behavior, also start the documented local app and walk its acceptance flows in a browser on localhost with disposable fixtures, capturing a screenshot; unit tests do not show what the user sees. Use the available browser tool rather than installing Playwright or browser binaries, never run destructive flows against production, repair valid in-scope failures at most twice, and record `NOT_APPLICABLE` with the reason for non-UI work.
 7. **Refactor after GREEN**: Remove duplication or clarify names only while preserving the now-proven behavior.
 8. **Record the cycle**: Return changed files, each behavior's RED/GREEN evidence, regression result, and uncovered behavior.
 

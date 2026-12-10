@@ -84,3 +84,4 @@ Separate proposed checks from executed checks. Internal receipts are optional on
 - An end-to-end local request does not authorize commit, push, PR creation, or deployment;
   preserve exact approval for the current target and payload.
 - Preserve material product choices for the user and label assumptions.
+- Before saving a plan file, check it for secrets, credentials, and raw private-source excerpts, because a saved plan outlives this session and may be shared; reference a private source by path instead of copying it.

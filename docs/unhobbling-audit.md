@@ -25,7 +25,7 @@ Date: 2026-12-10. Standard: Anthropic, "Unhobbling agent harnesses"
 
 ## Kept on purpose
 
-- Every human approval gate: merge, deploy, publish, send and store submission still need the owner's explicit word (`spk.approval/v1` envelopes in `deploy`, `pr`, `task-to-pr`, `uninstall`, tracker writes in `triage`, `to-tickets`, `to-spec`, `wayfinder`, `implement-spec`).
+- Every human approval gate: merge, deploy, publish and send still need the owner's explicit word (`spk.approval/v1` envelopes in `deploy`, `pr`, `task-to-pr`, `uninstall`, tracker writes in `triage`, `to-tickets`, `to-spec`, `wayfinder`, `implement-spec`). SPK has no store-submission workflow; a store submission falls under the repository rule in `CLAUDE.md` that all remote writes, publishing, deployment and destructive effects need exact approval for the current target and payload.
 - Secret handling: `wizard` (hidden entry, values never printed), `retro` redaction, release secret scanners. No scanner or envelope was weakened.
 - Review-fix loop caps: skills keep their contract-checked repair budgets (`poteto-mode` 3, others as declared in `contracts/workflows.json`), all at or below the 4-round cap.
 - Real-screenshot proof for UI work: moved from `browser-tester` into `poteto-mode`'s `## Done when` as a completion check (a description, mock or test log is not proof; an unavailable browser is a named gap). `design-options` still needs screenshots or an explicit visual-QA gap.
@@ -128,7 +128,7 @@ Counts across 73 items (21 agents + 52 skills): **kept 24 · merged 15 · remove
 
 - **Slash commands:** all 52 stay with the same names in Claude Code (`/spk:<name>`) and Codex (`$spk:<name>`). Commands that pointed at a removed agent (`/debug`, `/tdd`, `/prototype`, `/design-options`, `/code-review`, `/check-wiki`, `/plan`, `/deploy`, `/pr`, `/load-project`, `/check-release`) now run directly. `/research` and `/ask-project` still use `researcher`.
 - **Removed agent names (for example `planner`):** searched Orca bot configs, Hermes, `~/.claude`, `~/.codex` and other local checkouts. The only hits were session transcripts and copies of this repository; no workflow calls a removed agent by name. In this repository the only remaining mentions are test fixtures for uninstall and invariants.
-- **Codex payload:** never shipped agents. Only `load-project` changed there (regenerated).
+- **Codex payload:** never shipped agents. It is regenerated from the Claude sources, so it carries the same skill edits (28 skills including the new `load-project/context-files.md`), the empty orchestrator roster in its `manifest.json`, and the `spk-doctor` fix.
 - **Old installs:** `uninstall` reads the legacy project `.spk/manifest.json`, so a project installed with the old roster still removes its old agent files.
 - **Pinned upstream text:** `UPSTREAM.md` files are hash-pinned and untouched. Some still describe parallel sub-agents (two review axes, design-it-twice); those are real parallel work.
 - **Advisory scorer:** `npm run quality:skills` (Uber rubric, not part of `verify:release`) rewards a verifying command on every step, which is the pattern this change removes. Its mean drops from 89.9 to 85.4 (fully passing 32 → 10). The 7.3.0 ablation is the reason to trust behavior over this score.
