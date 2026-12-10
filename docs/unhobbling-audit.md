@@ -122,7 +122,7 @@ Counts across 73 items (21 agents + 52 skills): **kept 24 · merged 15 · remove
 
 - **Wayfinder claim race (pre-existing, follow-up).** `wayfinder` now re-reads a ticket to confirm its own claim before work starts, but on tracker backends without a conditional claim (compare-and-set or assign-if-unassigned) two sessions can still claim the same ticket between read and write. This predates this PR and is left as a follow-up.
 - **Step lists were not rewritten into goal + why + done prose.** Most of these skills are real sequences (inspect → decide → write → check, RED → GREEN, approval → effect), and many step sentences are pinned by contract tests that caught paraphrase regressions in 7.3.0. Removing the per-step checks and the agent pipelines was the larger, measurable change. Facet-style skills that could become prose next: `wait-what`, `show-me`, `guide-me`, `retro`, `start`.
-- **No version bump.** Removing 20 agent types breaks anyone who calls a removed agent (for example `planner`) directly (none found locally). Whether that ships as 8.0.0 is the owner's call; the change sits under `## Unreleased` in the CHANGELOG.
+- **Ships as 8.0.0.** Removing 20 agent types breaks anyone who calls a removed agent (for example `planner`) directly (none found locally). The owner chose a major version; the CHANGELOG `8.0.0` entry carries the breaking-change note.
 - **Thai native sources** (`skills/<bucket>/`) were already prose without per-step `Verify:` clauses, except the pstack imports `correct` and `no-prose`. Only the `deploy` "final verifier node" sentence changed there.
 
 ## Dependencies checked, so nothing breaks silently

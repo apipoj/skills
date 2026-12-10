@@ -1,7 +1,9 @@
 # Apipoj Skills
 
-## Unreleased
+## 8.0.0 - 2026-12-10
 
+- **Breaking:** 20 of the 21 subagents are removed. A `subagent_type: spk:*` call for anything other than `spk:researcher` (for example the old `planner` or `build-orchestrator` agents) no longer resolves. Every slash command still works; commands that used a removed agent now run in the main conversation.
+- Sync `wayfinder` with upstream `mattpocock/skills` through `e007eb3`: no triage labels on maps or tickets, cross-references with real ids only, research branches pushed but never opened as a PR, research subagents that start with a fresh context window, tickets resolved by the type their `wayfinder:<type>` label names, and prototype tickets defined by the `prototype` skill. The mirror is re-pinned through `skillPins`. See `docs/upstream/reviews/2026-12-10.md`.
 - Unhobble the Claude payload for current models, following Anthropic's "unhobbling agent harnesses" guidance. See `docs/unhobbling-audit.md` for the per-agent and per-skill table.
 - Remove 20 of the 21 subagents (all four orchestrators and 16 specialists). Their fixed pipelines (plan: PRD → analyst → architect → planner → verifier; build: implementer → tester → docs with per-step review loops; audit and deploy with mandatory verifier nodes) duplicated what the matching skill already asks the main agent to do. Every slash command stays; commands that pointed at a removed agent now run directly in the main conversation. `researcher` stays as the one read-only, context-isolating subagent and also covers market and UX research.
 - Fold the primer agent's context-file template into `load-project` (`context-files.md`), keeping its "ground every claim in source" and Corrections rules.

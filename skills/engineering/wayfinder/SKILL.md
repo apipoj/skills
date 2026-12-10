@@ -10,11 +10,15 @@ disable-model-invocation: true
 ## Decision tickets
 
 Maps and their child tickets carry only `wayfinder:` labels, never implementation
-triage labels such as `ready-for-agent`. Read the ticket's type label before choosing
-its workflow. Create tickets first; wire cross-references and blocking edges in a
-second pass using real identifiers, because placeholders such as `#<n>` can link to
-unrelated issues. Research branches remain references and are never merged; push only
-with exact approval, and open no research PR unless the user explicitly requests one.
+triage labels such as `ready-for-agent`: they are decisions, not implementation work.
+Resolve each ticket as the type its `wayfinder:<type>` label names; read the type
+label, not just the body, because the body never states the type. The `prototype`
+skill defines what a prototype ticket produces, and the ticket links the prototype as
+an asset. Create tickets first; wire cross-references and blocking edges in a second
+pass using real identifiers, because placeholders such as `#<n>` can link to
+unrelated issues. Each research ticket runs in a subagent that starts with a fresh
+context window. Research branches remain references and are never merged; push only
+with exact approval, and open no PR for them.
 
 ## Workflow
 

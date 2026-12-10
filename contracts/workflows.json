@@ -852,7 +852,8 @@
       "tier": "core",
       "origin": {
         "repository": "mattpocock/skills",
-        "skill": "wayfinder"
+        "skill": "wayfinder",
+        "commit": "e007eb33b5fe650cfbadfac8568a49e453a6204a"
       },
       "sources": {
         "th": "skills/engineering/wayfinder",
