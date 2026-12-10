@@ -1,138 +1,17 @@
 {
-  "version": "7.4.0",
-  "released": "2026-12-06",
+  "version": "8.0.0",
+  "released": "2026-12-10",
   "brand": "Apipoj Skills",
   "slug": "spk",
   "tagline": "Thai-first, ready-to-use engineering skills with evidence and safe defaults",
   "agents": {
-    "orchestrators": [
-      {
-        "name": "plan-orchestrator",
-        "model": "claude-opus-5-5",
-        "color": "green",
-        "phase": "planning"
-      },
-      {
-        "name": "build-orchestrator",
-        "model": "claude-opus-5-5",
-        "color": "blue",
-        "phase": "building"
-      },
-      {
-        "name": "audit-orchestrator",
-        "model": "claude-opus-5-5",
-        "color": "purple",
-        "phase": "auditing"
-      },
-      {
-        "name": "deploy-orchestrator",
-        "model": "claude-opus-5-5",
-        "color": "orange",
-        "phase": "shipping"
-      }
-    ],
+    "orchestrators": [],
     "specialists": [
-      {
-        "name": "prd-writer",
-        "model": "claude-opus-5-5",
-        "color": "green",
-        "phase": "planning"
-      },
-      {
-        "name": "business-analyst",
-        "model": "claude-opus-5-5",
-        "color": "green",
-        "phase": "planning"
-      },
-      {
-        "name": "architect",
-        "model": "claude-opus-5-5",
-        "color": "green",
-        "phase": "planning"
-      },
-      {
-        "name": "planner",
-        "model": "claude-opus-5-5",
-        "color": "green",
-        "phase": "planning"
-      },
-      {
-        "name": "designer",
-        "model": "claude-sonnet-5-5",
-        "color": "green",
-        "phase": "planning"
-      },
-      {
-        "name": "primer",
-        "model": "claude-sonnet-5-5",
-        "color": "green",
-        "phase": "planning"
-      },
-      {
-        "name": "debugger",
-        "model": "claude-opus-5-5",
-        "color": "purple",
-        "phase": "auditing"
-      },
-      {
-        "name": "code-auditor",
-        "model": "claude-opus-5-5",
-        "color": "purple",
-        "phase": "auditing"
-      },
-      {
-        "name": "implementer",
-        "model": "claude-sonnet-5-5",
-        "color": "blue",
-        "phase": "building"
-      },
-      {
-        "name": "tester",
-        "model": "claude-sonnet-5-5",
-        "color": "blue",
-        "phase": "building"
-      },
-      {
-        "name": "docs",
-        "model": "claude-sonnet-5-5",
-        "color": "blue",
-        "phase": "building"
-      },
       {
         "name": "researcher",
         "model": "claude-sonnet-5-5",
         "color": "blue",
         "phase": "building"
-      },
-      {
-        "name": "verifier",
-        "model": "claude-sonnet-5-5",
-        "color": "purple",
-        "phase": "auditing"
-      },
-      {
-        "name": "pr-manager",
-        "model": "claude-sonnet-5-5",
-        "color": "orange",
-        "phase": "shipping"
-      },
-      {
-        "name": "devops",
-        "model": "claude-sonnet-5-5",
-        "color": "orange",
-        "phase": "shipping"
-      },
-      {
-        "name": "deployment-smoke",
-        "model": "claude-sonnet-5-5",
-        "color": "orange",
-        "phase": "shipping"
-      },
-      {
-        "name": "browser-tester",
-        "model": "claude-sonnet-5-5",
-        "color": "orange",
-        "phase": "shipping"
       }
     ]
   },
@@ -143,7 +22,7 @@
     },
     {
       "name": "/debug",
-      "agent": "debugger"
+      "direct": true
     },
     {
       "name": "/ask-with-docs",
@@ -163,7 +42,7 @@
     },
     {
       "name": "/tdd",
-      "orchestrator": "build-orchestrator"
+      "direct": true
     },
     {
       "name": "/to-spec",
@@ -187,7 +66,7 @@
     },
     {
       "name": "/prototype",
-      "agent": "designer"
+      "direct": true
     },
     {
       "name": "/research",
@@ -203,7 +82,7 @@
     },
     {
       "name": "/code-review",
-      "orchestrator": "audit-orchestrator"
+      "direct": true
     },
     {
       "name": "/fix-conflicts",
@@ -247,15 +126,15 @@
     },
     {
       "name": "/plan",
-      "orchestrator": "plan-orchestrator"
+      "direct": true
     },
     {
       "name": "/design-options",
-      "agent": "designer"
+      "direct": true
     },
     {
       "name": "/deploy",
-      "orchestrator": "deploy-orchestrator"
+      "direct": true
     },
     {
       "name": "/wizard",
@@ -263,7 +142,7 @@
     },
     {
       "name": "/pr",
-      "agent": "pr-manager"
+      "direct": true
     },
     {
       "name": "/task-to-pr",
@@ -275,7 +154,7 @@
     },
     {
       "name": "/load-project",
-      "agent": "primer"
+      "direct": true
     },
     {
       "name": "/ask-project",
@@ -283,7 +162,7 @@
     },
     {
       "name": "/check-wiki",
-      "orchestrator": "audit-orchestrator"
+      "direct": true
     },
     {
       "name": "/doctor",
@@ -291,7 +170,7 @@
     },
     {
       "name": "/check-release",
-      "agent": "verifier"
+      "direct": true
     },
     {
       "name": "/test-changes",

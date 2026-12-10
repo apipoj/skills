@@ -61,7 +61,7 @@ npx skills@latest add apipoj/skills
 ## ภาพรวม
 
 <!-- SPK-COUNTS:start -->
-**21 subagents** (4 orchestrators + 17 specialists) · **52 skills**
+**1 subagent** (0 orchestrators + 1 specialist) · **52 skills**
 <!-- SPK-COUNTS:end -->
 
 ### Agents
@@ -69,27 +69,7 @@ npx skills@latest add apipoj/skills
 <!-- SPK-AGENTS:start -->
 | Name | Role | Model | Color | Phase |
 |---|---|---|---|---|
-| `plan-orchestrator` | orchestrator | claude-opus-5-5 | green | planning |
-| `build-orchestrator` | orchestrator | claude-opus-5-5 | blue | building |
-| `audit-orchestrator` | orchestrator | claude-opus-5-5 | purple | auditing |
-| `deploy-orchestrator` | orchestrator | claude-opus-5-5 | orange | shipping |
-| `prd-writer` | specialist | claude-opus-5-5 | green | planning |
-| `business-analyst` | specialist | claude-opus-5-5 | green | planning |
-| `architect` | specialist | claude-opus-5-5 | green | planning |
-| `planner` | specialist | claude-opus-5-5 | green | planning |
-| `designer` | specialist | claude-sonnet-5-5 | green | planning |
-| `primer` | specialist | claude-sonnet-5-5 | green | planning |
-| `debugger` | specialist | claude-opus-5-5 | purple | auditing |
-| `code-auditor` | specialist | claude-opus-5-5 | purple | auditing |
-| `implementer` | specialist | claude-sonnet-5-5 | blue | building |
-| `tester` | specialist | claude-sonnet-5-5 | blue | building |
-| `docs` | specialist | claude-sonnet-5-5 | blue | building |
 | `researcher` | specialist | claude-sonnet-5-5 | blue | building |
-| `verifier` | specialist | claude-sonnet-5-5 | purple | auditing |
-| `pr-manager` | specialist | claude-sonnet-5-5 | orange | shipping |
-| `devops` | specialist | claude-sonnet-5-5 | orange | shipping |
-| `deployment-smoke` | specialist | claude-sonnet-5-5 | orange | shipping |
-| `browser-tester` | specialist | claude-sonnet-5-5 | orange | shipping |
 <!-- SPK-AGENTS:end -->
 
 ### Skills
@@ -100,22 +80,22 @@ npx skills@latest add apipoj/skills
 | Skill | ทำงานผ่าน | การเรียก |
 |---|---|---|
 | `/spk:start` | direct main-thread workflow | agent เรียกเองได้ |
-| `/spk:debug` | debugger | agent เรียกเองได้ |
+| `/spk:debug` | direct main-thread workflow | agent เรียกเองได้ |
 | `/spk:ask-with-docs` | direct main-thread workflow | พิมพ์เอง |
 | `/spk:triage` | direct main-thread workflow | พิมพ์เอง |
 | `/spk:improve-codebase` | direct main-thread workflow | พิมพ์เอง |
 | `/spk:setup` | direct main-thread workflow | พิมพ์เอง |
-| `/spk:tdd` | build-orchestrator | agent เรียกเองได้ |
+| `/spk:tdd` | direct main-thread workflow | agent เรียกเองได้ |
 | `/spk:to-spec` | direct main-thread workflow | พิมพ์เอง |
 | `/spk:to-tickets` | direct main-thread workflow | พิมพ์เอง |
 | `/spk:to-questionnaire` | direct main-thread workflow | พิมพ์เอง |
 | `/spk:wayfinder` | direct main-thread workflow | พิมพ์เอง |
 | `/spk:poteto-mode` | direct main-thread workflow | agent เรียกเองได้ |
-| `/spk:prototype` | designer | agent เรียกเองได้ |
+| `/spk:prototype` | direct main-thread workflow | agent เรียกเองได้ |
 | `/spk:research` | researcher | agent เรียกเองได้ |
 | `/spk:domain-modeling` | direct main-thread workflow | agent เรียกเองได้ |
 | `/spk:codebase-design` | direct main-thread workflow | agent เรียกเองได้ |
-| `/spk:code-review` | audit-orchestrator | agent เรียกเองได้ |
+| `/spk:code-review` | direct main-thread workflow | agent เรียกเองได้ |
 | `/spk:fix-conflicts` | direct main-thread workflow | agent เรียกเองได้ |
 | `/spk:asking` | direct main-thread workflow | agent เรียกเองได้ |
 | `/spk:guide-me` | direct main-thread workflow | agent เรียกเองได้ |
@@ -126,18 +106,18 @@ npx skills@latest add apipoj/skills
 | `/spk:write-skills` | direct main-thread workflow | พิมพ์เอง |
 | `/spk:ask-me` | direct main-thread workflow | agent เรียกเองได้ |
 | `/spk:wait-what` | direct main-thread workflow | พิมพ์เอง |
-| `/spk:plan` | plan-orchestrator | agent เรียกเองได้ |
-| `/spk:design-options` | designer | agent เรียกเองได้ |
-| `/spk:deploy` | deploy-orchestrator | พิมพ์เอง |
+| `/spk:plan` | direct main-thread workflow | agent เรียกเองได้ |
+| `/spk:design-options` | direct main-thread workflow | agent เรียกเองได้ |
+| `/spk:deploy` | direct main-thread workflow | พิมพ์เอง |
 | `/spk:wizard` | direct main-thread workflow | agent เรียกเองได้ |
-| `/spk:pr` | pr-manager | พิมพ์เอง |
+| `/spk:pr` | direct main-thread workflow | พิมพ์เอง |
 | `/spk:task-to-pr` | direct main-thread workflow | พิมพ์เอง |
 | `/spk:add-knowledge` | direct main-thread workflow | พิมพ์เอง |
-| `/spk:load-project` | primer | agent เรียกเองได้ |
+| `/spk:load-project` | direct main-thread workflow | agent เรียกเองได้ |
 | `/spk:ask-project` | researcher | agent เรียกเองได้ |
-| `/spk:check-wiki` | audit-orchestrator | agent เรียกเองได้ |
+| `/spk:check-wiki` | direct main-thread workflow | agent เรียกเองได้ |
 | `/spk:doctor` | direct main-thread workflow | agent เรียกเองได้ |
-| `/spk:check-release` | verifier | พิมพ์เอง |
+| `/spk:check-release` | direct main-thread workflow | พิมพ์เอง |
 | `/spk:test-changes` | direct main-thread workflow | agent เรียกเองได้ |
 | `/spk:uninstall` | direct main-thread workflow | พิมพ์เอง |
 | `/spk:bala` | direct main-thread workflow | พิมพ์เอง |

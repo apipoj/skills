@@ -47,7 +47,7 @@ reference is ambiguous. Fetching a ticket grants no tracker or Git write authori
    รัน focused tests ระหว่างแก้ และเพิ่ม regression, type, lint, build, browser หรือ release gates
    ตาม blast radius กับ repository instructions รัน full suite เมื่อ repo หรือ release gate กำหนด
    ไม่ใช่พิธีบังคับสำหรับ local edit ทุกครั้ง ถ้างานแตะ user-facing UI ให้รัน gate
-   [UI Exceptional States](references/ui-exceptional-states.md) แล้วรายงานผลแยกตามสถานะให้ครบ งานยังไม่เสร็จถ้ามีสถานะที่ยังเปิดอยู่
+   [UI Exceptional States](references/ui-exceptional-states.md) แล้วรายงานผลแยกตามสถานะให้ครบ งานยังไม่เสร็จถ้ามีสถานะที่ยังเปิดอยู่ และต้องมี screenshot จริงของทุกหน้าจอที่แก้ ถ่ายจาก build ที่รันอยู่ใน turn นี้ คำบรรยาย mock หรือ test log ไม่นับเป็นหลักฐาน ถ้าเปิด browser ไม่ได้ให้ระบุเป็น gap
 4. อัปเดต docs เมื่อ public behavior, command, API, data หรือ operation เปลี่ยน
 5. ยกระดับ workflow เมื่อหลักฐานและความเสี่ยงสมควร งาน cross-boundary, security, concurrency,
    migration, architecture ที่ยังเห็นต่าง หรือ diff ใหญ่อาจต้องใช้ `plan`, `codebase-design`, strict

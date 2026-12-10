@@ -33,7 +33,8 @@ The existing SPK `CONTEXT.md` default applies only when no glossary exists.
 1. Inspect manifests and source roots, excluding generated, vendor, ignored, private, and
    credential paths.
 2. Re-derive repository facts from source; treat existing context prose as an
-   unverified hint.
+   unverified hint, and report each correction. [context-files.md](context-files.md)
+   has the template, the Corrections format, and why volatile facts stay out of prose.
 3. Create or update concise `AGENTS.md` files only at meaningful ownership boundaries.
    Include scoped commands, code-navigation guidance using the host's search tools,
    source paths to search, generated/vendor paths to skip, conventions, guardrails,

@@ -269,7 +269,9 @@ function inspectInventory(plugin) {
   const commands = roster?.commands;
   const orchestrators = roster?.agents?.orchestrators;
   const specialists = roster?.agents?.specialists;
-  if (![commands, orchestrators, specialists].every(list => Array.isArray(list) && list.length > 0)) {
+  // orchestrators may be empty (7.x unhobbling removed them); commands and specialists may not.
+  if (!Array.isArray(orchestrators) ||
+    ![commands, specialists].every(list => Array.isArray(list) && list.length > 0)) {
     return check(
       'plugin.inventory', 'fail', 'Packaged manifest.json is missing or has an invalid roster.',
       'Reinstall the host-specific SPK package.'

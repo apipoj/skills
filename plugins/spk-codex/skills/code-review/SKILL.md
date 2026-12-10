@@ -36,17 +36,17 @@ For a comment-focused review, trace each claimed constraint to its caller, spec,
 
 ## Workflow
 
-1. **Pin the review scope**: Use the user's paths or comparison ref, defaulting an unspecified diff review to tracked and untracked changes; for a branch comparison, resolve the ref before using the merge-base diff. Verify: `git status --short` and the chosen diff identify the reviewed files, with invalid refs or empty diffs explicitly reported.
+1. **Pin the review scope**: Use the user's paths or comparison ref, defaulting an unspecified diff review to tracked and untracked changes; for a branch comparison, resolve the ref before using the merge-base diff.
 
-2. **Establish the standards**: Locate applicable repository instructions, CODING_STANDARDS.md, and CONTRIBUTING.md, giving documented conventions priority over maintainability heuristics. Verify: each proposed standards finding cites an inspected rule or labels the concrete change cost as a judgment call.
+2. **Establish the standards**: Locate applicable repository instructions, CODING_STANDARDS.md, and CONTRIBUTING.md, giving documented conventions priority over maintainability heuristics. Each standards finding cites an inspected rule or is labeled a judgment call with its concrete change cost.
 
-3. **Map the requirements**: Compare the supplied or discoverable spec against missing, unintended, and incorrectly implemented behavior, using [REVIEW-LENSES.md](REVIEW-LENSES.md) for complex reviews. Verify: each requirements finding points to a source requirement, or the report explicitly states that no spec was available.
+3. **Map the requirements**: Compare the supplied or discoverable spec against missing, unintended, and incorrectly implemented behavior, using [REVIEW-LENSES.md](REVIEW-LENSES.md) for complex reviews. Each requirements finding points to a source requirement, or the report states that no spec was available.
 
-4. **Trace candidate defects**: Inspect the changed logic and its callers for correctness, security, tests, and documentation risks proportional to the change. Verify: each candidate has a file/line, reachable triggering condition, and concrete consequence rather than a style preference.
+4. **Trace candidate defects**: Inspect the changed logic and its callers for correctness, security, tests, and documentation risks proportional to the change. Each candidate needs a file/line, a reachable triggering condition, and a concrete consequence, not a style preference.
 
-5. **Validate the findings**: Check candidates against actual callers, contracts, and existing tests before recommending a fix, executing checks only when known not to write project files. Verify: fresh command output supports every claimed check result, and unrun checks remain recommendations with an explicit evidence gap.
+5. **Validate the findings**: Check candidates against actual callers, contracts, and existing tests before recommending a fix, executing checks only when known not to write project files.
 
-6. **Deliver the review**: Deduplicate by root cause and rank actionable findings by impact, retaining standards/spec labels where useful and waiting for any delegated reports. Verify: every in-scope finding has an actionable fix, the report states scope and coverage limits, and in-scope Critical or Important issues receive HOLD unless fixed or explicitly accepted.
+6. **Deliver the review**: Deduplicate by root cause and rank actionable findings by impact, retaining standards/spec labels where useful and waiting for any delegated reports.
 
 Put findings outside the PR's agreed unit in a **Follow-ups** list. They never get `FIX NEEDED` or block merge.
 
@@ -57,7 +57,7 @@ Read [UPSTREAM.md](UPSTREAM.md) for the source review rationale; the current sco
 - The exact reviewed scope and any missing spec or invalid comparison are disclosed.
 - Each actionable finding has file/line evidence, a triggering condition, consequence, and fix.
 - Executed check claims have fresh command output from this turn; unrun coverage stays unverified.
-- The report states no actionable findings when applicable, or gives ranked findings and the appropriate ship verdict.
+- The report states no actionable findings when applicable, or gives ranked findings and the appropriate ship verdict; in-scope Critical or Important findings get HOLD unless fixed or explicitly accepted.
 
 ## Recovery
 

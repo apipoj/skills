@@ -21,12 +21,12 @@ Keep working without user input while the requested outcome remains inside curre
 
 ## Workflow
 
-1. **Pin the explanation target**: Read the topic and relevant project evidence, resolving `PROJECTS.md` to the selected `PROJECT.md` when configured. Verify: the visual answers one stated question and each fact or relationship has a source or an explicit assumption label.
-2. **Choose the smallest shape**: Match the question to a table, process flow, sequence/state diagram, shallow tree, pseudocode or diff, reserving focused HTML for useful layout or interaction. Verify: the chosen shape exposes the relationship the user asked about without unrelated calls, files, props or states.
-3. **Apply observed visual context**: Read the relevant design tokens, styled pages and approved moodboard when present, using neutral accessible styling when no required brand decision is missing. Verify: labels and styling trace to inspected evidence, current UI traces to observed screenshots, and proposed UI or simulated interactions are marked.
-4. **Build the visual explanation**: Place the compact visual beside its short explanation, using one self-contained HTML page only when the selected shape needs it. Verify: inline output has readable labels, or the HTML at the configured artifact path has accessible contrast, responsive layout and text alternatives for meaningful diagrams.
-5. **Inspect the result**: Preview HTML in the current host's browser when available and repair observable rendering issues within the explanation scope. Verify: actual preview observations cover narrow and wide layouts, label clipping and text alternatives; unavailable rendering checks are reported as gaps.
-6. **Return the explanation**: Link any local artifact and its source context with only the assumptions, factual gaps and material open decision needed to interpret it. Verify: every completion claim is supported by fresh inspection and applicable command output from this turn, and the handoff does not imply functional browser QA or approval to implement.
+1. **Pin the explanation target**: Read the topic and relevant project evidence, resolving `PROJECTS.md` to the selected `PROJECT.md` when configured. Give each fact or relationship a source or an explicit assumption label.
+2. **Choose the smallest shape**: Match the question to a table, process flow, sequence/state diagram, shallow tree, pseudocode or diff, reserving focused HTML for useful layout or interaction.
+3. **Apply observed visual context**: Read the relevant design tokens, styled pages and approved moodboard when present, using neutral accessible styling when no required brand decision is missing. Trace labels and styling to inspected evidence and current UI to observed screenshots; mark proposed UI and simulated interactions.
+4. **Build the visual explanation**: Place the compact visual beside its short explanation, using one self-contained HTML page only when the selected shape needs it. Inline output needs readable labels; HTML needs accessible contrast, responsive layout, and text alternatives for meaningful diagrams.
+5. **Inspect the result**: Preview HTML in the current host's browser when available and repair observable rendering issues within the explanation scope. Check narrow and wide layouts, label clipping, and text alternatives in an actual preview; report unavailable rendering checks as gaps.
+6. **Return the explanation**: Link any local artifact and its source context with only the assumptions, factual gaps and material open decision needed to interpret it.
 
 ## Done when
 

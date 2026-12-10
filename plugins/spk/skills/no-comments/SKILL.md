@@ -19,14 +19,14 @@ Keep working without user input while the requested outcome remains inside curre
 
 ## Workflow
 
-1. **Bound the cleanup**: Use the caller's files or diff, defaulting to both staged and unstaged changes, and read scoped coding standards. Verify: `git diff --stat` and `git diff --cached --stat` establish the default scope; if both are empty and no files were named, report no cleanup targets.
-2. **Establish the baseline**: Discover and run the affected test, type, or lint commands before editing. Verify: record each command's exit status and diagnostics, separating existing failures from checks that could not run.
-3. **Trace each claim**: Give a focused reviewer the exact scope and a read-only brief when authorized delegation is available, or perform a separate review pass yourself. Verify: each finding identifies the comment or suppression's file and line, its claim, the caller or diagnostic supporting it, and a proposed keep, edit, or removal.
-4. **Adjudicate the findings**: Check the source evidence yourself before accepting a finding, preserving supported external rationale and every unresolved constraint. Verify: each accepted change cites a caller, diagnostic, or actual contract, including evidence for “do not remove” and ordering claims.
-5. **Encode local constraints**: Replace an enforceable local constraint with the smallest suitable type, assertion, or behavioral test when cleanup is authorized. Verify: the replacement check exercises the constraint before its redundant explanatory wording is removed.
-6. **Repair suppressions at the cause**: Reproduce the underlying diagnostic with the directive temporarily removed and fix its cause before dropping the suppression. Verify: the same diagnostic command passes without the directive; restore it if a supported environment or tool version still needs it.
-7. **Apply comment edits**: Remove redundant narration or correct a misleading comment only when the intended behavior is established. Verify: `git diff` and `git diff --cached` preserve license notices, generated markers, necessary tool directives, public documentation, and supported external rationale.
-8. **Verify the cleanup**: Rerun the affected baseline commands and inspect the final scope, changed directives, and observable behavior. Verify: fresh results show no cleanup-induced regression, and the receipt lists accepted fixes, significant keeps, and unresolved findings; zero edits is a valid result.
+1. **Bound the cleanup**: Use the caller's files or diff, defaulting to both staged and unstaged changes, and read scoped coding standards. If both are empty and no files were named, report no cleanup targets.
+2. **Establish the baseline**: Discover and run the affected test, type, or lint commands before editing. Record each command's exit status and diagnostics, separating existing failures from checks that could not run.
+3. **Trace each claim**: Give a focused reviewer the exact scope and a read-only brief when authorized delegation is available, or perform a separate review pass yourself. For each finding, record its file and line, its claim, the caller or diagnostic behind it, and a proposed keep, edit, or removal.
+4. **Adjudicate the findings**: Check the source evidence yourself before accepting a finding, preserving supported external rationale and every unresolved constraint. Accept a change only with a caller, diagnostic, or actual contract behind it, including evidence for “do not remove” and ordering claims.
+5. **Encode local constraints**: Replace an enforceable local constraint with the smallest suitable type, assertion, or behavioral test when cleanup is authorized. Exercise the replacement check before removing the redundant wording.
+6. **Repair suppressions at the cause**: Reproduce the underlying diagnostic with the directive temporarily removed and fix its cause before dropping the suppression. Restore a directive when a supported environment or tool version still needs it. Remove a directive only when the same diagnostic command passes without it.
+7. **Apply comment edits**: Remove redundant narration or correct a misleading comment only when the intended behavior is established. Preserve license notices, generated markers, necessary tool directives, public documentation, and supported external rationale.
+8. **Verify the cleanup**: Rerun the affected baseline commands and inspect the final scope, changed directives, and observable behavior.
 
 ## Done when
 

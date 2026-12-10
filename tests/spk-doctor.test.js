@@ -155,6 +155,24 @@ describe('SPK doctor', () => {
     }
   });
 
+  test('accepts the shipped roster shape with no orchestrators', () => {
+    const { root, plugin } = fixture();
+    try {
+      const manifestPath = path.join(plugin, 'manifest.json');
+      const roster = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
+      roster.agents.orchestrators = [];
+      fs.writeFileSync(manifestPath, JSON.stringify(roster));
+      fs.rmSync(path.join(plugin, 'agents', 'agent-0.md'));
+      const report = doctor.diagnose({ cwd: root, pluginRoot: plugin, env: {} });
+      expect(checkOf(report, 'plugin.inventory')).toEqual(expect.objectContaining({
+        status: 'pass',
+        message: expect.stringContaining('1/1 Claude agent files'),
+      }));
+    } finally {
+      cleanup(root, plugin);
+    }
+  });
+
   test('rejects missing and malformed packaged rosters', () => {
     const { root, plugin } = fixture();
     try {

@@ -214,15 +214,11 @@ describe('provider-neutral workflow and authority contracts', () => {
   test('plan and code carry explicit end-to-end workspace authority without a second gate', () => {
     const plan = read(path.join(SHARED_SKILLS, 'plan', 'SKILL.md'));
     const implement = read(path.join(SHARED_SKILLS, 'poteto-mode', 'SKILL.md'));
-    const planAgent = read(path.join(AGENTS, 'plan-orchestrator.md'));
-    const buildAgent = read(path.join(AGENTS, 'build-orchestrator.md'));
 
     expect(plan).toMatch(/plan-only[\s\S]*plan-and-implement/i);
     expect(plan).toMatch(/continue into implementation without another user prompt/i);
     expect(implement).toMatch(/explicit implementation[\s\S]*request as bounded workspace authority/i);
     expect(implement).toMatch(/build an internal micro-plan/i);
-    expect(planAgent).toMatch(/end_to_end_authority:true/);
-    expect(flat(buildAgent)).toMatch(/(?:explicit|clear) end-to-end implementation request/i);
   });
 
   test('standalone external and destructive workflows require a bound approval envelope', () => {
@@ -363,24 +359,19 @@ describe('provider-neutral workflow and authority contracts', () => {
     }
   });
 
-  test('mutation workers consume approval but never solicit it', () => {
-    for (const name of ['deploy-orchestrator', 'devops', 'pr-manager']) {
-      const text = read(path.join(AGENTS, `${name}.md`));
-      expect(text).toContain('spk.approval/v1');
-      expect(text).toMatch(/main skill owns approval|main skill owns the user-facing gate|do not ask the user|never solicit confirmation/i);
-      expect(text).not.toMatch(/pause for (?:explicit )?(?:user|operator) confirmation/i);
-    }
-
-    // deploy is the only bound_token gate, so only its workers consume a typed digest
-    for (const name of ['deploy-orchestrator', 'devops']) {
-      expect(read(path.join(AGENTS, `${name}.md`))).toMatch(/spk-approve:<intent_digest>/);
-    }
-    expect(read(path.join(AGENTS, 'pr-manager.md'))).toMatch(/"approval_mode": "confirm"/);
+  test('the main skill owns approval and any delegated worker never solicits it', () => {
+    // The deploy/PR worker agents were folded into their skills; the gate stays with the skill.
+    const deploy = read(path.join(SHARED_SKILLS, 'deploy', 'SKILL.md'));
+    expect(deploy).toContain('spk.approval/v1');
+    expect(deploy).toMatch(/spk-approve:<intent_digest>/);
+    expect(deploy).toMatch(/worker must not ask the user questions or expand scope/i);
+    expect(read(path.join(SHARED_SKILLS, 'pr', 'SKILL.md'))).toMatch(/"approval_mode": "confirm"/);
   });
 
   test('every agent declares least-privilege controls and a typed receipt', () => {
     const files = fs.readdirSync(AGENTS).filter(file => file.endsWith('.md'));
-    expect(files).toHaveLength(21);
+    const manifest = JSON.parse(read(path.join(ROOT, 'manifest.json')));
+    expect(files).toHaveLength(manifest.agents.orchestrators.length + manifest.agents.specialists.length);
     for (const file of files) {
       const text = read(path.join(AGENTS, file));
       const meta = frontmatter(text);
@@ -394,17 +385,11 @@ describe('provider-neutral workflow and authority contracts', () => {
     }
   });
 
-  test('orchestrators publish bounded fan-out and explicit verifier nodes', () => {
-    for (const name of [
-      'plan-orchestrator',
-      'build-orchestrator',
-      'audit-orchestrator',
-      'deploy-orchestrator',
-    ]) {
-      const text = read(path.join(AGENTS, `${name}.md`));
-      expect(text).toMatch(/\*\*Budget:\*\*/);
-      expect(text).toMatch(/verifier/i);
-      expect(text).toMatch(/concurrent|sequential/i);
+  test('no fixed-pipeline orchestrator agents ship; workflows run as skills', () => {
+    const manifest = JSON.parse(read(path.join(ROOT, 'manifest.json')));
+    expect(manifest.agents.orchestrators).toEqual([]);
+    for (const name of ['plan-orchestrator', 'build-orchestrator', 'audit-orchestrator', 'deploy-orchestrator']) {
+      expect(fs.existsSync(path.join(AGENTS, `${name}.md`))).toBe(false);
     }
   });
 });

@@ -49,7 +49,7 @@ tree**: every decision branches into the decisions that hang off it.
    outward and unblock questions that depended on them. Recompute and ask the next round. A question
    whose answer depends on another question still open in this round belongs to a *later* round.
 4. Finding **facts** is the agent's job, never the user's. When a frontier question needs a fact from
-   the environment, dispatch a sub-agent to find it rather than asking. Don't block on it — a running
+   the environment, look it up yourself (a background sub-agent helps when one is available) rather than asking. Don't block on it — a running
    exploration is an unsettled prerequisite, so only the questions downstream of it wait; ask the
    rest of the frontier now. The **decisions** are the user's: put each to them and wait.
 5. Done when the frontier is empty — every branch visited, nothing silently assumed. Do not act until

@@ -34,9 +34,9 @@ to perform a network write.
 4. **Obtain bound approval**: Show the exact intent and apply the bound-token protocol below. Verify: the consenting message carries a qualifying digest after intent display, or `NEEDS_USER_INPUT` stops execution without delegation.
 5. **Revalidate before writing**: Repeat preflight and recompute the full digest immediately before any write. Verify: revision, environment, commands, scope, provider, and dirty state match the approved envelope; any drift requires a new envelope.
 6. **Deploy once**: Pass the full approved intent and token to the bounded deployment worker or execute sequentially. Verify: the single deployment attempt targets only the listed revision, provider/project, and environment with actual exit status recorded.
-7. **Probe deployed health**: Run the approved health/API smoke probes only after deploy success. Verify: the single smoke pass records actual results and any failed probe halts the workflow before UI checks.
-8. **Check visible behavior**: Run optional approved UI checks only after smoke passes. Verify: the single UI pass records observed behavior at the expected URL without expanding scope.
-9. **Verify final state**: Run the final verifier node over revision, URL, probes, and rollback readiness. Verify: fresh verifier output identifies the deployed revision and evidence for each required probe and rollback path.
+7. **Probe deployed health**: Run the approved health/API smoke probes only after deploy success. Probes are read-only against production (no writes, sign-ups, or payments); time-box each one (about 5 seconds) and stop at the first failure rather than piling more traffic on a broken release. Verify: the single smoke pass records actual results and any failed probe halts the workflow before UI checks.
+8. **Check visible behavior**: Run optional approved UI checks only after smoke passes. Use only approved non-destructive flows on production; anything that submits, deletes, or charges belongs on local fixtures or an explicitly authorized staging URL. Verify: the single UI pass records observed behavior at the expected URL without expanding scope.
+9. **Verify final state**: Check revision, URL, probes, and rollback readiness against the live target. Verify: fresh output identifies the deployed revision and evidence for each required probe and rollback path.
 10. **Prepare separate rollback intent**: If rollback is needed, return a new envelope bound to its command and deployed revision without executing it. Verify: the receipt identifies the halted deployment state and separate approval requirement; no automatic rollback or retry occurred.
 
 ## Execution details
@@ -67,7 +67,7 @@ Delegate to an available deployment worker or run sequentially in the main conve
 
 ### Verify explicitly
 
-On deploy success, run health/API smoke probes, then optional UI checks. A failed smoke test halts the workflow. Run a final verifier node over revision, URL, probes, and rollback readiness.
+On deploy success, run read-only health/API smoke probes, then optional non-destructive UI checks. Never perform destructive writes against production during verification. A failed smoke test halts the workflow. Finish with one check of revision, URL, probes, and rollback readiness.
 
 ### Handle rollback separately
 

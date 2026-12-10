@@ -15,7 +15,8 @@ function readNativeLoadProject() {
   return fs.readFileSync(path.join(__dirname, '..', LOAD_PROJECT_SOURCE, 'SKILL.md'), 'utf-8');
 }
 
-const primer = fs.readFileSync(path.join(AGENTS_DIR, 'primer.md'), 'utf-8');
+// The primer agent was folded into the load-project skill; its template lives in context-files.md.
+const primer = fs.readFileSync(path.join(PLUGIN_SKILLS, 'load-project', 'context-files.md'), 'utf-8');
 
 describe('primer hierarchy-upgrade contract', () => {
   test('primer template includes scoped commands + code navigation sections', () => {

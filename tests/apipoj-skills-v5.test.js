@@ -66,7 +66,7 @@ const spkCore = [
 describe('Apipoj Skills v5 migration contract', () => {
   test('uses the approved product identity and version', () => {
     expect(manifest).toMatchObject({
-      version: '7.4.0',
+      version: '8.0.0',
       brand: 'Apipoj Skills',
       slug: 'spk',
     });

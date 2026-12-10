@@ -37,7 +37,7 @@ describe('reviewed upstream behavior backports', () => {
     ['poteto-mode', ['ticket reference', 'acceptance criteria', 'ambiguous']],
     ['asking', ['bare "yes"', 'meaning is explicit']],
     ['teach', ['directory\nwhere teaching was requested', 'correct answer\'s position']],
-    ['wayfinder', ['type label', 'real identifiers', 'exact approval']],
+    ['wayfinder', ['type label', 'real identifiers', 'exact approval', 'these approval rules apply first']],
     ['to-tickets', ['separate relationships', 'native blocking edges were verified']],
     ['wizard', ['inside `run_wizard`', 'mode 0600']],
   ])('%s packages the reviewed guidance on all source surfaces', (id, guidance) => {
