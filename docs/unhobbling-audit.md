@@ -121,7 +121,7 @@ Counts across 73 items (21 agents + 52 skills): **kept 24 · merged 15 · remove
 ## Left as is
 
 - **Step lists were not rewritten into goal + why + done prose.** Most of these skills are real sequences (inspect → decide → write → check, RED → GREEN, approval → effect), and many step sentences are pinned by contract tests that caught paraphrase regressions in 7.3.0. Removing the per-step checks and the agent pipelines was the larger, measurable change. Facet-style skills that could become prose next: `wait-what`, `show-me`, `guide-me`, `retro`, `start`.
-- **No version bump.** Removing 20 agent types breaks anyone who calls `spk:planner` and the like directly (none found locally). Whether that ships as 8.0.0 is the owner's call; the change sits under `## Unreleased` in the CHANGELOG.
+- **No version bump.** Removing 20 agent types breaks anyone who calls a removed agent (for example `planner`) directly (none found locally). Whether that ships as 8.0.0 is the owner's call; the change sits under `## Unreleased` in the CHANGELOG.
 - **Thai native sources** (`skills/<bucket>/`) were already prose without per-step `Verify:` clauses, except the pstack imports `correct` and `no-prose`. Only the `deploy` "final verifier node" sentence changed there.
 
 ## Dependencies checked, so nothing breaks silently
