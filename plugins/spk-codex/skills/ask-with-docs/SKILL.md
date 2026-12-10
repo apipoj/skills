@@ -26,11 +26,11 @@ Follow repository-scoped domain-reading instructions and `docs/agents/domain.md`
 ## Workflow
 
 1. **Load the interview context**: Read the request, repository instructions, `docs/agents/artifacts.md` when present, Domain documents, and [UPSTREAM.md](UPSTREAM.md), composing [asking](../asking/SKILL.md) with [domain-modeling](../domain-modeling/SKILL.md).
-2. **Establish the facts**: Inspect code and existing documents for facts needed by the next decision rather than asking the user to retrieve them.
-3. **Ask one material decision**: Select the next decision whose prerequisites are settled and give distinct outcomes with one recommendation, using reversible defaults only for low-risk choices.
-4. **Record the live answer**: Wait for the user's answer to the material question and update the decision ledger without answering on their behalf.
-5. **Persist resolved vocabulary**: Apply domain-modeling to each newly resolved term immediately in the canonical glossary using its [context format](../domain-modeling/CONTEXT-FORMAT.md).
-6. **Capture durable rationale**: Offer a decision record using the [ADR format](../domain-modeling/ADR-FORMAT.md) only when the choice is hard to reverse, surprising without context, and a real trade-off. Use the next available ADR number.
+2. **Establish the facts**: Inspect code and existing documents for facts needed by the next decision rather than asking the user to retrieve them. Give each factual premise a file or source pointer; a missing fact stays an unsettled prerequisite, not an assumed answer.
+3. **Ask one material decision**: Select the next decision whose prerequisites are settled and give distinct outcomes with one recommendation, using reversible defaults only for low-risk choices. Present exactly one user-owned scope, risk, cost, or success decision, with its consequence and an open response path.
+4. **Record the live answer**: Wait for the user's answer to the material question and update the decision ledger without answering on their behalf. Keep dependent questions open until their prerequisites settle.
+5. **Persist resolved vocabulary**: Apply domain-modeling to each newly resolved term immediately in the canonical glossary using its [context format](../domain-modeling/CONTEXT-FORMAT.md). Keep entries domain-only, with precise definitions and rejected synonyms that agree with the user's answer.
+6. **Capture durable rationale**: Offer a decision record using the [ADR format](../domain-modeling/ADR-FORMAT.md) only when the choice is hard to reverse, surprising without context, and a real trade-off. Use the next available ADR number. Record the actual decision and rationale, not tentative interview options.
 7. **Reconcile the interview**: Recompute the unresolved decision tree and continue from the next settled prerequisite, or return the sharpened plan when no material question remains.
 
 ## Focus

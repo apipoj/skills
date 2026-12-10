@@ -64,13 +64,19 @@ describe('validateManifest', () => {
   });
 
   test.each([
-    ['orchestrators', manifest => { manifest.agents.orchestrators = []; }],
     ['specialists', manifest => { manifest.agents.specialists = []; }],
     ['commands', manifest => { manifest.commands = []; }],
   ])('rejects an empty %s roster', (_label, mutate) => {
     const bad = JSON.parse(JSON.stringify(validManifest));
     mutate(bad);
     expect(validateManifest(bad).valid).toBe(false);
+  });
+
+  test('accepts an empty orchestrators roster when no command targets one', () => {
+    const ok = JSON.parse(JSON.stringify(validManifest));
+    ok.agents.orchestrators = [];
+    ok.commands = [{ name: '/spk-plan', direct: true }];
+    expect(validateManifest(ok)).toMatchObject({ valid: true });
   });
 
   test('rejects duplicate roster entries and commands', () => {

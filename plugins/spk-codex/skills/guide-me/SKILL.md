@@ -25,11 +25,11 @@ When a decision or confirmation is needed, use the host's structured choice prom
 
 ## Workflow
 
-1. **Locate the decision**: Read the conversation and available project or connected context to identify the user's goal, current state and constraints.
+1. **Locate the decision**: Read the conversation and available project or connected context to identify the user's goal, current state and constraints. Separate observed facts, reversible assumptions and user-owned choices; never ask the user for facts you can inspect.
 2. **Check workflow fit**: Inspect the host's available skill list or installed plugin descriptions, using this repository's roster only when working here. Recommend only skills in the available roster: `start` fits a chosen task, `asking` fits complex interdependent decisions, and `ask-me` fits an explicitly requested one-decision-at-a-time interview.
-3. **Resolve freshness risk**: Search current primary sources only when changing external facts such as APIs, regulations, prices or product options could change the next action.
+3. **Resolve freshness risk**: Search current primary sources only when changing external facts such as APIs, regulations, prices or product options could change the next action. Give each externally dependent claim a dated source, label inference, and name unavailable research as a freshness gap.
 4. **Resolve the blocking choice**: Ask the smallest material user-owned question with a recommended default and wait only when a sound recommendation depends on its answer. When several interdependent decisions block advice, ask the settled frontier in rounds with the `asking` approach, without starting another workflow.
-5. **Select one next action**: Choose the action with the strongest evidence for progress toward the user's goal, using a specific fact-finding step when evidence is insufficient.
+5. **Select one next action**: Choose the action with the strongest evidence for progress toward the user's goal, using a specific fact-finding step when evidence is insufficient. State what to do first, why now, and the observable result that shows progress; add an alternative only when its tradeoff could change the choice.
 6. **Deliver bounded advice**: Give the recommendation with supporting evidence, material assumptions or gaps and the matching confirmed skill when relevant.
 
 ## Done when

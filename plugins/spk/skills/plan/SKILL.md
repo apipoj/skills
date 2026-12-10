@@ -24,17 +24,17 @@ plan-and-implement intent before handing off work.
 
 1. **Resolve the requested outcome**: Distinguish plan-only from plan-and-implement intent using the current conversation and record scope, non-goals, and assumptions.
 
-2. **Inspect the implementation surface**: Read applicable repository instructions, relevant source and tests, and constraints before choosing task boundaries.
+2. **Inspect the implementation surface**: Read applicable repository instructions, relevant source and tests, and constraints before choosing task boundaries. Give every affected file an exact inspected path or a bounded discovery step.
 
-3. **Define acceptance criteria**: Translate requirements into observable behavior and preserve material product choices for the user.
+3. **Define acceptance criteria**: Translate requirements into observable behavior and preserve material product choices for the user. Name the expected result for each criterion, and state how any unresolved user-owned decision affects scope, risk, cost, or success.
 
-4. **Decompose the work**: Write dependency-ordered tasks that each deliver one coherent outcome, naming exact paths, interface changes, and any architecture or rollout/rollback decision that affects execution.
+4. **Decompose the work**: Write dependency-ordered tasks that each deliver one coherent outcome, naming exact paths, interface changes, and any architecture or rollout/rollback decision that affects execution. Give each task one clear objective; downstream tasks use the same interface names and types as their prerequisites.
 
 5. **Attach verification**: Pair each task with a concrete proving command and expected output, choosing focused checks for small changes, reliable bug regressions, and strict TDD when explicitly requested or justified by a high-risk stable seam, consistent with poteto-mode. Include a full suite when policy, release requirements, or insufficient narrower coverage requires it.
 
 6. **Review the plan**: Compare the complete task list against the requirements and repository evidence, resolving unsupported assumptions within current authority.
 
-7. **Deliver the plan**: Use the destination policy below to return one canonical plan with material risks, unresolved decisions, and the smallest next action.
+7. **Deliver the plan**: Use the destination policy below to return one canonical plan with material risks, unresolved decisions, and the smallest next action. Do not create a duplicate editable wiki body.
 
 Before saving, read the target project's `docs/agents/artifacts.md` when present.
 Default to `ai_context/work/plans/YYYY-MM-DD-<slug>.md`; promote to `docs/plans/` only

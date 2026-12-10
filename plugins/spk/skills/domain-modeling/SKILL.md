@@ -24,10 +24,10 @@ Follow repository-scoped domain-reading instructions and `docs/agents/domain.md`
 ## Workflow
 
 1. **Locate the vocabulary owner**: Read repository instructions, `docs/agents/artifacts.md` when present, the Domain documents, and [UPSTREAM.md](UPSTREAM.md) to select the relevant context. If authority is unresolved, record that and do not write.
-2. **Expose conflicting terms**: Compare the user's terminology with glossary definitions and actual code usage, proposing precise canonical terms for overloaded words.
-3. **Probe the boundaries**: Stress-test relationships with concrete edge cases such as partial cancellation, shared ownership, or one actor holding multiple roles.
-4. **Capture a resolved term**: Update the authoritative glossary as each meaning settles, following [CONTEXT-FORMAT.md](CONTEXT-FORMAT.md) while preserving existing filename conventions.
-5. **Record qualifying rationale**: Offer an ADR only when the decision is hard to reverse, surprising without context, and the result of a real trade-off, using [ADR-FORMAT.md](ADR-FORMAT.md).
+2. **Expose conflicting terms**: Compare the user's terminology with glossary definitions and actual code usage, proposing precise canonical terms for overloaded words. For each mismatch, cite the existing definition or code location and the competing meaning.
+3. **Probe the boundaries**: Stress-test relationships with concrete edge cases such as partial cancellation, shared ownership, or one actor holding multiple roles. Record any material user-owned ambiguity as a question instead of resolving it silently.
+4. **Capture a resolved term**: Update the authoritative glossary as each meaning settles, following [CONTEXT-FORMAT.md](CONTEXT-FORMAT.md) while preserving existing filename conventions. Define each project-specific concept in one or two sentences, list rejected synonyms, bold related glossary terms, and leave out implementation detail.
+5. **Record qualifying rationale**: Offer an ADR only when the decision is hard to reverse, surprising without context, and the result of a real trade-off, using [ADR-FORMAT.md](ADR-FORMAT.md). Use the next available number in the relevant `docs/adr/`, state the decision and why, and name the alternatives that made the trade-off real.
 6. **Review the model changes**: Inspect the glossary and ADR changes without implementing code renames or treating the glossary as a specification.
 
 ## Focus

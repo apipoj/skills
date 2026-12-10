@@ -20,7 +20,7 @@ Skill นี้เป็น manual-only การ invoke เริ่ม read-on
 4. **ขอ approval** แสดง deployment กับ rollback intent แล้วถามผ่าน structured choice prompt ของ host ถ้ามี ถ้าไม่มีให้ใช้ numbered list ตั้ง label ของตัวเลือกที่อนุมัติด้วย target จริงพ่วง digest prefix 12 ตัว เช่น `Deploy → production (a1b2c3d4e5f6)` ห้าม label ว่า `Approve` เฉย ๆ gate นี้เป็น `bound_token` คำตอบรับธรรมดาไม่เคยพอ ถ้าข้อความที่ยินยอมไม่มี digest ให้คืน `NEEDS_USER_INPUT` envelope และหยุด ห้าม delegate หรือ deploy
 5. **Resume อย่างปลอดภัย** preflight ใหม่ คำนวณ digest เต็ม 64 ตัวแล้วเทียบก่อน write ทุกครั้ง ถ้า revision, env, command, scope, provider หรือ dirty state เปลี่ยน approval เป็นโมฆะและต้องขอ envelope ใหม่
 6. **Deploy แบบ bounded** ส่ง approved intent + token ให้ deployment worker หรือทำ sequential ใน main conversation worker ห้ามถาม user หรือขยาย scope
-7. **Verify ชัดเจน** deploy สำเร็จแล้วค่อยรัน health/API smoke จากนั้น optional UI checks ถ้า smoke fail ให้หยุด แล้วมี final verifier node
+7. **Verify ชัดเจน** deploy สำเร็จแล้วค่อยรัน health/API smoke จากนั้น optional UI checks ถ้า smoke fail ให้หยุด แล้วปิดท้ายด้วยการตรวจ revision, URL, probes และ rollback readiness หนึ่งรอบ
 8. **Rollback แยก approval** ห้าม auto-rollback ให้สร้าง approval envelope ใหม่ที่ bind rollback command กับ deployed revision
 
 Budget: deploy attempt หนึ่งครั้ง, smoke หนึ่ง pass, UI หนึ่ง pass, ไม่มี auto retry

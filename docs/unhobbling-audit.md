@@ -8,9 +8,9 @@ Date: 2026-12-10. Standard: Anthropic, "Unhobbling agent harnesses"
 
 | Checklist item | Finding in spk before this change | Action |
 |---|---|---|
-| Verification | Every orchestrator ended with a mandatory `verifier` node, and 33 skills had a `Verify:` clause on every step (added in 7.3.0) on top of a `## Done when` list. The 7.3.0 ablation (`docs/quality/2026-11-29-skill-quality.md`) found no behavior gain from the per-step rewrite and about 12% more tokens. | One completion check per skill: `## Done when`. Per-step `Verify:` clauses removed from 25 skills; unique rules inside them moved into the step text. |
+| Verification | Every orchestrator ended with a mandatory `verifier` node, and 33 skills had a `Verify:` clause on every step (added in 7.3.0) on top of a `## Done when` list. The 7.3.0 ablation (`docs/quality/2026-11-29-skill-quality.md`) found no behavior gain from the per-step rewrite and about 12% more tokens. | One completion check per skill: `## Done when`. Per-step `Verify:` clauses removed from 25 skills. A clause that carried a real requirement (a rating scale, an approval boundary, a file path, a "do not" rule) was rewritten as an instruction in the same step; only the "run X again now" rituals and restatements of Done when were dropped. |
 | Effort | No effort settings. Orchestrators set fixed `**Budget:**` lines and fan-out caps. | Removed with the orchestrators. Researcher keeps `maxTurns: 10` as a resource boundary. |
-| Process guidance | Orchestrators ran fixed pipelines (plan: PRD writer → analyst → architect → planner → verifier; build: implementer → tester → docs with a review loop after every step). Specialists repeated NEVER/ALWAYS rules and step lists. | Pipelines removed. Skills keep numbered steps only where order matters (baseline before fix, RED before GREEN, approval before effect). |
+| Process guidance | Orchestrators ran fixed pipelines (plan: PRD writer → analyst → architect → planner → verifier; build: implementer → tester → docs with a review loop after every step). Specialists repeated NEVER/ALWAYS rules and step lists. | Pipelines removed. Skill step lists stay as numbered outlines without per-step checks; see "Left as is" below. |
 | Tool design | Specialists split one job across agents with narrower tool lists, then re-granted the same tools to the orchestrator. | Main agent runs the skill with its own tools. Researcher keeps a read-only tool list because that boundary is real. |
 | Multi-agent | 21 agents; 4 orchestrators said "NEVER write code yourself" and had to delegate. Discriminator used: keep an agent only if it enforces a tool/permission boundary, isolates heavy context, or enables parallel work. | Only `researcher` passes (read-only + context isolation). Parallel patterns inside skills (`implement-spec` ticket frontier, `codebase-design` design-it-twice, `code-review` two axes in upstream notes) stay, because they are real parallel work. |
 | Resource signals | Budgets and turn caps in orchestrators; repair budgets in skill Autonomy Profiles. | Orchestrator budgets gone with the agents. Autonomy Profile repair budgets stay (they are contract-checked and bound review-fix loops). |
@@ -18,7 +18,7 @@ Date: 2026-12-10. Standard: Anthropic, "Unhobbling agent harnesses"
 `prompt-audit` pattern scan (Opus 5.5 target):
 
 - **Boosters (1a):** uppercase NEVER/ALWAYS/MUST lived only in the agent files; all removed with them. No shouty boosters remain in skills.
-- **Scaffolds and over-specification (1b, 1c):** fixed step choreography in every orchestrator; removed. Skill step lists kept as short ordered outlines.
+- **Scaffolds and over-specification (1b, 1c):** fixed step choreography in every orchestrator; removed. Skill step lists kept as numbered outlines without per-step checks.
 - **Fossils (1d):** delegation mandates (orchestrators; `research` step 2 "Delegate the reading"; `asking` "dispatch a sub-agent") rewritten to "do it locally; delegate when it would crowd the conversation". Verification rituals (per-step `Verify:`, verifier nodes) replaced by one done check.
 - **Brittle config (2):** approval envelopes, bound tokens and `NEEDS_USER_INPUT` gates were flagged, not rewritten. They stay exactly as they were.
 - **Redundant specialist sub-agents (4):** 19 of 20 non-researcher agents loaded guidance the matching skill already gives the main agent.
@@ -68,55 +68,61 @@ Counts across 73 items (21 agents + 52 skills): **kept 24 · merged 15 · remove
 | `add-knowledge` | keep | No per-step ritual. |
 | `ask-me` | keep | No per-step ritual. |
 | `ask-project` | keep | Still targets `researcher`. |
-| `ask-with-docs` | rewrite | Per-step checks folded into Done when. |
+| `ask-with-docs` | rewrite | Per-step `Verify:` checks removed; their rules kept as step text. |
 | `asking` | rewrite | "Dispatch a sub-agent" mandate → look the fact up yourself. |
 | `bala` | keep | No per-step ritual. |
 | `be-delusional` | keep | No per-step ritual. |
 | `check-release` | keep | Release gate procedure; steps are the gate. |
 | `check-wiki` | keep | No per-step ritual. |
-| `code-review` | rewrite | Per-step checks folded; HOLD verdict kept as a done criterion. |
-| `codebase-design` | rewrite | Per-step checks folded; seam and test-replacement rules kept in steps. |
+| `code-review` | rewrite | Per-step `Verify:` checks removed, rules kept as step text; HOLD verdict kept as a done criterion. |
+| `codebase-design` | rewrite | Per-step `Verify:` checks removed, rules kept as step text; seam and test-replacement rules kept in steps. |
 | `correct` | keep | Just imported (pstack 0.15.51); "prove each check bites" is the method. |
 | `create-formal-verification-skill` | keep | Proof procedure; each check distinguishes proof from timeout or sampling. |
-| `create-verification-skill` | rewrite | Per-step checks folded; readiness, seed-data and stand-in rules kept in steps. |
-| `debug` | rewrite | Per-step checks folded; `NEEDS_REPRO` and intermittent-failure rules kept in steps. |
+| `create-verification-skill` | rewrite | Per-step `Verify:` checks removed, rules kept as step text; readiness, seed-data and stand-in rules kept in steps. |
+| `debug` | rewrite | Per-step `Verify:` checks removed, rules kept as step text; `NEEDS_REPRO` and intermittent-failure rules kept in steps. |
 | `deepen-task` | keep | No per-step ritual. |
 | `deploy` | rewrite (wording) | "Verifier node" → one final check; approval gate and per-step checks unchanged. |
-| `design-options` | rewrite | Per-step checks folded; score floor and screenshot rule kept. |
+| `design-options` | rewrite | Per-step `Verify:` checks removed, rules kept as step text; score floor and screenshot rule kept. |
 | `doctor` | keep | No per-step ritual. |
-| `domain-modeling` | rewrite | Per-step checks folded. |
+| `domain-modeling` | rewrite | Per-step `Verify:` checks removed; their rules kept as step text. |
 | `eli5` | keep | No per-step ritual. |
 | `fix-conflicts` | keep | Git conflict procedure; order and checks are safety. |
-| `guide-me` | rewrite | Per-step checks folded; roster and interdependent-decision rules kept. |
+| `guide-me` | rewrite | Per-step `Verify:` checks removed, rules kept as step text; roster and interdependent-decision rules kept. |
 | `handoff` | keep | No per-step ritual. |
 | `implement-spec` | keep | Parallel ticket frontier with integration and approval gates; order matters. |
-| `improve-codebase` | rewrite | Per-step checks folded. |
+| `improve-codebase` | rewrite | Per-step `Verify:` checks removed; their rules kept as step text. |
 | `load-project` | rewrite (merge target) | Absorbs `primer`; reference file `context-files.md`. |
-| `no-comments` | rewrite | Per-step checks folded; empty-scope and directive-restore rules kept. |
+| `no-comments` | rewrite | Per-step `Verify:` checks removed, rules kept as step text; empty-scope and directive-restore rules kept. |
 | `no-prose` | keep | Just imported; ablation procedure needs its checks. |
-| `plan` | rewrite | Per-step checks folded; full-suite rule kept. |
-| `poteto-mode` | rewrite | Per-step checks folded; screenshot proof and `git diff --check` added to Done when. |
+| `plan` | rewrite | Per-step `Verify:` checks removed, rules kept as step text; full-suite rule kept. |
+| `poteto-mode` | rewrite | Per-step `Verify:` checks removed, rules kept as step text; screenshot proof and `git diff --check` added to Done when. |
 | `pr` | keep | Approval-gated PR procedure. |
-| `prototype` | rewrite | Per-step checks folded; variant-switcher spec kept. |
+| `prototype` | rewrite | Per-step `Verify:` checks removed, rules kept as step text; variant-switcher spec kept. |
 | `research` | rewrite | "Delegate the reading" mandate → read locally by default. |
-| `retro` | rewrite | Per-step checks folded; redaction rule kept. |
-| `setup` | rewrite | Per-step checks folded; write-after-confirmation kept. |
-| `show-me` | rewrite | Per-step checks folded. |
-| `start` | rewrite | Per-step checks folded; plan-only boundary kept. |
+| `retro` | rewrite | Per-step `Verify:` checks removed, rules kept as step text; redaction rule kept. |
+| `setup` | rewrite | Per-step `Verify:` checks removed, rules kept as step text; write-after-confirmation kept. |
+| `show-me` | rewrite | Per-step `Verify:` checks removed; their rules kept as step text. |
+| `start` | rewrite | Per-step `Verify:` checks removed, rules kept as step text; plan-only boundary kept. |
 | `sunzi` | keep | No per-step ritual. |
 | `task-to-pr` | keep | Approval-gated delivery procedure. |
-| `tdd` | rewrite | Per-step checks folded; RED-for-the-right-reason rule kept; order kept. |
+| `tdd` | rewrite | Per-step `Verify:` checks removed, rules kept as step text; RED-for-the-right-reason rule kept; order kept. |
 | `teach` | keep | No per-step ritual. |
-| `test-changes` | rewrite | Per-step checks folded; unmapped-path rule kept. |
+| `test-changes` | rewrite | Per-step `Verify:` checks removed, rules kept as step text; unmapped-path rule kept. |
 | `to-questionnaire` | keep | No per-step ritual. |
-| `to-spec` | rewrite | Per-step checks folded; publication approval kept. |
-| `to-tickets` | rewrite | Per-step checks folded; publication approval kept. |
-| `triage` | rewrite | Per-step checks folded; Git approval and AI disclaimer kept. |
+| `to-spec` | rewrite | Per-step `Verify:` checks removed, rules kept as step text; publication approval kept. |
+| `to-tickets` | rewrite | Per-step `Verify:` checks removed, rules kept as step text; publication approval kept. |
+| `triage` | rewrite | Per-step `Verify:` checks removed, rules kept as step text; Git approval and AI disclaimer kept. |
 | `uninstall` | keep | Destructive, approval-gated. |
-| `wait-what` | rewrite | Per-step checks folded. |
-| `wayfinder` | rewrite | Per-step checks folded; claim-approval rule kept. |
+| `wait-what` | rewrite | Per-step `Verify:` checks removed; their rules kept as step text. |
+| `wayfinder` | rewrite | Per-step `Verify:` checks removed, rules kept as step text; claim-approval rule kept. |
 | `wizard` | keep | Secret handling and consequential-stage gates. |
 | `write-skills` | keep | No per-step ritual. |
+
+## Left as is
+
+- **Step lists were not rewritten into goal + why + done prose.** Most of these skills are real sequences (inspect → decide → write → check, RED → GREEN, approval → effect), and many step sentences are pinned by contract tests that caught paraphrase regressions in 7.3.0. Removing the per-step checks and the agent pipelines was the larger, measurable change. Facet-style skills that could become prose next: `wait-what`, `show-me`, `guide-me`, `retro`, `start`.
+- **No version bump.** Removing 20 agent types breaks anyone who calls `spk:planner` and the like directly (none found locally). Whether that ships as 8.0.0 is the owner's call; the change sits under `## Unreleased` in the CHANGELOG.
+- **Thai native sources** (`skills/<bucket>/`) were already prose without per-step `Verify:` clauses, except the pstack imports `correct` and `no-prose`. Only the `deploy` "final verifier node" sentence changed there.
 
 ## Dependencies checked, so nothing breaks silently
 
@@ -125,7 +131,7 @@ Counts across 73 items (21 agents + 52 skills): **kept 24 · merged 15 · remove
 - **Codex payload:** never shipped agents. Only `load-project` changed there (regenerated).
 - **Old installs:** `uninstall` reads the legacy project `.spk/manifest.json`, so a project installed with the old roster still removes its old agent files.
 - **Pinned upstream text:** `UPSTREAM.md` files are hash-pinned and untouched. Some still describe parallel sub-agents (two review axes, design-it-twice); those are real parallel work.
-- **Advisory scorer:** `npm run quality:skills` (Uber rubric, not part of `verify:release`) rewards a verifying command on every step, which is the pattern this change removes. Its mean drops from 89.9 to 85.0 (fully passing 32 → 9). The 7.3.0 ablation is the reason to trust behavior over this score.
+- **Advisory scorer:** `npm run quality:skills` (Uber rubric, not part of `verify:release`) rewards a verifying command on every step, which is the pattern this change removes. Its mean drops from 89.9 to 85.4 (fully passing 32 → 10). The 7.3.0 ablation is the reason to trust behavior over this score.
 
 ## Evidence
 

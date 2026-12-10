@@ -153,13 +153,13 @@ Follow repository-scoped domain-reading instructions and `docs/agents/domain.md`
 
 ## Workflow
 
-1. **Inspect existing policy**: Read repository instructions, docs/agents/, domain files, tracker conventions, and monorepo signals.
-2. **Resolve the tracker**: Present Section A with a recommendation grounded in the selected remote and collect the actual tracker workflow.
-3. **Resolve triage vocabulary**: Run Section B only when triage is installed, asking its exact default-label question before collecting overrides.
-4. **Resolve domain layout**: Apply single-context by default and offer multi-context only for an evidenced monorepo while preserving the canonical glossary.
-5. **Resolve artifact routing**: Apply split-zone defaults while preserving existing policy and leaving unevidenced customer delivery unconfigured.
+1. **Inspect existing policy**: Read repository instructions, docs/agents/, domain files, tracker conventions, and monorepo signals. Inspect git remotes and existing paths to find tracker candidates, existing policy, and whether triage is installed.
+2. **Resolve the tracker**: Present Section A with a recommendation grounded in the selected remote and collect the actual tracker workflow. Default PR/MR triage to off.
+3. **Resolve triage vocabulary**: Run Section B only when triage is installed, asking its exact default-label question before collecting overrides. Map all five roles to agreed label strings, or omit both triage outputs.
+4. **Resolve domain layout**: Apply single-context by default and offer multi-context only for an evidenced monorepo while preserving the canonical glossary. Match existing domain-reading instructions and any confirmed layout.
+5. **Resolve artifact routing**: Apply split-zone defaults while preserving existing policy and leaving unevidenced customer delivery unconfigured. Name one canonical destination per artifact and keep promotion, visibility, and retention boundaries.
 6. **Confirm the exact draft**: Show the complete Agent skills block and configuration drafts for user edits before writing. Do not write until the user confirms the displayed payload.
-7. **Write confirmed configuration**: Update the chosen instruction file in place and write only the confirmed docs using the linked seed templates.
+7. **Write confirmed configuration**: Update the chosen instruction file in place and write only the confirmed docs using the linked seed templates. Write one Agent skills block, preserve surrounding edits, and include triage outputs only when Section B ran.
 8. **Check consumer links**: Inspect the written configuration before reporting which skills consume it.
 
 ## Done when

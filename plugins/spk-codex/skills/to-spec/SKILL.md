@@ -21,13 +21,13 @@ Keep working without user input while the requested outcome remains inside curre
 
 ## Workflow
 
-1. **Recover agreed requirements**: synthesize the conversation, supplied artifacts, and prototype decisions without starting another interview.
-2. **Ground the domain**: inspect repository instructions, relevant code, glossary, ADRs, and the spec template in [UPSTREAM.md](UPSTREAM.md).
-3. **Choose the canonical destination**: read the project's artifact and tracker policies when present.
-4. **Define acceptance seams**: prefer the highest existing public seam that can prove the user-visible behavior, with as few seams as practical.
-5. **Write the local spec**: use the linked template's Problem Statement, Solution, User Stories, Implementation Decisions, Testing Decisions, Out of Scope, and Further Notes sections.
-6. **Check decision durability**: describe modules and contracts without implementation paths or code, except a trimmed prototype snippet that preserves a decision more precisely than prose.
-7. **Verify the draft**: run a fresh read of the actual draft with `cat <draft-path>` and compare it against the requirement ledger.
+1. **Recover agreed requirements**: synthesize the conversation, supplied artifacts, and prototype decisions without starting another interview. Keep a requirement ledger that separates explicit decisions, reversible assumptions, and unresolved scope questions.
+2. **Ground the domain**: inspect repository instructions, relevant code, glossary, ADRs, and the spec template in [UPSTREAM.md](UPSTREAM.md). Mark each capability existing or new from inspected code; no decision may contradict an applicable ADR.
+3. **Choose the canonical destination**: read the project's artifact and tracker policies when present. Use `docs/agents/artifacts.md` and `docs/agents/issue-tracker.md`, or their recorded absence, to pick one destination and any publication boundary.
+4. **Define acceptance seams**: prefer the highest existing public seam that can prove the user-visible behavior, with as few seams as practical. Point to prior-art tests or propose a missing seam explicitly.
+5. **Write the local spec**: use the linked template's Problem Statement, Solution, User Stories, Implementation Decisions, Testing Decisions, Out of Scope, and Further Notes sections. Cover normal, error, and boundary behavior with testable stories the evidence supports.
+6. **Check decision durability**: describe modules and contracts without implementation paths or code, except a trimmed prototype snippet that preserves a decision more precisely than prose. Every ledger requirement appears in the draft or is explicitly out of scope; never present assumptions as user decisions.
+7. **Verify the draft**: run a fresh read of the actual draft with `cat <draft-path>` and compare it against the requirement ledger. Name unresolved decisions rather than guessing them.
 8. **Promote within authority**: prepare the exact canonical target, body, and any configured label before an authorized promotion. Without publication approval, report the local draft and the pending action.
 
 ## Artifact Destination

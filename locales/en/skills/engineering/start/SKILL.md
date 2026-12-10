@@ -35,10 +35,10 @@ Before describing a workflow's behavior or recommending that a step be skipped, 
 ## Workflow
 
 1. **Identify the outcome**: Read the request and repository instructions to separate inspectable facts from user-owned decisions.
-2. **Select one workflow**: Choose one canonical skill using the outcome map, asking one material question only when intent is unclear.
-3. **Read the execution contract**: Read the selected skill's actual `SKILL.md` before describing its behavior or skipping a phase.
+2. **Select one workflow**: Choose one canonical skill using the outcome map, asking one material question only when intent is unclear. Name one existing skill, not a roster.
+3. **Read the execution contract**: Read the selected skill's actual `SKILL.md` before describing its behavior or skipping a phase. Check its declared effects, approval mode, and completion checks against the requested result.
 4. **State the authority boundary**: Describe the selected effect using the effect vocabulary below without expanding the request. A plan-only request stays plan-only.
-5. **Apply invocation rules**: Present the command and stop for a manual-only skill, using the declared `ask-me` handoff exception when applicable.
+5. **Apply invocation rules**: Present the command and stop for a manual-only skill, using the declared `ask-me` handoff exception when applicable. Confirm the selected frontmatter and the invocation rules below permit the handoff.
 6. **Carry authorized work through**: Run the selected workflow through its verified outcome, including relevant checks and repair of failures caused by the change.
 7. **Return the useful result**: Report the observed result with concise evidence, material risks, and any remaining next action.
 

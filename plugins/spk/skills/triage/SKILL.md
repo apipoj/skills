@@ -29,13 +29,13 @@ The existing SPK `CONTEXT.md` default applies only when no glossary exists.
 
 ## Workflow
 
-1. **Resolve the request surface**: read repository instructions, tracker configuration, role mappings, and [UPSTREAM.md](UPSTREAM.md).
-2. **Recover the discussion**: read the full body, comments, labels, author, dates, prior triage notes, and attached PR diff.
-3. **Check redundancy and rejection**: search code by domain concept and inspect existing `.out-of-scope/` records using the domain documents above.
+1. **Resolve the request surface**: read repository instructions, tracker configuration, role mappings, and [UPSTREAM.md](UPSTREAM.md). Use the explicit repository or tracker selector, and include external PRs only when configured.
+2. **Recover the discussion**: read the full body, comments, labels, author, dates, prior triage notes, and attached PR diff. List answered questions and remaining gaps, and assign exactly one category and one state role, or pause on a role conflict.
+3. **Check redundancy and rejection**: search code by domain concept and inspect existing `.out-of-scope/` records using the domain documents above. Record the searched concepts and code locations and any matching rejection reason; a prior rejection is not a new maintainer decision.
 4. **Verify the claim**: reproduce a reported bug or run the relevant PR checks in an authorized isolated checkout before asking for more detail. Checkout setup still requires Git approval.
-5. **Recommend a disposition**: propose the category and state with code evidence, respecting maintainer overrides without inventing support for them.
-6. **Resolve only consequential gaps**: use the `asking` and `domain-modeling` disciplines for unresolved behavior or terminology, preserving the project's canonical glossary convention.
-7. **Draft the handoff**: prepare the appropriate brief, needs-info notes, or closure explanation using [AGENT-BRIEF.md](AGENT-BRIEF.md) and [OUT-OF-SCOPE.md](OUT-OF-SCOPE.md). Include the required AI disclaimer before any tracker publication.
+5. **Recommend a disposition**: propose the category and state with code evidence, respecting maintainer overrides without inventing support for them. Map it to the role table below and flag any unusual transition or single material decision that needs maintainer direction.
+6. **Resolve only consequential gaps**: use the `asking` and `domain-modeling` disciplines for unresolved behavior or terminology, preserving the project's canonical glossary convention. Keep resolved answers, and ask one actionable question with a recommended default when a decision blocks disposition.
+7. **Draft the handoff**: prepare the appropriate brief, needs-info notes, or closure explanation using [AGENT-BRIEF.md](AGENT-BRIEF.md) and [OUT-OF-SCOPE.md](OUT-OF-SCOPE.md). Include the required AI disclaimer before any tracker publication. Include behavioral acceptance criteria or the specific missing evidence, and explicit scope.
 8. **Apply the approved outcome**: execute only the exact labels, comments, assignments, or state changes covered by the approval gate below.
 
 ## Discovery and roles

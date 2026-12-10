@@ -21,9 +21,9 @@ Keep working without user input while the requested outcome remains inside curre
 
 1. **Bound the investigation**: Read the request, repository instructions, `docs/agents/artifacts.md` when present, and [UPSTREAM.md](UPSTREAM.md) to state the question, applicable version/date, and required evidence. Exclude questions the repository or wiki already answers.
 2. **Plan the reading**: Read locally by default. When the reading is long enough to crowd the conversation, you may hand it to a background research agent with the bounded question, primary-source standard, and one canonical draft destination; its report is a lead, not verified evidence.
-3. **Trace primary evidence**: Follow each material claim to official documentation, source code, a specification, or a first-party API rather than relying on a search snippet or secondary summary.
-4. **Resolve evidence conflicts**: Compare conflicting claims against their versions, dates, and stated conditions, separating source facts from inference.
-5. **Write the cited draft**: Save one Markdown document at the Artifact Destination with the answer, claim-level citations, limitations, and any decision the evidence supports.
+3. **Trace primary evidence**: Follow each material claim to official documentation, source code, a specification, or a first-party API rather than relying on a search snippet or secondary summary. Keep a source ledger with the owning source URL, inspected section, applicable version/date, and supported claim.
+4. **Resolve evidence conflicts**: Compare conflicting claims against their versions, dates, and stated conditions, separating source facts from inference. Resolve each conflict with a directly inspected source, or keep it as an explicit uncertainty with its effect on the answer.
+5. **Write the cited draft**: Save one Markdown document at the Artifact Destination with the answer, claim-level citations, limitations, and any decision the evidence supports. Put a source beside every material factual claim, and do not duplicate the research body in the wiki.
 6. **Audit the result**: Inspect the finished document and each citation target in this turn before reporting findings, including any delegated work.
 
 ## Artifact Destination

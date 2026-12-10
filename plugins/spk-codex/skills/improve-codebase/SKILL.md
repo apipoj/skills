@@ -30,13 +30,13 @@ The existing SPK `CONTEXT.md` default applies only when no glossary exists.
 
 ## Workflow
 
-1. **Choose the scan area**: Read repository instructions, the domain documents above, and [UPSTREAM.md](UPSTREAM.md), using the named pain point or recent change hotspots.
-2. **Map architectural friction**: Use [codebase-design](../codebase-design/SKILL.md) vocabulary to trace callers, modules, and tests in the chosen area, using an authorized read-only explorer or a separate inspection pass.
-3. **Test the deepening case**: Apply the deletion test and dependency categories in [DEEPENING.md](../codebase-design/DEEPENING.md) to reject abstractions that merely relocate complexity.
-4. **Rank supported candidates**: Assess leverage, locality, testability, and relevant ADR constraints without inventing an interface yet.
-5. **Render the report**: Follow [HTML-REPORT.md](HTML-REPORT.md) to write a fresh architecture-review HTML file under the OS temporary directory.
+1. **Choose the scan area**: Read repository instructions, the domain documents above, and [UPSTREAM.md](UPSTREAM.md), using the named pain point or recent change hotspots. Base the paths on `git log --oneline --name-only -30` or on the user's explicit scope.
+2. **Map architectural friction**: Use [codebase-design](../codebase-design/SKILL.md) vocabulary to trace callers, modules, and tests in the chosen area, using an authorized read-only explorer or a separate inspection pass. Cite actual files that show scattered knowledge, a shallow interface, leakage across a seam, or tests reaching into implementation.
+3. **Test the deepening case**: Apply the deletion test and dependency categories in [DEEPENING.md](../codebase-design/DEEPENING.md) to reject abstractions that merely relocate complexity. Name the complexity repeated across callers, where behavior would concentrate, and how tests would cross the new interface.
+4. **Rank supported candidates**: Assess leverage, locality, testability, and relevant ADR constraints without inventing an interface yet. Rate each candidate Strong, Worth exploring, or Speculative with source evidence; when it conflicts with an ADR, explain why the observed friction warrants revisiting it.
+5. **Render the report**: Follow [HTML-REPORT.md](HTML-REPORT.md) to write a fresh architecture-review HTML file under the OS temporary directory. Include files, problem, solution, benefits, a before/after visual, dependency category, recommendation strength, and a top recommendation.
 6. **Inspect the artifact**: Open the report when local tools allow, checking the candidate cards and diagrams rather than assuming a successful write means a readable report.
-7. **Explore the selected candidate**: Present the report with one recommended candidate and use [asking](../asking/SKILL.md) to explore only the candidate the user selects.
+7. **Explore the selected candidate**: Present the report with one recommended candidate and use [asking](../asking/SKILL.md) to explore only the candidate the user selects. Record constraints, dependencies, seam contents, and surviving tests; an unselected report ends with the choice pending rather than an invented decision.
 
 Use the project's domain nouns alongside module, interface, implementation, depth, seam, adapter, leverage, and locality. A small interface hiding substantial behavior is the goal; file count or implementation line count is not a depth metric.
 

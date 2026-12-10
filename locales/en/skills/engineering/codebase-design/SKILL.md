@@ -29,10 +29,10 @@ The existing SPK `CONTEXT.md` default applies only when no glossary exists.
 ## Workflow
 
 1. **Frame the module**: Read repository instructions, the domain documents above, and [UPSTREAM.md](UPSTREAM.md) to identify the chosen module, its callers, and relevant ADR constraints.
-2. **Inventory the interface**: List everything callers must know, including ordering, invariants, errors, configuration, and performance assumptions rather than only method signatures.
-3. **Apply the deletion test**: Assess depth by how much behavior a small interface makes available, not by implementation size or file count.
+2. **Inventory the interface**: List everything callers must know, including ordering, invariants, errors, configuration, and performance assumptions rather than only method signatures. Use representative call sites to show which implementation facts leak to callers.
+3. **Apply the deletion test**: Assess depth by how much behavior a small interface makes available, not by implementation size or file count. Show where complexity would reappear across callers if the module vanished, and remove pass-through indirection that hides nothing.
 4. **Place justified seams**: Classify dependencies with [DEEPENING.md](DEEPENING.md), keeping private test seams internal and injecting dependencies where behavior actually varies. Each port needs two justified adapters, usually production and test; otherwise defer it as a hypothetical seam.
-5. **Compare distinct interfaces**: For requested alternatives, follow [DESIGN-IT-TWICE.md](DESIGN-IT-TWICE.md) with authorized parallel reviewers when available, or separate design passes otherwise.
+5. **Compare distinct interfaces**: For requested alternatives, follow [DESIGN-IT-TWICE.md](DESIGN-IT-TWICE.md) with authorized parallel reviewers when available, or separate design passes otherwise. Give each candidate caller usage, hidden complexity, dependency strategy, invariants, error behavior, and trade-offs in depth, leverage, locality, and seam placement.
 6. **Define the test surface**: Map required behavior to checks crossing the same interface as callers, accepting dependencies and returning explicit results where that clarifies the contract. Replace redundant shallow tests only after equivalent interface coverage is proven during authorized implementation.
 7. **Deliver the scoped design**: Recommend an interface with exact affected paths, caller migration implications, and a concrete proving command for any requested implementation.
 

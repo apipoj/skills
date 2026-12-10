@@ -24,11 +24,11 @@ This is a read-only review of the selected session, not a code-correctness revie
 ## Workflow
 
 1. **Bound the session**: Read the identified session or default to the current conversation using only supplied or authorized logs and relevant repository evidence. Redact credentials and personal data, and do not search unrelated private history.
-2. **Inspect existing support**: Read actual steering files, navigation pointers, coding standards, tool usage, check commands, pre-commit wiring, and CI configuration before proposing additions.
-3. **Trace environmental causes**: Connect observed mistakes or delays to navigation, checks, standards, oversized steering files, tool economy, ineffective instructions, or missing information access.
-4. **Choose the intervention**: Classify fixed syntactic mistakes as deterministic check opportunities using existing lint/types/tests/CI, reserving standards for judgment calls and navigation pointers for detailed existing references.
-5. **Specify validation**: Read the actual check command before recommending it and run a check only when it is known not to write project files.
-6. **Rank supported recommendations**: Present a short set ordered by consequence and observed repetition, with the failure addressed, existing coverage, and remaining uncertainty.
+2. **Inspect existing support**: Read actual steering files, navigation pointers, coding standards, tool usage, check commands, pre-commit wiring, and CI configuration before proposing additions. Treat an existing but unwired or broken check as a repair candidate rather than reinventing it.
+3. **Trace environmental causes**: Connect observed mistakes or delays to navigation, checks, standards, oversized steering files, tool economy, ineffective instructions, or missing information access. Cite an incident and a file or transcript location for each candidate, label inferred causes, and make no claims about unseen runs.
+4. **Choose the intervention**: Classify fixed syntactic mistakes as deterministic check opportunities using existing lint/types/tests/CI, reserving standards for judgment calls and navigation pointers for detailed existing references. State the smallest change and why current coverage failed or why check wiring is absent.
+5. **Specify validation**: Read the actual check command before recommending it and run a check only when it is known not to write project files. Give an exact command or observable outcome, and never claim a recommendation is implemented.
+6. **Rank supported recommendations**: Present a short set ordered by consequence and observed repetition, with the failure addressed, existing coverage, and remaining uncertainty. If nothing is supported, say so without manufacturing lessons or writing files.
 
 Use only supplied or authorized session logs and relevant repository evidence. Redact credentials and personal data; do not search unrelated private history. Do not manufacture lessons or write files to make the retrospective look productive.
 

@@ -36,11 +36,11 @@ For a comment-focused review, trace each claimed constraint to its caller, spec,
 
 1. **Pin the review scope**: Use the user's paths or comparison ref, defaulting an unspecified diff review to tracked and untracked changes; for a branch comparison, resolve the ref before using the merge-base diff.
 
-2. **Establish the standards**: Locate applicable repository instructions, CODING_STANDARDS.md, and CONTRIBUTING.md, giving documented conventions priority over maintainability heuristics.
+2. **Establish the standards**: Locate applicable repository instructions, CODING_STANDARDS.md, and CONTRIBUTING.md, giving documented conventions priority over maintainability heuristics. Each standards finding cites an inspected rule or is labeled a judgment call with its concrete change cost.
 
-3. **Map the requirements**: Compare the supplied or discoverable spec against missing, unintended, and incorrectly implemented behavior, using [REVIEW-LENSES.md](REVIEW-LENSES.md) for complex reviews.
+3. **Map the requirements**: Compare the supplied or discoverable spec against missing, unintended, and incorrectly implemented behavior, using [REVIEW-LENSES.md](REVIEW-LENSES.md) for complex reviews. Each requirements finding points to a source requirement, or the report states that no spec was available.
 
-4. **Trace candidate defects**: Inspect the changed logic and its callers for correctness, security, tests, and documentation risks proportional to the change.
+4. **Trace candidate defects**: Inspect the changed logic and its callers for correctness, security, tests, and documentation risks proportional to the change. Each candidate needs a file/line, a reachable triggering condition, and a concrete consequence, not a style preference.
 
 5. **Validate the findings**: Check candidates against actual callers, contracts, and existing tests before recommending a fix, executing checks only when known not to write project files.
 

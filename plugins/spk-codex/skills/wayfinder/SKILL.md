@@ -33,20 +33,20 @@ Choose **Chart** for a loose idea or **Resolve** for an existing map URL or iden
 
 ### Chart the map
 
-1. **Name the destination**: Use `asking` and `domain-modeling` to establish what this effort must decide and the boundary beyond which work is out of scope.
-2. **Survey the frontier**: Explore decisions breadth-first, distinguishing precise questions from in-scope fog that cannot yet be phrased and work beyond the destination. If the route is already clear within one session, explain that no map is needed and return the next decision.
-3. **Establish the map**: Create the canonical `wayfinder:map` issue with the upstream sections within approved authority, or return its reviewable draft.
-4. **Create decision tickets**: Create child issues only within current authority, assigning each a `wayfinder:research`, `wayfinder:prototype`, `wayfinder:asking`, or `wayfinder:task` label; otherwise return their reviewable drafts.
-5. **Wire dependencies**: After identifiers exist, add cross-references and native blocking relationships, using a body convention only if the tracker lacks native blocking.
-6. **Dispatch research**: Assign eligible research tickets to background agents using `research`, with findings and context pointers on disposable research branches only when their Git effects are approved.
+1. **Name the destination**: Use `asking` and `domain-modeling` to establish what this effort must decide and the boundary beyond which work is out of scope. State a concrete end condition, and record the relevant skills and standing preferences in Notes.
+2. **Survey the frontier**: Explore decisions breadth-first, distinguishing precise questions from in-scope fog that cannot yet be phrased and work beyond the destination. If the route is already clear within one session, explain that no map is needed and return the next decision. Give each proposed ticket one session-sized question.
+3. **Establish the map**: Create the canonical `wayfinder:map` issue with the upstream sections within approved authority, or return its reviewable draft. Decisions so far starts empty, Not yet specified holds only unformulated in-scope questions, and Out of scope records excluded work.
+4. **Create decision tickets**: Create child issues only within current authority, assigning each a `wayfinder:research`, `wayfinder:prototype`, `wayfinder:asking`, or `wayfinder:task` label; otherwise return their reviewable drafts. Each child has a real identifier, an existing parent map, and a Question; unapproved writes stay visibly pending.
+5. **Wire dependencies**: After identifiers exist, add cross-references and native blocking relationships, using a body convention only if the tracker lacks native blocking. The frontier query returns exactly the open, unblocked, unclaimed children.
+6. **Dispatch research**: Assign eligible research tickets to background agents using `research`, with findings and context pointers on disposable research branches only when their Git effects are approved. Each brief names its ticket, question, artifact, and authority limits; charting hand-resolves no HITL ticket and ends with the map and frontier.
 
 ### Resolve one decision
 
 1. **Orient to the map**: Load its Destination, Notes, Decisions so far, and frontier without preloading every child body.
 2. **Claim the next ticket**: Take the user-named eligible ticket or first frontier ticket and assign it to the developer driving the map, within approved tracker authority. Without approval, return the claim draft and the resumable next action.
-3. **Resolve by type**: Read the type label and Notes, using `research` for external facts, `prototype` for a concrete HITL reaction, or `asking` plus `domain-modeling` for conversation; a task only performs authorized prerequisites that unblock a decision.
-4. **Record the resolution**: Within approved authority, post the answer as a resolution comment, close the ticket, and add only a linked title and one-line gist to Decisions so far.
-5. **Advance the frontier**: Draft or create newly specifiable questions before wiring their real identifiers, removing the corresponding graduated fog from Not yet specified.
+3. **Resolve by type**: Read the type label and Notes, using `research` for external facts, `prototype` for a concrete HITL reaction, or `asking` plus `domain-modeling` for conversation; a task only performs authorized prerequisites that unblock a decision. Resolve one non-research ticket at a time, with linked evidence or the live human decision its type requires.
+4. **Record the resolution**: Within approved authority, post the answer as a resolution comment, close the ticket, and add only a linked title and one-line gist to Decisions so far. Keep detailed rationale in the ticket.
+5. **Advance the frontier**: Draft or create newly specifiable questions before wiring their real identifiers, removing the corresponding graduated fog from Not yet specified. Each question lives in one ticket, and the refreshed frontier excludes blocked or claimed children.
 6. **Reconcile scope and hand off**: Update invalidated tickets within authority, closing those beyond the destination with a linked reason in Out of scope rather than Decisions so far.
 
 ## Focus

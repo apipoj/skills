@@ -33,13 +33,13 @@ Inspect design guidance, relevant routes/components, current screenshots/URLs, a
 
 ## Design Shotgun Loop
 
-1. **Ground the screen**: Read `DESIGN.md`, target routes/components, current screenshots/URLs, and prior approvals to identify the audience, task, and constraints.
-2. **Separate the concepts**: Define three default directions with different product emphasis, layout, typography, palette, and density.
-3. **Build disposable variants**: Create self-contained HTML mockups with the same realistic content and important edge states inside the artifact directory; use images if suitable tooling exists.
+1. **Ground the screen**: Read `DESIGN.md`, target routes/components, current screenshots/URLs, and prior approvals to identify the audience, task, and constraints. Record the screen, inspected inputs, realistic content, important edge states, and assumptions in the artifact `README.md`.
+2. **Separate the concepts**: Define three default directions with different product emphasis, layout, typography, palette, and density. Give each direction a distinct stance on all five dimensions in a `README.md` comparison matrix.
+3. **Build disposable variants**: Create self-contained HTML mockups with the same realistic content and important edge states inside the artifact directory; use images if suitable tooling exists. `variant-a.html`, `variant-b.html`, and `variant-c.html` (or equivalent images) open independently, with no production source edits.
 4. **Inspect visual quality**: Apply every Anti-Convergence Rule and Anti-Slop Gate to each variant, using browser/vision QA when available and fixing scores below 3. Score Philosophy / Hierarchy / Execution / Specificity / Restraint / Variety 1–5; each needs at least 3, backed by screenshots or an explicit visual-QA gap.
-5. **Present the comparison**: Build `board.html` with the variants side-by-side, their scores, concrete trade-offs, and one recommended direction.
-6. **Collect the decision**: Offer choose A/B/C, remix, regenerate, or approve for implementation through a structured choice prompt when available.
-7. **Record the approved direction**: Write `approved.json` in the documented shape only after confirmation, and return its path to the implementation workflow.
+5. **Present the comparison**: Build `board.html` with the variants side-by-side, their scores, concrete trade-offs, and one recommended direction. `board.html` links working variants and shows the same content across options.
+6. **Collect the decision**: Offer choose A/B/C, remix, regenerate, or approve for implementation through a structured choice prompt when available. Distinguish a preference or requested revision from explicit approval of a named direction.
+7. **Record the approved direction**: Write `approved.json` in the documented shape only after confirmation, and return its path to the implementation workflow. Write it only for a confirmed direction, with its variant, feedback, implementation notes, timestamp, and branch.
 
 ## Anti-Convergence Rules
 

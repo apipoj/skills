@@ -26,7 +26,7 @@ Run this workflow directly in the current conversation.
 
 1. **Resolve the packaged planner**: Locate the installed plugin root from host metadata or SPK_PLUGIN_ROOT, PLUGIN_ROOT, or legacy CLAUDE_PLUGIN_ROOT, rather than selecting a same-named repository script.
 
-2. **Collect the changed scope**: Use explicit user paths or the repository's tracked and untracked changes, requiring explicit paths outside a git worktree.
+2. **Collect the changed scope**: Use explicit user paths or the repository's tracked and untracked changes, requiring explicit paths outside a git worktree. Account for every input, including paths that cannot be mapped confidently.
 
 3. **Generate the test plan**: Invoke `node <plugin-root>/scripts/scoped-tests.cjs -- <path>...` with the project as current working directory.
 
@@ -34,7 +34,7 @@ Run this workflow directly in the current conversation.
 
 5. **Run the selected tests**: Execute the returned command and args as an argv array through a process API or tool that preserves argument boundaries, never as a concatenated shell string.
 
-6. **Resolve broader coverage**: Run the returned full command when repository policy, a release gate, or uncertain mapping requires it; otherwise retain the bounded focused result and its coverage limits.
+6. **Resolve broader coverage**: Run the returned full command when repository policy, a release gate, or uncertain mapping requires it; otherwise retain the bounded focused result and its coverage limits. Record the full-suite status, and keep any separately required release command distinct from the helper's full test command.
 
 7. **Report the evidence**: Return spk.evidence/v1 with every changed path, selected test input, unmapped path, runner, mode, command/argv, exit status, full-suite status, risks, and next action.
 
