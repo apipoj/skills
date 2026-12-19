@@ -21,7 +21,7 @@
 
 ## Shipping
 
-- Work on a branch and open a pull request against `main`. Do not push or force-push to `main`, because every agent and CI run builds on that history. Server-side branch protection on `main` is the real guard; the local hook below only catches honest mistakes.
+- Work on a branch and open a pull request against `main`. Do not push or force-push to `main`, because every agent and CI run builds on that history. Branch protection on `main` on GitHub (pull request required, verify checks required, force pushes and deletions blocked, enforced for admins) is what stops a force push or a direct write; the local hook below only checks the `gh` target repository.
 - This repo is a fork of `mattpocock/skills`, so `gh` can resolve to the parent repository. Pass `--repo apipoj/skills` (or set `GH_REPO=apipoj/skills`) on every GitHub write; the hook rejects writes without it, because a stray PR or comment would land on someone else's public repo. For `gh api`, which has no `--repo` flag, use an endpoint under `repos/apipoj/skills/`, or `repos/{owner}/{repo}/` with `GH_REPO=apipoj/skills`.
 - Every PR states `Risk: low|high, because ...`, so the reviewer knows which tier applies.
 - The tiers below are a policy for this repository's maintainer and the agents the maintainer runs on this repository. They do not change what the shipped skills may do: `task-to-pr` and the other workflows still stop at ready for human merge, and their approvals never cover a merge.
@@ -30,8 +30,8 @@
 
 ## Repo hooks (`.claude/settings.json`)
 
-- SessionStart, `.claude/hooks/gh-default-repo.cjs`: sets this clone's `gh` default repository to `apipoj/skills` (the git config that `gh repo set-default` writes, without the network call). It picks the remote whose fetch URL is exactly `github.com/apipoj/skills`, writes only the clone's local config, changes nothing when no remote matches, keeps the old selection if the write fails, and never fails the session.
-- PreToolUse on Bash, `.claude/hooks/gh-target.cjs`: rejects a `gh` command that is not known to be read-only unless it targets `apipoj/skills`, rejects any literal target in another repository, and rejects a force push that can reach `main` or `master` (including `--mirror`, wildcard, matching and empty-source refspecs). Malformed input and hook errors block the call.
+- SessionStart, `.claude/hooks/gh-default-repo.cjs`: sets this clone's `gh` default repository to `apipoj/skills` (the git config that `gh repo set-default` writes, without the network call). It picks the remote whose fetch URL is exactly `github.com/apipoj/skills`, writes only the clone's local config, changes nothing when no remote matches, and never fails the session. When the effective config (includes applied) still selects another remote afterwards, it prints that `gh` may still resolve to `mattpocock/skills` and that every `gh` write needs `--repo apipoj/skills`.
+- PreToolUse on Bash, `.claude/hooks/gh-target.cjs`: rejects a `gh` command that is not known to be read-only unless it targets `apipoj/skills`, and rejects any literal target in another repository. It does not check `git push`; branch protection on `main` does. Malformed input and hook errors block the call.
 - The hook covers Bash tool calls in Claude Code only. It does not see Codex or other agents, scripts that call `gh` or `git` from a file, aliases and functions, variables used as command names, or unquoted heredoc bodies. It does not track `GH_REPO` set inside a subshell or before a command substitution, so pass `--repo apipoj/skills` inline in those forms. It stops honest mistakes, not a determined bypass.
 
 ## Conventions

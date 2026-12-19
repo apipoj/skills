@@ -23,17 +23,7 @@ function tmp(prefix) {
 }
 afterAll(() => { for (const dir of tmpDirs) fs.rmSync(dir, { recursive: true, force: true }); });
 
-function makeRepo(branch) {
-  const dir = tmp('gh-target-');
-  execFileSync('git', ['init', '-q', '-b', branch], { cwd: dir });
-  execFileSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@example.invalid', 'commit', '-q', '--allow-empty', '-m', 'init'], { cwd: dir });
-  return dir;
-}
-
-const featureRepo = makeRepo('feature/x');
-const mainRepo = makeRepo('main');
-
-function runHook(command, { cwd = featureRepo, env = cleanEnv, raw } = {}) {
+function runHook(command, { cwd = os.tmpdir(), env = cleanEnv, raw } = {}) {
   const input = raw !== undefined ? raw : JSON.stringify({
     session_id: 'test', cwd, hook_event_name: 'PreToolUse', tool_name: 'Bash',
     tool_input: { command, description: 'test' }, tool_use_id: 'toolu_test',
@@ -199,17 +189,6 @@ describe('gh-target: review of e86ec90', () => {
     expect(runHook("grep x <<<'gh pr comment 1 --body t'").code).toBe(0);
   });
 
-  test('finding 6: remote.<name>.mirror turns a plain push into a mirror push', () => {
-    const repo = makeRepo('feature/m');
-    execFileSync('git', ['config', 'remote.origin.mirror', 'true'], { cwd: repo });
-    expect(blocked('git push origin', { cwd: repo })).toBe(true);
-    expect(blocked('git push', { cwd: repo })).toBe(true);
-    expect(blocked('git push origin feature/m', { cwd: repo })).toBe(true);
-    expect(runHook('git push --dry-run origin', { cwd: repo }).code).toBe(0);
-    expect(blocked('git -c remote.origin.mirror=true push origin')).toBe(true);
-    expect(runHook('git push origin feature/x').code).toBe(0);
-  });
-
   test('minor: read-only attestation operations pass', () => {
     expect(runHook('gh attestation verify artifact.tar.gz --owner apipoj').code).toBe(0);
     expect(runHook('gh attestation download artifact.tar.gz --owner apipoj').code).toBe(0);
@@ -258,54 +237,22 @@ describe('gh-target: shell forms the hook follows (review finding 4)', () => {
   });
 });
 
-describe('gh-target: force pushes that can reach main or master', () => {
-  test.each([
-    'git push --force origin main',
-    'git push -f origin master',
-    'git push --force-with-lease origin main',
-    'git push --force-with-lease=main:abc123 origin main',
-    'git push origin +main',
-    'git push origin +HEAD:refs/heads/main',
-    'git push -fu origin feature/x:main',
-    'git -C . push --force origin main',
-    'git push --force --all origin',
-    'git push origin :main',
-    'git push origin --delete main',
-    // review finding 3
-    'git push --mirror origin',
-    'git push origin +:',
-    "git push origin '+refs/heads/*:refs/heads/*'",
-    'git -c remote.origin.push=HEAD:refs/heads/main push --force-with-lease origin',
-  ])('rejects %s', command => {
-    const { code, stderr } = runHook(command);
-    expect(code).toBe(2);
-    expect(stderr).toMatch(/push your own branch and open a pull request/);
+describe('gh-target: review of a665ef6', () => {
+  test('a here-string after --body-file - is comment input, not a target', () => {
+    expect(runHook('gh pr comment 36 --repo apipoj/skills --body-file - <<< "https://github.com/mattpocock/skills/pull/1630"')).toEqual({ code: 0, stderr: '' });
+    expect(blocked('gh pr comment 36 --body-file - <<< "text"')).toBe(true);
   });
 
-  test('rejects a bare force push while main is checked out', () => {
-    expect(blocked('git push --force', { cwd: mainRepo })).toBe(true);
-    expect(blocked('git push --force-with-lease origin HEAD', { cwd: mainRepo })).toBe(true);
+  test(':owner and :repo placeholders expand like the brace spelling', () => {
+    expect(runHook('GH_REPO=apipoj/skills gh api repos/:owner/:repo/issues/1/comments -f body=test')).toEqual({ code: 0, stderr: '' });
+    expect(blocked('gh api repos/:owner/:repo/issues/1/comments -f body=test')).toBe(true);
+    expect(blocked('GH_REPO=apipoj/skills gh api repos/mattpocock/:repo/issues/1/comments -f body=test')).toBe(true);
   });
 
-  test('rejects a bare force push when the remote has a configured push refspec', () => {
-    const repo = makeRepo('feature/y');
-    execFileSync('git', ['config', 'remote.origin.push', 'HEAD:refs/heads/main'], { cwd: repo });
-    expect(blocked('git push --force-with-lease origin', { cwd: repo })).toBe(true);
-  });
-
-  test.each([
-    'git push --force-with-lease origin feature/x',
-    'git push --force-with-lease',
-    'git push -f origin HEAD',
-    'git push --force-with-lease origin HEAD:feature/x',
-    'git push origin main',
-    'git push -u origin feature/x',
-    'git push origin feature/x:main',
-    // review finding 6: a dry run changes nothing
-    'git push --dry-run --force origin main',
-    'git push -nf origin main',
-  ])('allows %s from a feature branch', command => {
-    expect(runHook(command)).toEqual({ code: 0, stderr: '' });
+  test('git pushes are left to branch protection on GitHub', () => {
+    for (const command of ['git push --force origin main', 'git push --mirror origin', 'git -c push.default=current push --force-with-lease origin']) {
+      expect([command, runHook(command).code]).toEqual([command, 0]);
+    }
   });
 });
 
@@ -454,6 +401,16 @@ describe('gh-default-repo: SessionStart makes apipoj/skills the gh default', () 
     fs.writeFileSync(path.join(locked, '.git', 'config.lock'), '');
     expect(run(locked).status).toBe(0);
     expect(resolved(locked)).toBe('remote.upstream.gh-resolved base');
+  });
+
+  test('warns instead of claiming success when an included config keeps another marker', () => {
+    const dir = forkClone();
+    fs.writeFileSync(path.join(dir, '.git', 'extra.conf'), '[remote "upstream"]\n\tgh-resolved = base\n');
+    gitIn(dir, 'config', '--local', 'include.path', 'extra.conf');
+    const result = run(dir);
+    expect(result.status).toBe(0);
+    expect(result.stdout).toBe('gh may still resolve to mattpocock/skills in this clone; pass --repo apipoj/skills on every gh write.\n');
+    expect(run(dir).stdout).toMatch(/gh may still resolve to mattpocock\/skills/);
   });
 
   test('leaves clones without an apipoj/skills remote alone and never fails the session', () => {

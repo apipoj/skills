@@ -9,7 +9,8 @@
 // writes (`remote.<name>.gh-resolved = base` on the matching remote, removed
 // from the others), without the network call gh makes. It is idempotent,
 // works offline, writes only the verified project's local config, and never
-// fails the session: every error exits 0 and leaves the old selection alone.
+// fails the session: every error exits 0. If the effective config still
+// selects another remote afterwards, it prints a warning instead of success.
 
 const { execFileSync } = require('child_process');
 
@@ -56,7 +57,26 @@ function values(root, key) {
   return out ? out.split('\n') : [];
 }
 
-// Returns a one-line note when it changed something, null otherwise.
+const WARNING = `gh may still resolve to mattpocock/skills in this clone; pass --repo ${REPO} on every gh write.`;
+
+// Effective gh-resolved markers per remote, as gh reads them (includes applied).
+function effectiveMarkers(root) {
+  const out = tryGit(root, ['config', '--get-regexp', '^remote\\..*\\.gh-resolved$']);
+  const markers = new Map();
+  for (const line of (out || '').split('\n').filter(Boolean)) {
+    const m = /^remote\.(.+)\.gh-resolved\s*(.*)$/.exec(line);
+    if (m) markers.set(m[1], [...(markers.get(m[1]) || []), m[2]]);
+  }
+  return markers;
+}
+
+function verified(root, target) {
+  const markers = effectiveMarkers(root);
+  const mine = markers.get(target) || [];
+  return mine.length > 0 && mine.every(v => v === 'base') && [...markers.keys()].every(name => name === target);
+}
+
+// Returns a one-line note when it changed something or could not finish, null otherwise.
 function setDefault(cwd) {
   const root = tryGit(cwd, ['rev-parse', '--show-toplevel']);
   if (!root) return null;
@@ -69,16 +89,18 @@ function setDefault(cwd) {
 
   const current = remotes.map(r => ({ ...r, values: values(root, `remote.${r.name}.gh-resolved`) }));
   const clean = current.every(r => (r.name === target ? r.values.length === 1 && r.values[0] === 'base' : r.values.length === 0));
-  if (clean) return null;
+  if (clean) return verified(root, target) ? null : WARNING;
 
   // Install the new selection first; if that fails, the old one stays.
   try {
     git(root, ['config', '--local', '--replace-all', `remote.${target}.gh-resolved`, 'base']);
-  } catch { return null; }
+  } catch { return WARNING; }
   const previous = current.find(r => r.name !== target && r.values.length);
   for (const r of current) {
     if (r.name !== target && r.values.length) tryGit(root, ['config', '--local', '--unset-all', `remote.${r.name}.gh-resolved`]);
   }
+  // Report success only when the effective config (includes applied) agrees.
+  if (!verified(root, target)) return WARNING;
   const was = previous ? ` (was ${previous.repo || previous.name})` : '';
   return `gh default repository set to ${REPO} via remote "${target}"${was}.`;
 }

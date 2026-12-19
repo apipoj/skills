@@ -2,19 +2,16 @@
 'use strict';
 
 // PreToolUse hook for the Bash tool (registered in .claude/settings.json).
-// It stops honest agent mistakes, not a determined bypass:
-//   - a gh command that is not known to be read-only must name apipoj/skills
-//     (this repo is a fork, so gh can resolve to mattpocock/skills);
-//   - a force push that can reach main or master is rejected.
+// It stops honest agent mistakes, not a determined bypass: a gh command that
+// is not known to be read-only must name apipoj/skills (this repo is a fork,
+// so gh can resolve to mattpocock/skills). It does not check git pushes;
+// branch protection on main on GitHub stops force pushes and direct writes.
 // Exit 2 with a message on stderr blocks the call; exit 0 lets it through.
 // Malformed input and internal errors also exit 2 (fail closed).
-// Server-side branch protection on main is the real guard for pushes.
 
 const path = require('path');
-const { execFileSync } = require('child_process');
 
 const REPO = 'apipoj/skills';
-const PROTECTED = new Set(['main', 'master']);
 const MAX_INPUT_BYTES = 1024 * 1024;
 const READ_TIMEOUT_MS = 3000;
 
@@ -22,7 +19,6 @@ const REPO_MESSAGE = `add --repo ${REPO} (this repo is a fork of mattpocock/skil
 const OTHER_REPO_MESSAGE = `this command names a repository other than ${REPO}; target ${REPO} explicitly (this repo is a fork of mattpocock/skills)`;
 const API_MESSAGE = `gh api writes must use an endpoint under repos/${REPO}/, or repos/{owner}/{repo}/ with GH_REPO=${REPO} (this repo is a fork of mattpocock/skills; gh api has no --repo flag)`;
 const GRAPHQL_MESSAGE = `a GraphQL mutation or --input payload needs GH_REPO=${REPO} and must not name another owner (this repo is a fork of mattpocock/skills)`;
-const FORCE_MESSAGE = 'force push that can reach main/master is blocked: push your own branch and open a pull request (gh pr create --repo apipoj/skills --base main)';
 
 // gh subcommands known to be read-only or local. Everything else is treated
 // as a write and needs an apipoj/skills target. '*' means the whole group.
@@ -91,7 +87,11 @@ function splitCommands(line) {
   let depth = 0;
   let commandDepth = 0;
   const heredocs = [];
-  const endWord = () => { if (inWord) words.push(word); word = ''; inWord = false; };
+  let dropNextWord = false;
+  const endWord = () => {
+    if (inWord) { if (dropNextWord) dropNextWord = false; else words.push(word); }
+    word = ''; inWord = false;
+  };
   const endCommand = () => {
     endWord();
     if (words.length) commands.push({ words, depth: commandDepth });
@@ -127,8 +127,8 @@ function splitCommands(line) {
     } else if (c === '`') {
       i = takeSubstitution(i + 1, '`', '`'); word += '``'; inWord = true;
     } else if (c === '<' && line[i + 1] === '<' && line[i + 2] === '<') {
-      // Here-string (<<<): an operator, not a heredoc.
-      endWord(); i += 2;
+      // Here-string (<<<): an operator, not a heredoc; its operand is stdin data.
+      endWord(); i += 2; dropNextWord = true;
     } else if (c === '<' && line[i + 1] === '<') {
       // Heredoc: remember the delimiter and skip the body at the next newline.
       endWord();
@@ -266,11 +266,13 @@ function checkGhApi(args, env) {
   }
   const ghRepoOurs = isOurRepo(env.get('GH_REPO') || '');
   const rawEndpoint = (positional[0] || '').replace(/^https?:\/\/[^/]+\//, '').replace(/^\/+/, '').split('?')[0];
-  // gh fills {owner} and {repo} independently from GH_REPO or the default
+  // gh fills {owner}/:owner and {repo}/:repo independently from GH_REPO or the default
   // repository; only GH_REPO=apipoj/skills is known here.
-  const placeholders = /\{(owner|repo)\}/.test(rawEndpoint);
+  const placeholders = /\{(owner|repo)\}|(^|\/):(owner|repo)(?=\/|$)/.test(rawEndpoint);
   const [ownerPart, repoPart] = REPO.split('/');
-  const endpoint = rawEndpoint.replace(/\{owner\}/g, ownerPart).replace(/\{repo\}/g, repoPart);
+  const endpoint = rawEndpoint
+    .replace(/\{owner\}|(?<=^|\/):owner(?=\/|$)/g, ownerPart)
+    .replace(/\{repo\}|(?<=^|\/):repo(?=\/|$)/g, repoPart);
 
   if (endpoint === 'graphql') {
     const text = fieldValues.join('\n');
@@ -290,90 +292,6 @@ function checkGhApi(args, env) {
   const name = m[2];
   if (!isOurRepo(`${owner}/${name}`)) return OTHER_REPO_MESSAGE;
   if (placeholders && !ghRepoOurs) return API_MESSAGE;
-  return null;
-}
-
-// ---------------------------------------------------------------------------
-// git push
-
-function git(cwd, args) {
-  try {
-    return execFileSync('git', args, { cwd, encoding: 'utf8', timeout: 2000, stdio: ['ignore', 'pipe', 'ignore'] }).trim();
-  } catch { return null; }
-}
-
-function checkGitPush(args, cwd) {
-  let i = 0;
-  let configuredPush = false;
-  let configuredMirror = false;
-  while (i < args.length && args[i].startsWith('-')) {
-    const a = args[i];
-    if (a === '-C') { cwd = path.resolve(cwd, args[i + 1] || '.'); i += 2; continue; }
-    if (a === '-c') {
-      const setting = args[i + 1] || '';
-      if (/^remote\..*\.push=|^push\.default=/i.test(setting)) configuredPush = true;
-      if (/^remote\..*\.mirror(=(true|yes|on|1))?$/i.test(setting)) configuredMirror = true;
-      i += 2; continue;
-    }
-    if (['--git-dir', '--work-tree', '--namespace', '--exec-path', '--config-env'].includes(a)) { i += 2; continue; }
-    i++;
-  }
-  if (args[i] !== 'push') return null;
-  const rest = args.slice(i + 1);
-  let force = false;
-  let mirror = false;
-  let everything = false;
-  let dryRun = false;
-  let del = false;
-  const positional = [];
-  for (let j = 0; j < rest.length; j++) {
-    const a = rest[j];
-    if (a === '--') { positional.push(...rest.slice(j + 1)); break; }
-    if (a === '--force' || a === '--force-with-lease' || a.startsWith('--force-with-lease=')) { force = true; continue; }
-    if (a === '--mirror') { mirror = true; continue; }
-    if (a === '--all' || a === '--branches') { everything = true; continue; }
-    if (a === '--dry-run') { dryRun = true; continue; }
-    if (a === '--delete') { del = true; continue; }
-    if (/^-[A-Za-z]+$/.test(a)) {
-      if (a.includes('f')) force = true;
-      if (a.includes('n')) dryRun = true;
-      if (a.includes('d')) del = true;
-      if (a.includes('o')) j++; // -o <push-option>
-      continue;
-    }
-    if (['--repo', '--receive-pack', '--exec', '--push-option'].includes(a)) { j++; continue; }
-    if (a.startsWith('-')) continue;
-    positional.push(a);
-  }
-  if (dryRun) return null;
-  if (mirror) return FORCE_MESSAGE;
-  const remote = positional[0] || 'origin';
-  const refspecs = positional.slice(1);
-  // remote.<name>.mirror makes a plain push a mirror push (force + delete).
-  if (configuredMirror || (git(cwd, ['config', '--bool', `remote.${remote}.mirror`]) || '') === 'true') return FORCE_MESSAGE;
-  if (del) return refspecs.some(r => PROTECTED.has(r.replace(/^refs\/heads\//, ''))) ? FORCE_MESSAGE : null;
-  const forced = refspecs.filter(r => force || r.startsWith('+'));
-  // Deleting main with an empty source (`:main`) is just as destructive.
-  for (const r of refspecs) if (/^:/.test(r) && PROTECTED.has(r.slice(1).replace(/^refs\/heads\//, ''))) return FORCE_MESSAGE;
-  if (!force && !forced.length) return null;
-  if (everything) return FORCE_MESSAGE;
-  if (!refspecs.length) {
-    // Destination comes from config; resolve the cheap case, reject the rest.
-    if (configuredPush) return FORCE_MESSAGE;
-    if (git(cwd, ['config', '--get-all', `remote.${remote}.push`])) return FORCE_MESSAGE;
-    if ((git(cwd, ['config', 'push.default']) || '') === 'matching') return FORCE_MESSAGE;
-    forced.push('HEAD');
-  }
-  for (const spec of forced) {
-    const body = spec.replace(/^\+/, '');
-    const colon = body.indexOf(':');
-    const src = colon === -1 ? body : body.slice(0, colon);
-    let dst = colon === -1 ? body : body.slice(colon + 1);
-    if (dst === '' || src === '' || body.includes('*')) return FORCE_MESSAGE; // matching, deletion or wildcard
-    dst = dst.replace(/^refs\/heads\//, '');
-    if (dst === 'HEAD' || dst === '@') dst = git(cwd, ['rev-parse', '--abbrev-ref', 'HEAD']) || 'HEAD';
-    if (PROTECTED.has(dst) || dst === 'HEAD') return FORCE_MESSAGE;
-  }
   return null;
 }
 
@@ -412,12 +330,12 @@ function programName(word) {
   return path.basename(word).toLowerCase().replace(/\.(exe|cmd|bat)$/, '');
 }
 
-function checkCommandLine(line, cwd, baseEnv, depth = 0) {
+function checkCommandLine(line, baseEnv, depth = 0) {
   if (depth > 4) return null;
   const env = new Map(baseEnv);
   const { commands, substitutions } = splitCommands(line);
   for (const inner of substitutions) {
-    const problem = checkCommandLine(inner, cwd, env, depth + 1);
+    const problem = checkCommandLine(inner, env, depth + 1);
     if (problem) return problem;
   }
   for (const { words: raw, depth: subshell } of commands) {
@@ -440,12 +358,11 @@ function checkCommandLine(line, cwd, baseEnv, depth = 0) {
     const program = programName(words[0]);
     let problem = null;
     if (program === 'gh') problem = checkGh(words.slice(1), local);
-    else if (program === 'git') problem = checkGitPush(words.slice(1), cwd);
     else if (SHELLS.has(program)) {
       const at = words.findIndex((w, k) => k > 0 && /^-[A-Za-z]*c[A-Za-z]*$/.test(w));
-      if (at !== -1 && words[at + 1] !== undefined) problem = checkCommandLine(words[at + 1], cwd, local, depth + 1);
+      if (at !== -1 && words[at + 1] !== undefined) problem = checkCommandLine(words[at + 1], local, depth + 1);
     } else if (program === 'eval') {
-      problem = checkCommandLine(words.slice(1).join(' '), cwd, local, depth + 1);
+      problem = checkCommandLine(words.slice(1).join(' '), local, depth + 1);
     }
     if (problem) return problem;
   }
@@ -461,10 +378,9 @@ function evaluate(payload, processEnv = process.env) {
   if (input === null || typeof input !== 'object' || typeof input.command !== 'string') {
     return 'Bash hook input has no tool_input.command string';
   }
-  const cwd = typeof payload.cwd === 'string' && payload.cwd ? payload.cwd : process.cwd();
   const env = new Map();
   if (typeof processEnv.GH_REPO === 'string') env.set('GH_REPO', processEnv.GH_REPO);
-  return checkCommandLine(input.command, cwd, env);
+  return checkCommandLine(input.command, env);
 }
 
 function fail(message) {
