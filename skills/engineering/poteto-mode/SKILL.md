@@ -29,11 +29,15 @@ reference is ambiguous.
 คำขอที่ชัดให้ implement, fix, update, refactor, test หรือ plan-and-implement ถือเป็น bounded
 workspace authority ถ้าไม่มี plan file ให้สร้าง internal micro-plan แล้วทำต่อ คำขอแบบ plan-only
 หรือสรุปจากการสัมภาษณ์ยังเป็น read-only อ่าน repository instructions ที่เกี่ยวข้อง (เช่น `AGENTS.md`,
-`CLAUDE.md` หรือ `CONTRIBUTING.md`) ก่อนจะถือว่าไม่ได้พูดถึง แล้วตัดสินแต่ละ action แยกกัน
+`CLAUDE.md` หรือ `CONTRIBUTING.md`) ก่อนจะถือว่าไม่ได้พูดถึง ถ้าไม่มี rule ห้าม action นั้น
+คำขอเดียวกันนี้ให้ทำต่อได้
 
-- **Commit** บน branch ที่ไม่ใช่ default branch เว้นแต่ repository rule ห้าม agent commit หรือผู้ใช้ขอให้เก็บไว้ในเครื่อง กรณีนั้นให้ปล่อยการเปลี่ยนแปลงไว้โดยไม่ commit
-- **Push** branch นั้น เว้นแต่ rule ห้าม agent push หรือผู้ใช้ขอ local อย่างเดียว ให้ถือว่าสิ่งที่ push แล้วเผยแพร่ไปแล้ว ปิด PR และลบ branch ได้ แต่คนอื่นอาจ fetch ไปแล้ว
-- **เปิดหรืออัปเดต pull request** ของ branch นั้น เว้นแต่ rule ห้าม agent เปิด PR หรือผู้ใช้ไม่ต้องการ
+- **Commit** การเปลี่ยนแปลงของงานนี้บน branch ที่ไม่ใช่ default branch
+- **Push** branch นั้น ให้ถือว่าสิ่งที่ push แล้วเผยแพร่ไปแล้ว แม้จะลบ branch และ PR ทีหลังก็ตาม
+- **เปิดหรืออัปเดต pull request** ของ branch นั้น เมื่อ task head ที่ตรวจแล้วอยู่บน remote ที่ตั้งใจแล้ว
+
+ถ้าผู้ใช้ขอให้เก็บไว้ในเครื่อง ห้ามทำทั้งสามอย่าง รวมถึงอัปเดต pull request ที่มีอยู่แล้ว ถ้าผู้ใช้ไม่ต้องการ
+pull request ให้ข้ามเฉพาะ pull request
 
 ส่วน merge, deploy, publish, force-push, เขียนลง default branch หรือ protected branch, remote write อื่น
 และ effect ที่ทำลายข้อมูลหรือย้อนกลับไม่ได้ ต้องได้การอนุมัติจากเจ้าของสำหรับ target และ payload ปัจจุบันนั้นก่อน
@@ -57,15 +61,11 @@ workspace authority ถ้าไม่มี plan file ให้สร้าง 
    repository instructions ถ้างานแตะ user-facing UI ให้รัน gate
    [UI Exceptional States](references/ui-exceptional-states.md) และบันทึกผลทุกสถานะ อัปเดต docs เมื่อ
    public behavior, command, API, data หรือ operation เปลี่ยน
-4. **ส่งงานภายใน authority**: ผลที่ต้องได้คือ pull request บน repository และ branch ที่ตั้งใจ ซึ่ง commit
-   ใหม่ทั้งหมดเป็นของงานนี้ แตะเฉพาะ path ของงานนี้ และไม่มี secret ให้ stage path ของงานทีละ path
-   ห้าม stage ทั้งหมด ก่อน push ให้เทียบ commit และ path ที่จะส่งออกจริงกับ remote branch (หรือ base branch
-   ถ้าเป็น branch ใหม่) เพราะ commit เก่าในเครื่องหรือ commit hook อาจเพิ่มสิ่งที่ staged diff ไม่เคยแสดง
-   ถ้าเจอสิ่งที่ไม่ใช่ของงานนี้ให้หยุด push ไป branch ที่ไม่ใช่ default และไม่ protected ด้วย remote และ
-   destination ref ที่ระบุชัดหนึ่งตัว (`git push <remote> HEAD:refs/heads/<branch>`) ห้ามใช้ `git push`
-   เปล่าที่ไปตาม upstream หรือ push-URL config ระบุ repository ชัดในทุก hosting write
-   (`--repo <owner/repo>`) ตรวจ base repository และ head branch ก่อนสร้าง pull request และตรวจจาก URL
-   ที่ได้หลังสร้าง แล้วหยุดก่อน merge
+4. **ส่งงานภายใน authority**: commit เฉพาะการเปลี่ยนแปลงของงานนี้ โดยดูจาก staged patch ไม่ใช่แค่รายชื่อ path
+   เพราะ path เดียวอาจมี hunk ของคนอื่น ก่อน push ทุกครั้ง patch ของ commit ที่จะส่งออกจริงต้องไม่มีของคนอื่นและไม่มี
+   secret และ push ต้องลงบน branch ที่ไม่ใช่ default เพียง branch เดียวของ repository ที่ตั้งใจเท่านั้น โดยไม่ส่ง tag
+   pull request ต้องบอกสิ่งที่เปลี่ยน ความเสี่ยง และหลักฐานการตรวจ แล้วหยุดก่อน merge วิธีทำด้วย Git อยู่ใน playbook
+   [Opening a PR](playbooks/opening-a-pr.md)
 
 ยกระดับเมื่อหลักฐานและความเสี่ยงสมควรเท่านั้น งาน cross-boundary, security, concurrency, migration,
 architecture ที่ยังเห็นต่าง หรือ diff ใหญ่ อาจต้องใช้ `plan`, `codebase-design`, strict `tdd` หรือ
@@ -89,7 +89,7 @@ independent verifier ถ้าผู้ใช้ขอวิธีตรวจ�
 | fix สองครั้งพังที่ check เดียวกัน | ทดสอบ assumption ที่ทั้งสองใช้ร่วมกันก่อนแก้รอบต่อไป |
 | bug ไม่มี regression seam ที่ reliable | เก็บคำสั่ง runtime ที่พังและ output เดิมไว้เป็น RED evidence พิสูจน์ root cause แล้วรันคำสั่งเดิมนั้นบน build ที่แก้แล้ว |
 | tool หรือ dependency ที่ต้องใช้ตรวจหายไป | บันทึกคำสั่งนั้นเป็น NOT_RUN ระบุขั้น setup ที่เล็กที่สุด และยังไม่อ้างว่าส่วนนั้นเสร็จ |
-| commit หรือ path ที่จะส่งออกมีงานที่ไม่ใช่ของงานนี้ | ไม่ push รายงาน commit หรือ path ส่วนเกินแล้วปล่อยให้เจ้าของตัดสิน |
+| สิ่งที่ stage หรือจะส่งออกมีงานที่ไม่ใช่ของงานนี้ หรือมี secret | ไม่ push รายงานสิ่งที่เจอแล้วปล่อยให้เจ้าของตัดสิน |
 | push หรือเปิด PR ไม่ได้ | เก็บ branch กับ commit ไว้ในเครื่อง รายงาน error จริง และระบุ push หรือ PR เป็น next action |
 
 ## Autonomy Profile
@@ -108,4 +108,3 @@ branch, commit และ URL ของ pull request เมื่อมี, risk 
 - Decline review findings outside the assigned unit, list them as follow-ups in the report, and keep the production diff to the smallest complete change.
 - เก็บ temporary และ scratch files ไว้ใน workspace ของตัวเอง และลบทิ้งเมื่อจบงาน
 - ห้ามข้าม failing gate ที่จำเป็น แต่งผล test หรือบอกว่างานเสร็จทั้งที่ยังไม่ได้ตรวจ
-- ห้าม publish secret หรือสิ่งที่งานนี้ไม่ได้ทำ

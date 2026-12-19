@@ -361,10 +361,13 @@ describe('provider-neutral workflow and authority contracts', () => {
   const POTETO_AUTHORITY = {
     en: [
       ['read instructions first', /Read the repository's applicable instructions[\s\S]*before you treat them as silent/],
-      ['commit', /\*\*Commit\*\* on a non-default branch, unless a repository rule forbids agent commits or the user asked to keep the change local/],
-      ['push', /\*\*Push\*\* that branch, unless a rule forbids agent pushes or the user asked for local only/],
-      ['pull request', /\*\*Open or update its pull request\*\*, unless a rule forbids agent pull requests/],
-      ['pushed is published', /Treat pushed content as published/],
+      ['repo rule can forbid', /Unless a rule there forbids the action, the request also lets you/],
+      ['commit', /\*\*Commit\*\* this task's change on a non-default branch/],
+      ['push', /\*\*Push\*\* that branch/],
+      ['pull request needs verified head', /\*\*Open or update its pull request\*\*, once the verified task head is on the intended remote/],
+      ['pushed is published', /Pushed content counts as published/],
+      ['local only skips all three', /When the user asks to keep the change local, do none of the three, including updates to an existing pull request/],
+      ['user pull-request opt-out', /When the user asks for no pull request, skip only the pull request/],
       ['merge', /Merging,/],
       ['deploy', /deploying,/],
       ['publish', /publishing,/],
@@ -374,24 +377,31 @@ describe('provider-neutral workflow and authority contracts', () => {
       ['destructive or irreversible', /any destructive or irreversible effect need the owner's explicit approval/],
       ['exact current target and payload', /approval for the exact current target and payload, unless the repository's instructions grant it/],
       ['revalidation', /Recheck the target and payload immediately before the effect; approval for one revision, environment, or payload does not carry over to another/],
-      ['outgoing commits checked', /compare the exact outgoing commits and paths with the remote branch[\s\S]*stop if anything there is not this task's/],
-      ['explicit push destination', /explicit remote and one explicit destination ref/],
+      ['own staged patch', /commit only this task's own changes, judged by the staged patch rather than the path list/],
+      ['outgoing patches clean', /Before any push, the exact outgoing commit patches contain nothing foreign and no secrets/],
+      ['one destination, no tags', /the push lands on exactly one non-default branch of the one intended repository and sends no tags/],
+      ['pull request content', /The pull request states the change, its risk, and the verification evidence/],
       ['stop before merge', /Stop before merge/],
     ],
     th: [
       ['read instructions first', /อ่าน repository instructions ที่เกี่ยวข้อง[\s\S]*ก่อนจะถือว่าไม่ได้พูดถึง/],
-      ['commit', /\*\*Commit\*\* บน branch ที่ไม่ใช่ default branch เว้นแต่ repository rule ห้าม agent commit หรือผู้ใช้ขอให้เก็บไว้ในเครื่อง/],
-      ['push', /\*\*Push\*\* branch นั้น เว้นแต่ rule ห้าม agent push หรือผู้ใช้ขอ local อย่างเดียว/],
-      ['pull request', /\*\*เปิดหรืออัปเดต pull request\*\*[\s\S]*เว้นแต่ rule ห้าม agent เปิด PR/],
+      ['repo rule can forbid', /ถ้าไม่มี rule ห้าม action นั้น คำขอเดียวกันนี้ให้ทำต่อได้/],
+      ['commit', /\*\*Commit\*\* การเปลี่ยนแปลงของงานนี้บน branch ที่ไม่ใช่ default branch/],
+      ['push', /\*\*Push\*\* branch นั้น/],
+      ['pull request needs verified head', /\*\*เปิดหรืออัปเดต pull request\*\* ของ branch นั้น เมื่อ task head ที่ตรวจแล้วอยู่บน remote ที่ตั้งใจแล้ว/],
       ['pushed is published', /ถือว่าสิ่งที่ push แล้วเผยแพร่ไปแล้ว/],
+      ['local only skips all three', /ถ้าผู้ใช้ขอให้เก็บไว้ในเครื่อง ห้ามทำทั้งสามอย่าง รวมถึงอัปเดต pull request ที่มีอยู่แล้ว/],
+      ['user pull-request opt-out', /ถ้าผู้ใช้ไม่ต้องการ pull request ให้ข้ามเฉพาะ pull request/],
       ['merge, deploy, publish, force-push', /merge, deploy, publish, force-push,/],
       ['default or protected branch', /เขียนลง default branch หรือ protected branch,/],
       ['other remote write', /remote write อื่น/],
       ['destructive or irreversible', /effect ที่ทำลายข้อมูลหรือย้อนกลับไม่ได้/],
       ['exact current target and payload', /ต้องได้การอนุมัติจากเจ้าของสำหรับ target และ payload ปัจจุบันนั้นก่อน เว้นแต่ repository instructions ให้สิทธิ์ไว้แล้ว/],
       ['revalidation', /ตรวจ target และ payload ซ้ำทันทีก่อนทำ การอนุมัติ revision, environment หรือ payload หนึ่ง ใช้กับอีกอันไม่ได้/],
-      ['outgoing commits checked', /เทียบ commit และ path ที่จะส่งออกจริงกับ remote branch[\s\S]*ถ้าเจอสิ่งที่ไม่ใช่ของงานนี้ให้หยุด/],
-      ['explicit push destination', /remote และ destination ref ที่ระบุชัดหนึ่งตัว/],
+      ['own staged patch', /commit เฉพาะการเปลี่ยนแปลงของงานนี้ โดยดูจาก staged patch ไม่ใช่แค่รายชื่อ path/],
+      ['outgoing patches clean', /ก่อน push ทุกครั้ง patch ของ commit ที่จะส่งออกจริงต้องไม่มีของคนอื่นและไม่มี secret/],
+      ['one destination, no tags', /push ต้องลงบน branch ที่ไม่ใช่ default เพียง branch เดียวของ repository ที่ตั้งใจเท่านั้น โดยไม่ส่ง tag/],
+      ['pull request content', /pull request ต้องบอกสิ่งที่เปลี่ยน ความเสี่ยง และหลักฐานการตรวจ/],
       ['stop before merge', /หยุดก่อน merge/],
     ],
   };
@@ -410,8 +420,10 @@ describe('provider-neutral workflow and authority contracts', () => {
       .toEqual(['poteto-mode']);
 
     const mode = flat(CONTRACT.approvalModes.repo_policy);
-    expect(mode).toMatch(/decides each delivery action on its own after the applicable repository instructions have been read/i);
-    expect(mode).toMatch(/commit on a non-default branch unless repository instructions forbid agent commits or the user asked to keep the change local/i);
+    expect(mode).toMatch(/once the applicable repository instructions have been read and do not forbid the action/i);
+    expect(mode).toMatch(/pull-request create\/update once the verified task head is on the intended remote/i);
+    expect(mode).toMatch(/keep the change local means none of the three, including updates to an existing pull request/i);
+    expect(mode).toMatch(/no pull request skips only the pull request/i);
     expect(mode).toMatch(/Pushed content counts as published/i);
     expect(mode).not.toMatch(/undoes/i);
     expect(mode).toMatch(/never authorizes merge, deployment, publishing, force-push, default- or protected-branch writes, other remote writes, or destructive or irreversible effects unless the repository's instructions grant that target/i);
@@ -420,11 +432,13 @@ describe('provider-neutral workflow and authority contracts', () => {
     const guardrails = flat(poteto.guardrails.join(' '));
     expect(guardrails).toMatch(/Never merge, deploy, publish, force-push, write a default or protected branch, perform another remote write, or take a destructive or irreversible effect without the owner's explicit approval for the exact current target and payload/i);
     expect(guardrails).toMatch(/Read the applicable repository instructions before treating them as silent/i);
-    expect(guardrails).toMatch(/means no commit, push, or pull request respectively/i);
+    expect(guardrails).toMatch(/keep the change local skips all three, including updates to an existing pull request/i);
+    expect(guardrails).toMatch(/push only patches checked for foreign content and secrets, to one intended branch with no tags/i);
     const deliver = poteto.workflow.find(step => step.phase === 'deliver').instruction;
-    expect(deliver).toMatch(/Stage task paths explicitly, never everything/);
-    expect(deliver).toMatch(/compare the exact outgoing commits and paths with the remote branch/);
-    expect(deliver).toMatch(/explicit remote and one explicit destination ref/);
+    expect(deliver).toMatch(/judged by the staged patch rather than the path list/);
+    expect(deliver).toMatch(/exact outgoing commit patches contain nothing foreign and no secrets/);
+    expect(deliver).toMatch(/exactly one non-default branch of the one intended repository and sends no tags/);
+    expect(deliver).toMatch(/only once the verified task head is on that remote/);
     expect(deliver).toMatch(/Stop before merge/);
 
     const english = read(path.join(SHARED_SKILLS, 'poteto-mode', 'SKILL.md'));
@@ -433,6 +447,20 @@ describe('provider-neutral workflow and authority contracts', () => {
     expect(missingAuthority(thai, 'th')).toEqual([]);
     expect(flat(english)).not.toMatch(/separate explicit authorization|closing a pull request undoes/i);
     expect(flat(thai)).not.toMatch(/แค่ปิด PR ก็ย้อนได้/);
+  });
+
+  test('poteto-mode keeps the Git delivery mechanics in the opening-a-pr playbook', () => {
+    for (const root of [path.join(SHARED_SKILLS, 'poteto-mode'), path.join(ROOT, CONTRACT_BY_ID.get('poteto-mode').sources.th)]) {
+      const playbook = flat(read(path.join(root, 'playbooks', 'opening-a-pr.md')));
+      expect(playbook).toMatch(/git add -p/);
+      expect(playbook).toMatch(/git diff --cached/);
+      expect(playbook).toMatch(/git log -p --cc/);
+      expect(playbook).toMatch(/git remote get-url --push --all <remote>` must print exactly one URL/);
+      expect(playbook).toMatch(/git push --no-follow-tags <remote> HEAD:refs\/heads\/<branch>/);
+      expect(playbook).toMatch(/git ls-remote <remote> refs\/heads\/<branch>` equals the verified local head/);
+      expect(playbook).toMatch(/keep the change local, make none of these writes, including updates to an existing PR/);
+      expect(playbook).toMatch(/user impact, the change, its risk, the verification evidence actually run, and gaps; a quick patch needs the same content/);
+    }
   });
 
   test('deleting any gated category from poteto-mode authority fails the check', () => {
@@ -447,6 +475,8 @@ describe('provider-neutral workflow and authority contracts', () => {
         ['destructive or irreversible', 'any destructive or irreversible effect'],
         ['revalidation', 'approval for one\nrevision, environment, or payload does not carry over to another.'],
         ['force-push', 'force-pushing,'],
+        ['user pull-request opt-out', 'When the user asks for no pull request, skip only the\npull request.'],
+        ['local only skips all three', 'including updates\nto an existing pull request'],
       ],
       th: [
         ['default or protected branch', 'เขียนลง default branch หรือ protected branch,'],
@@ -454,6 +484,8 @@ describe('provider-neutral workflow and authority contracts', () => {
         ['destructive or irreversible', 'effect ที่ทำลายข้อมูลหรือย้อนกลับไม่ได้'],
         ['merge, deploy, publish, force-push', 'merge, deploy, publish, force-push,'],
         ['exact current target and payload', 'สำหรับ target และ payload ปัจจุบันนั้นก่อน'],
+        ['user pull-request opt-out', 'ถ้าผู้ใช้ไม่ต้องการ\npull request ให้ข้ามเฉพาะ pull request'],
+        ['local only skips all three', 'รวมถึงอัปเดต pull request ที่มีอยู่แล้ว'],
       ],
     };
     for (const [locale, cases] of Object.entries(deletions)) {
