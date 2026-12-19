@@ -75,7 +75,7 @@ Authority allows. The constraints:
 1. **Pin the baseline on the real surface** before editing: reproduce a bug on the surface where it was reported and prove its root cause; capture a refactor's public inputs, outputs, and side effects, which even a quick refactor must show it preserves; name a feature's user action and expected result. For user-facing UI, design the slice with the [UI Exceptional States](references/ui-exceptional-states.md) gate first.
 2. **Change one slice through the existing owner**: make the smallest justified change, trace callers to the code that owns the decision, prefer reuse or removing a path over a new abstraction, and capture a failing regression test first when the bug seam is cheap and reliable.
 3. **Run the required checks**: use the project-local verification skill's check map when present, focused checks while editing, and the regression, type, lint, build, browser, or release gates that blast radius and repository instructions require. For user-facing UI, run the [UI Exceptional States](references/ui-exceptional-states.md) gate and record how each state is handled. Update documentation where public behavior, commands, APIs, data, or operations changed.
-4. **Deliver within authority**: commit only this task's own changes, judged by the staged patch rather than the path list, because a path can hold someone else's hunk. Before any push, the exact outgoing commit patches contain nothing foreign and no secrets, and the push lands on exactly one non-default branch of the one intended repository and sends no tags. The pull request states the change, its risk, and the verification evidence. Stop before merge. The [Opening a PR](playbooks/opening-a-pr.md) playbook has the Git mechanics.
+4. **Deliver within authority**: commit only this task's own changes, judged by the staged patch rather than the path list, because a path can hold someone else's hunk. Before any push, the exact outgoing commit patches contain nothing foreign and no secrets, and the push lands on exactly one non-default branch of the one intended repository and sends no tags. The pull request opens on that repository, named explicitly, and states the change, its risk, and the verification evidence. Stop before merge. Read the [Opening a PR](playbooks/opening-a-pr.md) playbook before the first commit; it has the Git mechanics.
 
 Escalate to `plan`, `codebase-design`, strict `tdd`, or an independent verifier only when
 cross-boundary, security, concurrency, migration, or architecture risk warrants it. Use
@@ -87,7 +87,7 @@ cross-boundary, security, concurrency, migration, or architecture risk warrants 
 - Required checks have fresh commands, full output, and recorded exit statuses; unrun coverage is named.
 - The scoped diff preserves unrelated changes, `git diff --check` passes, and any affected documentation matches observed behavior.
 - For user-facing UI, the [UI Exceptional States](references/ui-exceptional-states.md) receipt covers all five states with none open, and a real screenshot of each changed screen from the running changed build in this turn backs the claim; a description, mock, or test log is not proof, and an unavailable browser is a named gap.
-- The change is committed on a non-default branch and its pull request is open, or the receipt says which repository rule, missing remote, or user request kept it local.
+- The pull request is open, or the receipt names the rule, missing remote, or user request that kept the change local.
 
 ## Recovery
 
@@ -97,7 +97,7 @@ cross-boundary, security, concurrency, migration, or architecture risk warrants 
 | A bug has no reliable regression seam | Keep the original failing runtime command and output as RED evidence, prove the cause, and rerun that exact command on the changed build. |
 | A required verification tool or dependency is missing | Record the exact command as NOT_RUN, name the smallest setup step, and keep that claim open. |
 | Staged or outgoing changes hold work this task did not make, or a secret | Do not push; report what you found and leave it for the owner. |
-| Push or pull-request creation fails | Keep the local branch and commit, report the exact error, and leave the step as the next action. |
+| Push or pull-request creation fails | Keep local work, report the exact error, and leave the step as the next action. |
 | The repair budget is exhausted or the next effect needs the owner's approval | Record the checkpoint below and pause for the decision or approval. |
 
 ## Autonomy Profile
@@ -108,7 +108,7 @@ cross-boundary, security, concurrency, migration, or architecture risk warrants 
 
 Report in plain language: changed artifacts, verification, the branch, commit, and pull
 request URL when they exist, material risks, and what is left for the owner, such as merge
-or deploy. No internal receipt format.
+or deploy.
 
 ## Guardrails
 

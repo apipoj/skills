@@ -380,7 +380,7 @@ describe('provider-neutral workflow and authority contracts', () => {
       ['own staged patch', /commit only this task's own changes, judged by the staged patch rather than the path list/],
       ['outgoing patches clean', /Before any push, the exact outgoing commit patches contain nothing foreign and no secrets/],
       ['one destination, no tags', /the push lands on exactly one non-default branch of the one intended repository and sends no tags/],
-      ['pull request content', /The pull request states the change, its risk, and the verification evidence/],
+      ['pull request content', /The pull request opens on that repository, named explicitly, and states the change, its risk, and the verification evidence/],
       ['stop before merge', /Stop before merge/],
     ],
     th: [
@@ -401,7 +401,7 @@ describe('provider-neutral workflow and authority contracts', () => {
       ['own staged patch', /commit เฉพาะการเปลี่ยนแปลงของงานนี้ โดยดูจาก staged patch ไม่ใช่แค่รายชื่อ path/],
       ['outgoing patches clean', /ก่อน push ทุกครั้ง patch ของ commit ที่จะส่งออกจริงต้องไม่มีของคนอื่นและไม่มี secret/],
       ['one destination, no tags', /push ต้องลงบน branch ที่ไม่ใช่ default เพียง branch เดียวของ repository ที่ตั้งใจเท่านั้น โดยไม่ส่ง tag/],
-      ['pull request content', /pull request ต้องบอกสิ่งที่เปลี่ยน ความเสี่ยง และหลักฐานการตรวจ/],
+      ['pull request content', /pull request ต้องเปิดบน repository นั้นโดยระบุชื่อชัด และบอกสิ่งที่เปลี่ยน ความเสี่ยง และหลักฐานการตรวจ/],
       ['stop before merge', /หยุดก่อน merge/],
     ],
   };

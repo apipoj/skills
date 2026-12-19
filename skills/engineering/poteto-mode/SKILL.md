@@ -64,8 +64,8 @@ pull request ให้ข้ามเฉพาะ pull request
 4. **ส่งงานภายใน authority**: commit เฉพาะการเปลี่ยนแปลงของงานนี้ โดยดูจาก staged patch ไม่ใช่แค่รายชื่อ path
    เพราะ path เดียวอาจมี hunk ของคนอื่น ก่อน push ทุกครั้ง patch ของ commit ที่จะส่งออกจริงต้องไม่มีของคนอื่นและไม่มี
    secret และ push ต้องลงบน branch ที่ไม่ใช่ default เพียง branch เดียวของ repository ที่ตั้งใจเท่านั้น โดยไม่ส่ง tag
-   pull request ต้องบอกสิ่งที่เปลี่ยน ความเสี่ยง และหลักฐานการตรวจ แล้วหยุดก่อน merge วิธีทำด้วย Git อยู่ใน playbook
-   [Opening a PR](playbooks/opening-a-pr.md)
+   pull request ต้องเปิดบน repository นั้นโดยระบุชื่อชัด และบอกสิ่งที่เปลี่ยน ความเสี่ยง และหลักฐานการตรวจ แล้วหยุดก่อน merge
+   อ่าน playbook [Opening a PR](playbooks/opening-a-pr.md) ก่อน commit ครั้งแรก วิธีทำด้วย Git อยู่ในนั้น
 
 ยกระดับเมื่อหลักฐานและความเสี่ยงสมควรเท่านั้น งาน cross-boundary, security, concurrency, migration,
 architecture ที่ยังเห็นต่าง หรือ diff ใหญ่ อาจต้องใช้ `plan`, `codebase-design`, strict `tdd` หรือ
