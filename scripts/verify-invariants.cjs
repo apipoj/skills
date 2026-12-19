@@ -22,7 +22,7 @@ const ROOTS = Object.freeze([
   'docs/upstream', 'docs/engineering', 'docs/productivity',
   'evals/skilllab-scenarios.json', 'scripts', 'schemas',
   'extras/skills/verify-release-invariants',
-  'CLAUDE.md', 'tests/verify-invariants.test.js', 'tests/workflow-authority.test.js',
+  'AGENTS.md', 'CLAUDE.md', 'tests/verify-invariants.test.js', 'tests/workflow-authority.test.js',
 ]);
 const VERSION_SLOTS = Object.freeze([
   ['package.json', ['version']],
