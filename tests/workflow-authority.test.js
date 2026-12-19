@@ -309,6 +309,10 @@ describe('provider-neutral workflow and authority contracts', () => {
     expect(repositoryGuidance).toContain('--repo apipoj/skills');
     expect(repositoryGuidance).toContain('GH_REPO=apipoj/skills');
     expect(flat(repositoryGuidance)).toMatch(/fork of `mattpocock\/skills`.*every GitHub write.*hook rejects/i);
+    // Self-merge under the risk tiers is a maintainer policy; shipped workflows still stop before merge.
+    expect(flat(repositoryGuidance)).toMatch(/do not change what the shipped skills may do.*task-to-pr.*ready for human merge/i);
+    expect(flat(repositoryGuidance)).toMatch(/stops at the first failed step/i);
+    expect(flat(repositoryGuidance)).toMatch(/covers Bash tool calls in Claude Code only/i);
 
     for (const name of ['pr', 'task-to-pr']) {
       const english = read(path.join(SHARED_SKILLS, name, 'SKILL.md'));
