@@ -263,7 +263,7 @@ describe('provider-neutral workflow and authority contracts', () => {
   });
 
   test('the contract defines approval modes and a button-first interaction policy', () => {
-    expect(Object.keys(CONTRACT.approvalModes).sort()).toEqual(['bound_token', 'confirm', 'task_bound']);
+    expect(Object.keys(CONTRACT.approvalModes).sort()).toEqual(['bound_token', 'confirm', 'repo_policy', 'task_bound']);
     expect(CONTRACT.approvalModes.confirm).toMatch(/immediately preceding message/i);
     expect(CONTRACT.approvalModes.bound_token).toMatch(/at least 12 hex characters/i);
     expect(CONTRACT.approvalModes.bound_token).toMatch(/never sufficient/i);
@@ -346,17 +346,49 @@ describe('provider-neutral workflow and authority contracts', () => {
     expect(thai).toContain('## Safety Rules');
   });
 
-  test('English and Thai implementation workflows never imply automatic commits', () => {
-    for (const file of [
-      path.join(SHARED_SKILLS, 'poteto-mode', 'SKILL.md'),
-      path.join(SHARED_SKILLS, 'tdd', 'SKILL.md'),
-      nativeSkillFile('poteto-mode'),
-      nativeSkillFile('tdd'),
-    ]) {
+  test('tdd never implies automatic commits; it keeps separate explicit authorization', () => {
+    for (const file of [path.join(SHARED_SKILLS, 'tdd', 'SKILL.md'), nativeSkillFile('tdd')]) {
       const text = read(file);
       expect(text).toMatch(/separate explicit authorization|separately authorized|แยกต่างหาก/);
       expect(text).not.toMatch(/Commit per coherent cycle|Commit ตาม commit message|ผลิต code ที่ commit แล้ว/);
     }
+  });
+
+  // Owner decision (2026-12-19): poteto-mode may take reversible delivery steps on its own
+  // (commit on a non-default branch, push that branch, open or update a PR) under the
+  // repo_policy approval mode. Everything a closed PR cannot undo stays behind approval.
+  test('poteto-mode delivers to a pull request under repo_policy and still gates irreversible effects', () => {
+    const poteto = CONTRACT_BY_ID.get('poteto-mode');
+    expect(poteto.effectLevel).toBe('external_write');
+    expect(poteto.approvalMode).toBe('repo_policy');
+    expect(poteto.autonomyProfile).toBe('afk_local');
+    for (const name of ['tdd', 'task-to-pr']) {
+      expect(CONTRACT_BY_ID.get(name).approvalMode).not.toBe('repo_policy');
+    }
+    expect(CONTRACT.skills.filter(skill => skill.approvalMode === 'repo_policy').map(skill => skill.id))
+      .toEqual(['poteto-mode']);
+
+    const mode = flat(CONTRACT.approvalModes.repo_policy);
+    expect(mode).toMatch(/commit on a non-default branch, a push of that branch, and pull-request create\/update/i);
+    expect(mode).toMatch(/repository's own instructions allow it or are silent/i);
+    expect(mode).toMatch(/never authorizes merge, deployment, publishing, force-push, default- or protected-branch writes[\s\S]*destructive or irreversible effects unless the repository's instructions grant that target/i);
+
+    const guardrails = flat(poteto.guardrails.join(' '));
+    expect(guardrails).toMatch(/Never merge, deploy, publish, force-push, write a default or protected branch[\s\S]*destructive or irreversible effect without the owner's explicit approval for that target, unless repository instructions grant it/i);
+    expect(guardrails).toMatch(/Obey repository instructions that forbid agent commits, pushes, or pull requests/i);
+    expect(flat(JSON.stringify(poteto.workflow))).toMatch(/Stop before merge/);
+
+    const english = flat(read(path.join(SHARED_SKILLS, 'poteto-mode', 'SKILL.md')));
+    expect(english).toMatch(/commit on a non-default branch, push that branch, and open or update its pull request/i);
+    expect(english).toMatch(/Merging, deploying, publishing, force-pushing, writing to the default or a protected branch[\s\S]*destructive or irreversible effect need the owner's explicit approval for that target unless the repository's instructions grant it/i);
+    expect(english).toMatch(/closing a pull request undoes the first group and nothing undoes the second/i);
+    expect(english).toMatch(/Stop before merge/);
+    expect(english).not.toMatch(/separate explicit authorization/i);
+
+    const thai = flat(read(nativeSkillFile('poteto-mode')));
+    expect(thai).toMatch(/commit บน branch ที่ไม่ใช่ default branch[\s\S]*push branch นั้น[\s\S]*pull request/);
+    expect(thai).toMatch(/merge, deploy, publish, force-push[\s\S]*ต้องได้การอนุมัติจากเจ้าของสำหรับ target นั้นก่อน เว้นแต่ repository instructions ให้สิทธิ์ไว้แล้ว/);
+    expect(thai).toMatch(/หยุดก่อน merge/);
   });
 
   test('the main skill owns approval and any delegated worker never solicits it', () => {
