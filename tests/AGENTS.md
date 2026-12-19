@@ -23,6 +23,7 @@
 - `smoke-test.test.js` — plugin install smoke (CLI integration)
 - `secret-scanner.test.js` / `wiki-secret-scan.test.js` — secret detection logic
 - `hook-output-contract.test.js` — hook output JSON contract
+- `gh-target-hook.test.js` — repo dev hooks in `.claude/hooks/` (gh-target PreToolUse guard and gh-default-repo SessionStart), run as child processes with hook stdin
 
 ## Commands
 - **Run all tests:** `npm test`
