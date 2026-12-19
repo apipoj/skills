@@ -47,15 +47,21 @@ If the user supplies a ticket reference, resolve it through the configured track
 
 Treat a clear explicit implementation, fix, update, refactor, test, or plan-and-implement
 request as bounded workspace authority; if no plan artifact exists,
-build an internal micro-plan instead of stopping. When the repository's instructions allow it or say
-nothing about it, the same request also lets you commit on a non-default branch, push
-that branch, and open or update its pull request. Merging, deploying, publishing,
-force-pushing, writing to the default or a protected branch, any other remote write, and
-any destructive or irreversible effect need the owner's explicit approval for that
-target unless the repository's instructions grant it, because closing a pull request
-undoes the first group and nothing undoes the second. A plan-only request or an
-interview summary stays read-only, and a user who asks to keep the change local gets
-no commit or push.
+build an internal micro-plan instead of stopping. A plan-only request or an interview
+summary stays read-only. Read the repository's applicable instructions (such as
+`AGENTS.md`, `CLAUDE.md`, or `CONTRIBUTING.md`) before you treat them as silent, then
+decide each delivery action on its own:
+
+- **Commit** on a non-default branch, unless a repository rule forbids agent commits or the user asked to keep the change local; then leave the change uncommitted.
+- **Push** that branch, unless a rule forbids agent pushes or the user asked for local only. Treat pushed content as published: the branch and pull request can be closed and deleted, but others may already have fetched it.
+- **Open or update its pull request**, unless a rule forbids agent pull requests or the user asked for none.
+
+Merging, deploying, publishing, force-pushing, writing to the default or a protected
+branch, any other remote write, and any destructive or irreversible effect need the
+owner's explicit approval for the exact current target and payload, unless the
+repository's instructions grant it, because they change what other people run or rely
+on. Recheck the target and payload immediately before the effect; approval for one
+revision, environment, or payload does not carry over to another.
 
 ## Workflow
 
@@ -63,10 +69,10 @@ The outcome is the requested change working on the real surface (the actual CLI,
 endpoint, UI or artifact), proven on the changed build, and delivered as a reviewable
 pull request when Authority allows it. These steps carry the constraints:
 
-1. **Pin the baseline on the real surface** before editing: reproduce a bug on the surface where it was reported and prove its root cause; capture a refactor's public inputs, outputs, and side effects; name a feature's user action and expected result. For user-facing UI, design the slice with the [UI Exceptional States](references/ui-exceptional-states.md) gate first.
+1. **Pin the baseline on the real surface** before editing: reproduce a bug on the surface where it was reported and prove its root cause; capture a refactor's public inputs, outputs, and side effects, which even a quick refactor must show it preserves; name a feature's user action and expected result. For user-facing UI, design the slice with the [UI Exceptional States](references/ui-exceptional-states.md) gate first.
 2. **Change one slice through the existing owner**: make the smallest justified change, trace callers to the code that owns the decision, prefer reuse or removing a path over a new abstraction, and capture a failing regression test first when the bug seam is cheap and reliable.
 3. **Run the required checks**: use the project-local verification skill's check map when present, focused checks while editing, and the regression, type, lint, build, browser, or release gates that blast radius and repository instructions require. For user-facing UI, run the [UI Exceptional States](references/ui-exceptional-states.md) gate and record how each state is handled. Update documentation where public behavior, commands, APIs, data, or operations changed.
-4. **Deliver within authority**: stage only this task's files, commit on a non-default branch (create one if you are on the default branch), push that branch, and open or update its pull request with the change, its risk, and the evidence. Pass the repository explicitly on every hosting write (for example `--repo <owner/repo>`) so a fork never resolves to its parent. Stop before merge.
+4. **Deliver within authority**: the outcome is a pull request on the intended repository and branch whose new commits are exactly this task's commits, touching only this task's paths, with no secrets. Stage the task's paths by name, never everything. Before pushing, compare the exact outgoing commits and paths with the remote branch (or the base branch when the branch is new), because an earlier local commit or a commit hook can add content the staged diff never showed; stop if anything there is not this task's. Push to a non-default, unprotected branch with an explicit remote and one explicit destination ref (`git push <remote> HEAD:refs/heads/<branch>`), not a bare `git push` that follows upstream or push-URL config. Pass the repository explicitly on every hosting write (`--repo <owner/repo>`), and confirm the base repository and head branch before creating the pull request and from its returned URL after. Stop before merge.
 
 For cross-boundary design, security, concurrency, migrations, contested architecture,
 or a large diff, use `plan`, `codebase-design`, strict `tdd`, or an independent
@@ -90,6 +96,7 @@ If reusable verification is requested and no project-local verifier exists, use
 | Two fixes fail the same check | Read the Attack the Premise guidance via the principle index, state their shared assumption, and test an observation that separates a competing explanation before another edit. |
 | A bug has no reliable regression seam | Preserve the original failing runtime command and output as RED evidence, prove the cause, and exercise that exact command on the changed build. |
 | A required verification tool or dependency is missing | Record the exact command as NOT_RUN and identify the smallest authorized setup step; keep the corresponding completion claim open. |
+| Outgoing commits or paths include work this task did not make | Do not push; report the extra commits or paths and leave them for the owner. |
 | Push or pull-request creation fails (no remote, no access, rejected) | Keep the local branch and commit, report the exact error, and leave the push or pull request as the next action. |
 | The repair budget is exhausted or the next effect needs the owner's approval | Record phase, assumptions, evidence, attempts, and a resumable next action; pause for the material decision or exact approval rather than broadening scope. |
 
@@ -109,7 +116,7 @@ for the owner, such as merge or deploy. Do not make the user read an internal re
 - Decline review findings outside the assigned unit, list them as follow-ups in the report, and keep the production diff to the smallest complete change.
 - Keep temporary and scratch files inside your own workspace and remove them at the end of the task.
 - Never skip a required failing gate, invent test results, or describe unverified work as done.
-- Check the staged diff for secrets before every commit and push; never publish a secret.
+- Never publish a secret or content this task did not make.
 
 ## Upstream Discipline
 

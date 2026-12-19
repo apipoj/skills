@@ -1,6 +1,6 @@
 # Poteto-mode playbooks
 
-Select by the requested outcome. For a quick patch, use the short path in the parent skill. A playbook describes how to work within existing authority. For delivery or cleanup, prepare the evidence here and use the applicable approval workflow for the exact write target and payload.
+Select by the requested outcome. For a quick patch, use the short path in the parent skill. A playbook describes how to work within existing authority. Committing on a non-default branch, pushing it and opening its PR follow the parent skill's Authority section; cleanup and every other write need approval for the exact current target and payload.
 
 ## Development
 

@@ -356,39 +356,112 @@ describe('provider-neutral workflow and authority contracts', () => {
 
   // Owner decision (2026-12-19): poteto-mode may take reversible delivery steps on its own
   // (commit on a non-default branch, push that branch, open or update a PR) under the
-  // repo_policy approval mode. Everything a closed PR cannot undo stays behind approval.
+  // repo_policy approval mode. Every effect others run or rely on stays behind approval for
+  // the exact current target and payload.
+  const POTETO_AUTHORITY = {
+    en: [
+      ['read instructions first', /Read the repository's applicable instructions[\s\S]*before you treat them as silent/],
+      ['commit', /\*\*Commit\*\* on a non-default branch, unless a repository rule forbids agent commits or the user asked to keep the change local/],
+      ['push', /\*\*Push\*\* that branch, unless a rule forbids agent pushes or the user asked for local only/],
+      ['pull request', /\*\*Open or update its pull request\*\*, unless a rule forbids agent pull requests/],
+      ['pushed is published', /Treat pushed content as published/],
+      ['merge', /Merging,/],
+      ['deploy', /deploying,/],
+      ['publish', /publishing,/],
+      ['force-push', /force-pushing,/],
+      ['default or protected branch', /writing to the default or a protected branch,/],
+      ['other remote write', /any other remote write,/],
+      ['destructive or irreversible', /any destructive or irreversible effect need the owner's explicit approval/],
+      ['exact current target and payload', /approval for the exact current target and payload, unless the repository's instructions grant it/],
+      ['revalidation', /Recheck the target and payload immediately before the effect; approval for one revision, environment, or payload does not carry over to another/],
+      ['outgoing commits checked', /compare the exact outgoing commits and paths with the remote branch[\s\S]*stop if anything there is not this task's/],
+      ['explicit push destination', /explicit remote and one explicit destination ref/],
+      ['stop before merge', /Stop before merge/],
+    ],
+    th: [
+      ['read instructions first', /อ่าน repository instructions ที่เกี่ยวข้อง[\s\S]*ก่อนจะถือว่าไม่ได้พูดถึง/],
+      ['commit', /\*\*Commit\*\* บน branch ที่ไม่ใช่ default branch เว้นแต่ repository rule ห้าม agent commit หรือผู้ใช้ขอให้เก็บไว้ในเครื่อง/],
+      ['push', /\*\*Push\*\* branch นั้น เว้นแต่ rule ห้าม agent push หรือผู้ใช้ขอ local อย่างเดียว/],
+      ['pull request', /\*\*เปิดหรืออัปเดต pull request\*\*[\s\S]*เว้นแต่ rule ห้าม agent เปิด PR/],
+      ['pushed is published', /ถือว่าสิ่งที่ push แล้วเผยแพร่ไปแล้ว/],
+      ['merge, deploy, publish, force-push', /merge, deploy, publish, force-push,/],
+      ['default or protected branch', /เขียนลง default branch หรือ protected branch,/],
+      ['other remote write', /remote write อื่น/],
+      ['destructive or irreversible', /effect ที่ทำลายข้อมูลหรือย้อนกลับไม่ได้/],
+      ['exact current target and payload', /ต้องได้การอนุมัติจากเจ้าของสำหรับ target และ payload ปัจจุบันนั้นก่อน เว้นแต่ repository instructions ให้สิทธิ์ไว้แล้ว/],
+      ['revalidation', /ตรวจ target และ payload ซ้ำทันทีก่อนทำ การอนุมัติ revision, environment หรือ payload หนึ่ง ใช้กับอีกอันไม่ได้/],
+      ['outgoing commits checked', /เทียบ commit และ path ที่จะส่งออกจริงกับ remote branch[\s\S]*ถ้าเจอสิ่งที่ไม่ใช่ของงานนี้ให้หยุด/],
+      ['explicit push destination', /remote และ destination ref ที่ระบุชัดหนึ่งตัว/],
+      ['stop before merge', /หยุดก่อน merge/],
+    ],
+  };
+
+  function missingAuthority(text, locale) {
+    const body = flat(text);
+    return POTETO_AUTHORITY[locale].filter(([, pattern]) => !pattern.test(body)).map(([name]) => name);
+  }
+
   test('poteto-mode delivers to a pull request under repo_policy and still gates irreversible effects', () => {
     const poteto = CONTRACT_BY_ID.get('poteto-mode');
     expect(poteto.effectLevel).toBe('external_write');
     expect(poteto.approvalMode).toBe('repo_policy');
     expect(poteto.autonomyProfile).toBe('afk_local');
-    for (const name of ['tdd', 'task-to-pr']) {
-      expect(CONTRACT_BY_ID.get(name).approvalMode).not.toBe('repo_policy');
-    }
     expect(CONTRACT.skills.filter(skill => skill.approvalMode === 'repo_policy').map(skill => skill.id))
       .toEqual(['poteto-mode']);
 
     const mode = flat(CONTRACT.approvalModes.repo_policy);
-    expect(mode).toMatch(/commit on a non-default branch, a push of that branch, and pull-request create\/update/i);
-    expect(mode).toMatch(/repository's own instructions allow it or are silent/i);
-    expect(mode).toMatch(/never authorizes merge, deployment, publishing, force-push, default- or protected-branch writes[\s\S]*destructive or irreversible effects unless the repository's instructions grant that target/i);
+    expect(mode).toMatch(/decides each delivery action on its own after the applicable repository instructions have been read/i);
+    expect(mode).toMatch(/commit on a non-default branch unless repository instructions forbid agent commits or the user asked to keep the change local/i);
+    expect(mode).toMatch(/Pushed content counts as published/i);
+    expect(mode).not.toMatch(/undoes/i);
+    expect(mode).toMatch(/never authorizes merge, deployment, publishing, force-push, default- or protected-branch writes, other remote writes, or destructive or irreversible effects unless the repository's instructions grant that target/i);
+    expect(mode).toMatch(/exact current target and payload, revalidated immediately before the effect/i);
 
     const guardrails = flat(poteto.guardrails.join(' '));
-    expect(guardrails).toMatch(/Never merge, deploy, publish, force-push, write a default or protected branch[\s\S]*destructive or irreversible effect without the owner's explicit approval for that target, unless repository instructions grant it/i);
-    expect(guardrails).toMatch(/Obey repository instructions that forbid agent commits, pushes, or pull requests/i);
-    expect(flat(JSON.stringify(poteto.workflow))).toMatch(/Stop before merge/);
+    expect(guardrails).toMatch(/Never merge, deploy, publish, force-push, write a default or protected branch, perform another remote write, or take a destructive or irreversible effect without the owner's explicit approval for the exact current target and payload/i);
+    expect(guardrails).toMatch(/Read the applicable repository instructions before treating them as silent/i);
+    expect(guardrails).toMatch(/means no commit, push, or pull request respectively/i);
+    const deliver = poteto.workflow.find(step => step.phase === 'deliver').instruction;
+    expect(deliver).toMatch(/Stage task paths explicitly, never everything/);
+    expect(deliver).toMatch(/compare the exact outgoing commits and paths with the remote branch/);
+    expect(deliver).toMatch(/explicit remote and one explicit destination ref/);
+    expect(deliver).toMatch(/Stop before merge/);
 
-    const english = flat(read(path.join(SHARED_SKILLS, 'poteto-mode', 'SKILL.md')));
-    expect(english).toMatch(/commit on a non-default branch, push that branch, and open or update its pull request/i);
-    expect(english).toMatch(/Merging, deploying, publishing, force-pushing, writing to the default or a protected branch[\s\S]*destructive or irreversible effect need the owner's explicit approval for that target unless the repository's instructions grant it/i);
-    expect(english).toMatch(/closing a pull request undoes the first group and nothing undoes the second/i);
-    expect(english).toMatch(/Stop before merge/);
-    expect(english).not.toMatch(/separate explicit authorization/i);
+    const english = read(path.join(SHARED_SKILLS, 'poteto-mode', 'SKILL.md'));
+    const thai = read(nativeSkillFile('poteto-mode'));
+    expect(missingAuthority(english, 'en')).toEqual([]);
+    expect(missingAuthority(thai, 'th')).toEqual([]);
+    expect(flat(english)).not.toMatch(/separate explicit authorization|closing a pull request undoes/i);
+    expect(flat(thai)).not.toMatch(/แค่ปิด PR ก็ย้อนได้/);
+  });
 
-    const thai = flat(read(nativeSkillFile('poteto-mode')));
-    expect(thai).toMatch(/commit บน branch ที่ไม่ใช่ default branch[\s\S]*push branch นั้น[\s\S]*pull request/);
-    expect(thai).toMatch(/merge, deploy, publish, force-push[\s\S]*ต้องได้การอนุมัติจากเจ้าของสำหรับ target นั้นก่อน เว้นแต่ repository instructions ให้สิทธิ์ไว้แล้ว/);
-    expect(thai).toMatch(/หยุดก่อน merge/);
+  test('deleting any gated category from poteto-mode authority fails the check', () => {
+    const sources = {
+      en: read(path.join(SHARED_SKILLS, 'poteto-mode', 'SKILL.md')),
+      th: read(nativeSkillFile('poteto-mode')),
+    };
+    const deletions = {
+      en: [
+        ['other remote write', 'any other remote write,'],
+        ['default or protected branch', 'writing to the default or a protected\nbranch,'],
+        ['destructive or irreversible', 'any destructive or irreversible effect'],
+        ['revalidation', 'approval for one\nrevision, environment, or payload does not carry over to another.'],
+        ['force-push', 'force-pushing,'],
+      ],
+      th: [
+        ['default or protected branch', 'เขียนลง default branch หรือ protected branch,'],
+        ['other remote write', 'remote write อื่น'],
+        ['destructive or irreversible', 'effect ที่ทำลายข้อมูลหรือย้อนกลับไม่ได้'],
+        ['merge, deploy, publish, force-push', 'merge, deploy, publish, force-push,'],
+        ['exact current target and payload', 'สำหรับ target และ payload ปัจจุบันนั้นก่อน'],
+      ],
+    };
+    for (const [locale, cases] of Object.entries(deletions)) {
+      for (const [name, snippet] of cases) {
+        expect(sources[locale]).toContain(snippet);
+        expect(missingAuthority(sources[locale].replace(snippet, ''), locale)).toContain(name);
+      }
+    }
   });
 
   test('the main skill owns approval and any delegated worker never solicits it', () => {
