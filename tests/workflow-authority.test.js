@@ -460,7 +460,8 @@ describe('provider-neutral workflow and authority contracts', () => {
       const playbook = flat(read(path.join(root, 'playbooks', 'opening-a-pr.md')));
       expect(playbook).toMatch(/git add -p/);
       expect(playbook).toMatch(/git diff --cached/);
-      expect(playbook).toMatch(/git log -p -m <sha> --not <branch-sha> <base-sha>/);
+      expect(playbook).toMatch(/git log -p --diff-merges=separate <sha> --not <branch-sha> <base-sha>/);
+      expect(playbook).not.toMatch(/git log -p -m /);
       expect(playbook).not.toMatch(/git log -p --cc/);
       expect(playbook).toMatch(/or if the scan fails/);
       expect(playbook).toMatch(/git remote get-url --push --all <remote>` must print exactly one URL/);
