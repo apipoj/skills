@@ -38,6 +38,7 @@ const READ_ONLY = new Map([
   ['secret', new Set(['list'])],
   ['variable', new Set(['list', 'get'])],
   ['ruleset', new Set(['list', 'view', 'check'])],
+  ['attestation', new Set(['verify', 'download', 'trusted-root', 'inspect'])],
   ['search', '*'], ['status', '*'], ['browse', '*'], ['auth', '*'], ['config', '*'],
   ['alias', '*'], ['completion', '*'], ['help', '*'], ['version', '*'], ['extension', '*'],
   ['gist', '*'], ['gpg-key', '*'], ['ssh-key', '*'], ['org', '*'], ['project', '*'], ['codespace', '*'],
@@ -53,8 +54,11 @@ const GH_VALUE_FLAGS = new Set([
   '--remove-reviewer', '--add-project', '--remove-project', '-c', '--comment', '--reason',
   '--state', '-L', '--limit', '-S', '--search', '--hostname', '--env', '--org',
   '--visibility', '--ref', '--workflow', '--branch', '--user', '--commit', '--event',
-  '--discussion-category', '--tag', '--name', '--key', '--app',
+  '--discussion-category', '--source', '--tag', '--name', '--key', '--app',
 ]);
+
+// gh commands whose positional argument at this index names a destination repository.
+const DESTINATIONS = new Map([['issue transfer', 3], ['repo sync', 2]]);
 
 const SHELLS = new Set(['bash', 'sh', 'zsh', 'dash', 'ksh']);
 const WRAPPERS = new Set(['command', 'time', 'nohup', 'exec', 'builtin', 'xargs', 'nice', 'timeout']);
@@ -122,7 +126,10 @@ function splitCommands(line) {
       i = takeSubstitution(i + 2, '(', ')'); word += '$()'; inWord = true;
     } else if (c === '`') {
       i = takeSubstitution(i + 1, '`', '`'); word += '``'; inWord = true;
-    } else if (c === '<' && line[i + 1] === '<' && line[i + 2] !== '<') {
+    } else if (c === '<' && line[i + 1] === '<' && line[i + 2] === '<') {
+      // Here-string (<<<): an operator, not a heredoc.
+      endWord(); i += 2;
+    } else if (c === '<' && line[i + 1] === '<') {
       // Heredoc: remember the delimiter and skip the body at the next newline.
       endWord();
       let j = i + 2;
@@ -226,6 +233,9 @@ function checkGh(args, env) {
   if (repoFlag !== null && !isOurRepo(repoFlag)) return OTHER_REPO_MESSAGE;
   if (otherUrl) return OTHER_REPO_MESSAGE;
   if (group === 'repo' && positional[2] && positional[2].includes('/') && !isOurRepo(positional[2])) return OTHER_REPO_MESSAGE;
+  // Commands with a separate destination argument: both sides must be ours.
+  const destination = DESTINATIONS.get(`${group} ${sub}`);
+  if (destination !== undefined && positional[destination] && !isOurRepo(positional[destination])) return OTHER_REPO_MESSAGE;
   if (repoFlag !== null || isOurRepo(env.get('GH_REPO') || '')) return null;
   if (group === 'repo' && positional[2] && isOurRepo(positional[2])) return null;
   return REPO_MESSAGE;
@@ -254,12 +264,19 @@ function checkGhApi(args, env) {
     [hit, value] = flagValue(a, ['--header', '-H', '--jq', '-q', '--template', '-t', '--hostname', '--cache', '--preview', '-p']);
     if (hit && value === undefined) i++;
   }
-  const endpoint = (positional[0] || '').replace(/^https?:\/\/[^/]+\//, '').replace(/^\/+/, '').split('?')[0];
   const ghRepoOurs = isOurRepo(env.get('GH_REPO') || '');
+  const rawEndpoint = (positional[0] || '').replace(/^https?:\/\/[^/]+\//, '').replace(/^\/+/, '').split('?')[0];
+  // gh fills {owner} and {repo} independently from GH_REPO or the default
+  // repository; only GH_REPO=apipoj/skills is known here.
+  const placeholders = /\{(owner|repo)\}/.test(rawEndpoint);
+  const [ownerPart, repoPart] = REPO.split('/');
+  const endpoint = rawEndpoint.replace(/\{owner\}/g, ownerPart).replace(/\{repo\}/g, repoPart);
 
   if (endpoint === 'graphql') {
     const text = fieldValues.join('\n');
-    const mutation = /\bmutation\b/i.test(text);
+    // Classify the operation with string literals and comments removed.
+    const code = text.replace(/"""[\s\S]*?"""/g, '""').replace(/"(?:\\.|[^"\\])*"/g, '""').replace(/#[^\n]*/g, '');
+    const mutation = /\bmutation\b/i.test(code);
     if (!mutation && !opaque) return null;
     if (/mattpocock/i.test(text)) return GRAPHQL_MESSAGE;
     return ghRepoOurs ? null : GRAPHQL_MESSAGE;
@@ -271,8 +288,9 @@ function checkGhApi(args, env) {
   if (!m) return API_MESSAGE;
   const owner = m[1];
   const name = m[2];
-  if (owner === '{owner}' || name === '{repo}') return ghRepoOurs ? null : API_MESSAGE;
-  return isOurRepo(`${owner}/${name}`) ? null : OTHER_REPO_MESSAGE;
+  if (!isOurRepo(`${owner}/${name}`)) return OTHER_REPO_MESSAGE;
+  if (placeholders && !ghRepoOurs) return API_MESSAGE;
+  return null;
 }
 
 // ---------------------------------------------------------------------------
@@ -287,10 +305,16 @@ function git(cwd, args) {
 function checkGitPush(args, cwd) {
   let i = 0;
   let configuredPush = false;
+  let configuredMirror = false;
   while (i < args.length && args[i].startsWith('-')) {
     const a = args[i];
     if (a === '-C') { cwd = path.resolve(cwd, args[i + 1] || '.'); i += 2; continue; }
-    if (a === '-c') { if (/^remote\..*\.push=|^push\.default=/i.test(args[i + 1] || '')) configuredPush = true; i += 2; continue; }
+    if (a === '-c') {
+      const setting = args[i + 1] || '';
+      if (/^remote\..*\.push=|^push\.default=/i.test(setting)) configuredPush = true;
+      if (/^remote\..*\.mirror(=(true|yes|on|1))?$/i.test(setting)) configuredMirror = true;
+      i += 2; continue;
+    }
     if (['--git-dir', '--work-tree', '--namespace', '--exec-path', '--config-env'].includes(a)) { i += 2; continue; }
     i++;
   }
@@ -325,6 +349,8 @@ function checkGitPush(args, cwd) {
   if (mirror) return FORCE_MESSAGE;
   const remote = positional[0] || 'origin';
   const refspecs = positional.slice(1);
+  // remote.<name>.mirror makes a plain push a mirror push (force + delete).
+  if (configuredMirror || (git(cwd, ['config', '--bool', `remote.${remote}.mirror`]) || '') === 'true') return FORCE_MESSAGE;
   if (del) return refspecs.some(r => PROTECTED.has(r.replace(/^refs\/heads\//, ''))) ? FORCE_MESSAGE : null;
   const forced = refspecs.filter(r => force || r.startsWith('+'));
   // Deleting main with an empty source (`:main`) is just as destructive.

@@ -30,9 +30,9 @@
 
 ## Repo hooks (`.claude/settings.json`)
 
-- SessionStart, `.claude/hooks/gh-default-repo.cjs`: sets this clone's `gh` default repository to `apipoj/skills` (the git config that `gh repo set-default` writes, without the network call). It changes nothing when no remote points at `apipoj/skills`, and it never fails the session.
+- SessionStart, `.claude/hooks/gh-default-repo.cjs`: sets this clone's `gh` default repository to `apipoj/skills` (the git config that `gh repo set-default` writes, without the network call). It picks the remote whose fetch URL is exactly `github.com/apipoj/skills`, writes only the clone's local config, changes nothing when no remote matches, keeps the old selection if the write fails, and never fails the session.
 - PreToolUse on Bash, `.claude/hooks/gh-target.cjs`: rejects a `gh` command that is not known to be read-only unless it targets `apipoj/skills`, rejects any literal target in another repository, and rejects a force push that can reach `main` or `master` (including `--mirror`, wildcard, matching and empty-source refspecs). Malformed input and hook errors block the call.
-- The hook covers Bash tool calls in Claude Code only. It does not see Codex or other agents, scripts that call `gh` or `git` from a file, aliases and functions, variables used as command names, or unquoted heredoc bodies. It stops honest mistakes, not a determined bypass.
+- The hook covers Bash tool calls in Claude Code only. It does not see Codex or other agents, scripts that call `gh` or `git` from a file, aliases and functions, variables used as command names, or unquoted heredoc bodies. It does not track `GH_REPO` set inside a subshell or before a command substitution, so pass `--repo apipoj/skills` inline in those forms. It stops honest mistakes, not a determined bypass.
 
 ## Conventions
 

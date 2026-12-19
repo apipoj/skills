@@ -170,6 +170,64 @@ describe('gh-target: gh api writes', () => {
   });
 });
 
+describe('gh-target: review of e86ec90', () => {
+  test.each([
+    // finding 4: placeholders are expanded one by one before the path is compared
+    ['GH_REPO=apipoj/skills gh api repos/mattpocock/{repo}/issues/1/comments -f body=test', cleanEnv],
+    ['gh api repos/{owner}/forked/issues/1/comments -f body=test', oursEnv],
+    // finding 4: destination arguments
+    ['gh issue transfer 123 mattpocock/skills --repo apipoj/skills', cleanEnv],
+    ['gh repo sync mattpocock/skills --source apipoj/skills', cleanEnv],
+  ])('rejects other-repo target %s', (command, env) => {
+    const { code, stderr } = runHook(command, { env });
+    expect(code).toBe(2);
+    expect(stderr).toMatch(/other than apipoj\/skills/);
+  });
+
+  test.each([
+    ['gh issue transfer 123 apipoj/skills --repo apipoj/skills', cleanEnv],
+    ['gh repo sync apipoj/skills --source mattpocock/skills', cleanEnv],
+    ['GH_REPO=apipoj/skills gh api repos/{owner}/{repo}/issues/1/comments -f body=test', cleanEnv],
+    ['gh api repos/apipoj/{repo}/issues/1/comments -f body=test', oursEnv],
+  ])('allows %s', (command, env) => {
+    expect(runHook(command, { env })).toEqual({ code: 0, stderr: '' });
+  });
+
+  test('finding 5: a here-string does not hide the next line', () => {
+    expect(runHook('jq -r .name <<< "$data"\ngh pr comment 1 --repo mattpocock/skills --body test').code).toBe(2);
+    expect(runHook('jq -r .name <<< "$data"\ngh pr view 1').code).toBe(0);
+    expect(runHook("grep x <<<'gh pr comment 1 --body t'").code).toBe(0);
+  });
+
+  test('finding 6: remote.<name>.mirror turns a plain push into a mirror push', () => {
+    const repo = makeRepo('feature/m');
+    execFileSync('git', ['config', 'remote.origin.mirror', 'true'], { cwd: repo });
+    expect(blocked('git push origin', { cwd: repo })).toBe(true);
+    expect(blocked('git push', { cwd: repo })).toBe(true);
+    expect(blocked('git push origin feature/m', { cwd: repo })).toBe(true);
+    expect(runHook('git push --dry-run origin', { cwd: repo }).code).toBe(0);
+    expect(blocked('git -c remote.origin.mirror=true push origin')).toBe(true);
+    expect(runHook('git push origin feature/x').code).toBe(0);
+  });
+
+  test('minor: read-only attestation operations pass', () => {
+    expect(runHook('gh attestation verify artifact.tar.gz --owner apipoj').code).toBe(0);
+    expect(runHook('gh attestation download artifact.tar.gz --owner apipoj').code).toBe(0);
+  });
+
+  test('minor: the word mutation inside a GraphQL string is not an operation', () => {
+    expect(runHook('gh api graphql -f query=\'query { search(query: "mutation", type: ISSUE, first: 1) { issueCount } }\'').code).toBe(0);
+    expect(runHook('gh api graphql -f query=\'mutation { addStar(input: {starrableId: "x"}) { clientMutationId } }\'').code).toBe(2);
+  });
+
+  test('minor: GH_REPO set in a subshell or before a substitution is not tracked (documented: use --repo)', () => {
+    expect(runHook('(export GH_REPO=apipoj/skills; gh pr comment 1 --body test)').code).toBe(2);
+    expect(runHook('export GH_REPO=apipoj/skills; echo "$(gh pr comment 1 --body test)"').code).toBe(2);
+    expect(runHook('(gh pr comment 1 --repo apipoj/skills --body test)').code).toBe(0);
+    expect(runHook('echo "$(gh pr comment 1 --repo apipoj/skills --body test)"').code).toBe(0);
+  });
+});
+
 describe('gh-target: shell forms the hook follows (review finding 4)', () => {
   test.each([
     "bash -lc 'gh pr comment 1 --body test'",
@@ -332,6 +390,70 @@ describe('gh-default-repo: SessionStart makes apipoj/skills the gh default', () 
     expect(second.status).toBe(0);
     expect(second.stdout).toBe('');
     expect(resolved(dir)).toBe('remote.origin.gh-resolved base');
+  });
+
+  const gitIn = (dir, ...args) => execFileSync('git', args, { cwd: dir, encoding: 'utf8' }).trim();
+
+  test('finding 1: decides from the effective fetch URL and an exact github.com host', () => {
+    const twoUrls = tmp('gh-default-urls-');
+    gitIn(twoUrls, 'init', '-q');
+    gitIn(twoUrls, 'remote', 'add', 'origin', 'https://github.com/mattpocock/skills.git');
+    gitIn(twoUrls, 'config', '--add', 'remote.origin.url', 'https://github.com/apipoj/skills.git');
+    gitIn(twoUrls, 'config', 'remote.origin.gh-resolved', 'base');
+    expect(run(twoUrls).status).toBe(0);
+    expect(resolved(twoUrls)).toBe('remote.origin.gh-resolved base');
+    expect(run(twoUrls).stdout).toBe('');
+
+    const mirror = tmp('gh-default-mirror-');
+    gitIn(mirror, 'init', '-q');
+    gitIn(mirror, 'remote', 'add', 'origin', 'https://mirror.example.test/github.com/apipoj/skills.git');
+    expect(run(mirror).stdout).toBe('');
+    expect(() => resolved(mirror)).toThrow();
+
+    const lookalike = tmp('gh-default-host-');
+    gitIn(lookalike, 'init', '-q');
+    gitIn(lookalike, 'remote', 'add', 'origin', 'https://github.com.evil.test/apipoj/skills.git');
+    expect(run(lookalike).stdout).toBe('');
+  });
+
+  test('accepts ssh and scp-style github.com remotes', () => {
+    const dir = tmp('gh-default-ssh-');
+    gitIn(dir, 'init', '-q');
+    gitIn(dir, 'remote', 'add', 'fork', 'git@github.com:apipoj/skills.git');
+    gitIn(dir, 'remote', 'add', 'upstream', 'ssh://git@github.com/mattpocock/skills');
+    gitIn(dir, 'config', 'remote.upstream.gh-resolved', 'base');
+    expect(run(dir).stdout).toMatch(/via remote "fork"/);
+    expect(resolved(dir)).toBe('remote.fork.gh-resolved base');
+  });
+
+  test('finding 2: ignores GIT_CONFIG and GIT_DIR redirection and writes the clone\'s local config', () => {
+    const dir = forkClone();
+    const elsewhere = path.join(tmp('gh-default-sep-'), 'config');
+    fs.writeFileSync(elsewhere, '[remote "origin"]\n\turl = https://github.com/apipoj/skills.git\n[remote "upstream"]\n\turl = https://github.com/mattpocock/skills.git\n\tgh-resolved = base\n');
+    const before = fs.readFileSync(elsewhere, 'utf8');
+    const other = forkClone();
+    const result = spawnSync(process.execPath, [DEFAULT_HOOK], {
+      input: JSON.stringify({ hook_event_name: 'SessionStart', cwd: dir }),
+      env: { ...cleanEnv, CLAUDE_PROJECT_DIR: dir, GIT_CONFIG: elsewhere, GIT_DIR: path.join(other, '.git') },
+      encoding: 'utf8', timeout: 15000,
+    });
+    expect(result.status).toBe(0);
+    expect(fs.readFileSync(elsewhere, 'utf8')).toBe(before);
+    expect(resolved(dir)).toBe('remote.origin.gh-resolved base');
+    expect(resolved(other)).toBe('remote.upstream.gh-resolved base');
+  });
+
+  test('finding 3: replaces duplicate values, and keeps the old selection when the write fails', () => {
+    const dup = forkClone();
+    gitIn(dup, 'config', '--add', 'remote.origin.gh-resolved', 'base');
+    gitIn(dup, 'config', '--add', 'remote.origin.gh-resolved', 'base');
+    expect(run(dup).status).toBe(0);
+    expect(resolved(dup)).toBe('remote.origin.gh-resolved base');
+
+    const locked = forkClone();
+    fs.writeFileSync(path.join(locked, '.git', 'config.lock'), '');
+    expect(run(locked).status).toBe(0);
+    expect(resolved(locked)).toBe('remote.upstream.gh-resolved base');
   });
 
   test('leaves clones without an apipoj/skills remote alone and never fails the session', () => {

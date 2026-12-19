@@ -6,57 +6,90 @@
 // without --repo goes to this repo and not to the mattpocock/skills parent.
 //
 // It writes the same git config that `gh repo set-default apipoj/skills`
-// writes (`remote.<name>.gh-resolved = base` on the matching remote, unset on
-// the others), but without the network call that gh makes. It is idempotent,
-// works offline, and never fails the session: every error exits 0.
+// writes (`remote.<name>.gh-resolved = base` on the matching remote, removed
+// from the others), without the network call gh makes. It is idempotent,
+// works offline, writes only the verified project's local config, and never
+// fails the session: every error exits 0 and leaves the old selection alone.
 
 const { execFileSync } = require('child_process');
 
 const REPO = 'apipoj/skills';
 const MAX_INPUT_BYTES = 1024 * 1024;
 
+// Environment variables that point git at another config file or repository.
+const REDIRECTS = /^GIT_(DIR|WORK_TREE|COMMON_DIR|INDEX_FILE|OBJECT_DIRECTORY|ALTERNATE_OBJECT_DIRECTORIES|NAMESPACE|CEILING_DIRECTORIES|DISCOVERY_ACROSS_FILESYSTEM|CONFIG.*)$/;
+
+function cleanEnv(env = process.env) {
+  const out = {};
+  for (const [key, value] of Object.entries(env)) if (!REDIRECTS.test(key)) out[key] = value;
+  return out;
+}
+
 function git(cwd, args) {
-  return execFileSync('git', args, { cwd, encoding: 'utf8', timeout: 3000, stdio: ['ignore', 'pipe', 'ignore'] }).trim();
+  return execFileSync('git', args, { cwd, env: cleanEnv(), encoding: 'utf8', timeout: 3000, stdio: ['ignore', 'pipe', 'ignore'] }).trim();
 }
 
 function tryGit(cwd, args) {
   try { return git(cwd, args); } catch { return null; }
 }
 
-function remoteRepo(url) {
-  const m = /github\.com[:/]+([^/\s]+)\/([^/\s]+?)(?:\.git)?\/?$/i.exec(url || '');
-  return m ? `${m[1]}/${m[2]}`.toLowerCase() : null;
+// owner/repo when the URL's host is exactly github.com, else null.
+function githubRepo(url) {
+  const text = String(url || '').trim();
+  let host;
+  let pathname;
+  const scp = /^(?:[^@/\s]+@)?([^:/\s]+):(?!\/)(.+)$/.exec(text);
+  if (/^[a-z][a-z0-9+.-]*:\/\//i.test(text)) {
+    try { const u = new URL(text); host = u.hostname; pathname = u.pathname; } catch { return null; }
+  } else if (scp) {
+    host = scp[1]; pathname = scp[2];
+  } else {
+    return null;
+  }
+  if (host.toLowerCase() !== 'github.com') return null;
+  const parts = pathname.replace(/^\/+/, '').replace(/\/+$/, '').replace(/\.git$/i, '').split('/');
+  return parts.length === 2 && parts[0] && parts[1] ? `${parts[0]}/${parts[1]}`.toLowerCase() : null;
+}
+
+function values(root, key) {
+  const out = tryGit(root, ['config', '--local', '--get-all', key]);
+  return out ? out.split('\n') : [];
 }
 
 // Returns a one-line note when it changed something, null otherwise.
 function setDefault(cwd) {
-  const listing = tryGit(cwd, ['config', '--get-regexp', '^remote\\..*\\.url$']);
-  if (!listing) return null;
-  const remotes = listing.split('\n').map(line => {
-    const m = /^remote\.(.+)\.url\s+(.*)$/.exec(line);
-    return m ? { name: m[1], repo: remoteRepo(m[2]) } : null;
-  }).filter(Boolean);
+  const root = tryGit(cwd, ['rev-parse', '--show-toplevel']);
+  if (!root) return null;
+  const names = (tryGit(root, ['remote']) || '').split('\n').filter(Boolean);
+  // The effective fetch URL per remote name, as gh sees it (insteadOf applied).
+  const remotes = names.map(name => ({ name, repo: githubRepo(tryGit(root, ['remote', 'get-url', name])) }));
   const ours = remotes.filter(r => r.repo === REPO);
   if (!ours.length) return null;
   const target = (ours.find(r => r.name === 'origin') || ours[0]).name;
 
-  const resolved = remotes.map(r => ({ ...r, value: tryGit(cwd, ['config', '--get', `remote.${r.name}.gh-resolved`]) }));
-  const previous = resolved.find(r => r.value === 'base' || (r.value && r.value.includes('/')));
-  const clean = resolved.every(r => (r.name === target ? r.value === 'base' : !r.value));
+  const current = remotes.map(r => ({ ...r, values: values(root, `remote.${r.name}.gh-resolved`) }));
+  const clean = current.every(r => (r.name === target ? r.values.length === 1 && r.values[0] === 'base' : r.values.length === 0));
   if (clean) return null;
 
-  for (const r of resolved) {
-    if (r.name !== target && r.value) git(cwd, ['config', '--unset', `remote.${r.name}.gh-resolved`]);
+  // Install the new selection first; if that fails, the old one stays.
+  try {
+    git(root, ['config', '--local', '--replace-all', `remote.${target}.gh-resolved`, 'base']);
+  } catch { return null; }
+  const previous = current.find(r => r.name !== target && r.values.length);
+  for (const r of current) {
+    if (r.name !== target && r.values.length) tryGit(root, ['config', '--local', '--unset-all', `remote.${r.name}.gh-resolved`]);
   }
-  git(cwd, ['config', `remote.${target}.gh-resolved`, 'base']);
-  const was = previous && previous.name !== target ? ` (was ${previous.repo || previous.name})` : '';
+  const was = previous ? ` (was ${previous.repo || previous.name})` : '';
   return `gh default repository set to ${REPO} via remote "${target}"${was}.`;
 }
 
 function main() {
   const chunks = [];
   let size = 0;
+  let done = false;
   const finish = () => {
+    if (done) return;
+    done = true;
     let cwd = process.env.CLAUDE_PROJECT_DIR || process.cwd();
     try {
       const payload = JSON.parse(Buffer.concat(chunks).toString('utf8'));
@@ -76,4 +109,4 @@ function main() {
 
 if (require.main === module) main();
 
-module.exports = { setDefault, remoteRepo };
+module.exports = { setDefault, githubRepo, cleanEnv };
