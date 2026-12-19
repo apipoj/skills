@@ -460,10 +460,15 @@ describe('provider-neutral workflow and authority contracts', () => {
       const playbook = flat(read(path.join(root, 'playbooks', 'opening-a-pr.md')));
       expect(playbook).toMatch(/git add -p/);
       expect(playbook).toMatch(/git diff --cached/);
-      expect(playbook).toMatch(/git log -p --cc/);
+      expect(playbook).toMatch(/git log -p -m <sha> --not <branch-sha> <base-sha>/);
+      expect(playbook).not.toMatch(/git log -p --cc/);
+      expect(playbook).toMatch(/or if the scan fails/);
       expect(playbook).toMatch(/git remote get-url --push --all <remote>` must print exactly one URL/);
-      expect(playbook).toMatch(/git push --no-follow-tags <remote> HEAD:refs\/heads\/<branch>/);
-      expect(playbook).toMatch(/git ls-remote <remote> refs\/heads\/<branch>` equals the verified local head/);
+      expect(playbook).toMatch(/never the fetch remote or cached `<remote>\/\*` refs/);
+      expect(playbook).toMatch(/`git ls-remote <url>`, and run `git fetch <url> <ref-sha>`/);
+      expect(playbook).toMatch(/git push --no-follow-tags --no-recurse-submodules <url> <sha>:refs\/heads\/<branch>/);
+      expect(playbook).toMatch(/git ls-remote <url> refs\/heads\/<branch>` must equal `<sha>`/);
+      expect(playbook).toMatch(/--repo <owner\/repo>` must name the repository `<url>` points to/);
       expect(playbook).toMatch(/keep the change local, make none of these writes, including updates to an existing PR/);
       expect(playbook).toMatch(/user impact, the change, its risk, the verification evidence actually run, and gaps; a quick patch needs the same content/);
     }
