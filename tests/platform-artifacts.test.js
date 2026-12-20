@@ -174,7 +174,8 @@ describe('platform artifact compiler', () => {
     expect(byId.plan.effectLevel).toBe('workspace_write');
     expect(byId.plan.workflow.find((step) => step.phase === 'handoff').instruction)
       .toMatch(/plan-only[\s\S]*plan-and-implement[\s\S]*continue automatically/i);
-    expect(byId['poteto-mode'].effectLevel).toBe('workspace_write');
+    expect(byId['poteto-mode'].effectLevel).toBe('external_write');
+    expect(byId['poteto-mode'].approvalMode).toBe('repo_policy');
     expect(fs.readFileSync(
       path.join(REPO_ROOT, 'plugins/spk/skills/poteto-mode/SKILL.md'),
       'utf8',

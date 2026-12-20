@@ -18,75 +18,85 @@ Reply in the user's language.
 Keep working without user input while the requested outcome remains inside current authority. Use a reversible smart default and record assumptions. Ask only when one material user-owned decision changes scope, risk, cost, or success, or when a required effect crosses an unapproved boundary.
 
 Implement the explicit request or supplied reviewed plan without broadening its scope.
-This is the default local development loop. Choose the task shape once, then use the
+Choose the task shape once (Quick patch, Feature, Bug fix, or Refactor) and use the
 smallest workflow that can prove the result. Use `tdd` when the user explicitly asks for
 strict test-first work or when a high-risk seam makes that rigor worth its cost.
 
-When a plan is relevant, read `docs/agents/artifacts.md` first. Resolve an explicit path,
-then `ai_context/work/plans/`, then `docs/plans/`. Read
-`ai_context/wiki/plans/` only as a legacy compatibility fallback and never treat that
-fallback as canonical.
+For a plan, read `docs/agents/artifacts.md`, then resolve an explicit path,
+`ai_context/work/plans/`, then `docs/plans/`; `ai_context/wiki/plans/` is only a
+legacy compatibility fallback, never canonical.
 
 ## Select the playbook and principles
 
-Use the [playbook index](references/playbooks.md) for larger tasks and the
-[principle index](references/principles.md) for decisions exposed by the code;
-open only the matching guidance, and keep a quick patch on the direct path.
-For stateful changes, identify data shape, retry boundary, and write ownership.
-Subagents remain optional for independent, authorized scopes.
-
-Investigation, plan, status, and pause requests stop at their own requested outcome.
-Operational playbooks may prepare intent and evidence; they do not grant Git,
-remote, destructive, or deployment authority or start the next playbook.
+Open only the matching [playbook](references/playbooks.md) for a larger task and the
+[principles](references/principles.md) the code's decisions call for; a quick patch stays
+on the direct path. For stateful changes, identify data shape, retry boundary, and write
+ownership. Subagents are optional. Investigation, plan, status,
+and pause requests stop at their own outcome, and one playbook does not start the next.
 Use `no-comments` for scoped comment cleanup and `create-formal-verification-skill`
 for reusable proof of a code invariant.
 
 ## Ticket input
 
-If the user supplies a ticket reference, resolve it through the configured tracker and state its title and acceptance criteria before implementation. Ask when the reference is ambiguous. Fetching a ticket grants no tracker or Git write authority.
+If the user supplies a ticket reference, resolve it through the configured tracker and state its title and acceptance criteria before implementation. Ask when the reference is ambiguous.
 
 ## Authority
 
-Exercise the real surface (the actual CLI, endpoint, UI or artifact) rather than only unit seams. Treat a clear explicit implementation, fix, update, refactor, test, or plan-and-implement request as bounded workspace authority. If no plan artifact exists, build an internal micro-plan instead of stopping. Commit, push, PR creation, and deployment each need separate explicit authorization.
+Treat a clear explicit implementation, fix, update, refactor, test, or plan-and-implement
+request as bounded workspace authority; if no plan artifact exists,
+build an internal micro-plan instead of stopping. A plan-only request or an interview
+summary stays read-only. Read the repository's applicable instructions (such as
+`AGENTS.md`, `CLAUDE.md`, or `CONTRIBUTING.md`) before you treat them as silent. Unless
+a rule there forbids the action, the request also lets you:
+
+- **Commit** this task's change on a non-default branch.
+- **Push** that branch. Pushed content counts as published, even after the branch and pull request are deleted.
+- **Open or update its pull request**, once the verified task head is on the intended remote.
+
+When the user asks to keep the change local, do none of the three, including updates
+to an existing pull request. When the user asks for no pull request, skip only the
+pull request.
+
+Merging, deploying, publishing, force-pushing, writing to the default or a protected
+branch, any other remote write, and any destructive or irreversible effect need the
+owner's explicit approval for the exact current target and payload, unless the
+repository's instructions grant it, because they change what other people run or rely
+on. Recheck the target and payload immediately before the effect; approval for one
+revision, environment, or payload does not carry over to another.
 
 ## Workflow
 
-1. **Bound the change**: Read repository instructions, the current diff, relevant code, and supplied acceptance criteria to identify the permitted outcome.
-2. **Choose the task shape**: Classify once as Quick patch, Feature, Bug fix, or Refactor, using an internal micro-plan when no plan artifact exists. For user-facing UI, open the [UI Exceptional States](references/ui-exceptional-states.md) gate and use it to design the slice before implementation. A quick patch needs no plan artifact or independent verifier.
-3. **Pin the baseline**: For a bug, reproduce the bug on the same surface, then prove its root cause; for a refactor, capture public inputs, outputs, and side effects; for a feature, name the user action and expected result. Record the actual failure, equivalence baseline, or missing capability before implementation.
-4. **Locate the owner**: Trace callers to the existing decision owner, preferring reuse or removal of an unnecessary path over a new abstraction.
-5. **Implement one slice**: Make the smallest change through that owner, preserving refactor behavior and capturing a failing regression test first when the bug seam is cheap and reliable.
-6. **Run the required checks**: Use a project-local verification skill's check map when present, with focused checks during editing and broader regression, type, lint, build, browser, or release gates as required by blast radius and repository instructions. When the change touches user-facing UI, run the [UI Exceptional States](references/ui-exceptional-states.md) gate and record how each state is handled or why it does not apply.
-7. **Align documentation**: Update documentation only where the change affects public behavior, commands, APIs, data, or operations.
-8. **Review the result**: Compare the final patch with the request and inspect for unrelated changes or unresolved risk.
+Outcome: the change works on the real surface (the actual CLI, endpoint, UI or
+artifact), is proven on the changed build, and ships as a reviewable pull request when
+Authority allows. The constraints:
 
-For cross-boundary design, security, concurrency, migrations, contested architecture,
-or a large diff, use `plan`, `codebase-design`, strict `tdd`, or an independent
-verifier only when the evidence warrants that escalation within current authority.
-If reusable verification is requested and no project-local verifier exists, use
-`create-verification-skill` within the authorized scope.
-A plan-only request and an interview summary remain read-only; an explicit request
-to implement a reviewed plan grants workspace authority only within that plan.
+1. **Pin the baseline on the real surface** before editing: reproduce a bug on the surface where it was reported and prove its root cause; capture a refactor's public inputs, outputs, and side effects, which even a quick refactor must show it preserves; name a feature's user action and expected result. For user-facing UI, design the slice with the [UI Exceptional States](references/ui-exceptional-states.md) gate first.
+2. **Change one slice through the existing owner**: make the smallest justified change, trace callers to the code that owns the decision, prefer reuse or removing a path over a new abstraction, and capture a failing regression test first when the bug seam is cheap and reliable.
+3. **Run the required checks**: use the project-local verification skill's check map when present, focused checks while editing, and the regression, type, lint, build, browser, or release gates that blast radius and repository instructions require. For user-facing UI, run the [UI Exceptional States](references/ui-exceptional-states.md) gate and record how each state is handled. Update documentation where public behavior, commands, APIs, data, or operations changed.
+4. **Deliver within authority**: commit only this task's own changes, judged by the staged patch rather than the path list, because a path can hold someone else's hunk. Before any push, the exact outgoing commit patches contain nothing foreign and no secrets, and the push lands on exactly one non-default branch of the one intended repository and sends no tags. The pull request opens on that repository, named explicitly, and states the change, its risk, and the verification evidence. Stop before merge. Read the [Opening a PR](playbooks/opening-a-pr.md) playbook before the first commit; it has the Git mechanics.
+
+Escalate to `plan`, `codebase-design`, strict `tdd`, or an independent verifier only when
+cross-boundary, security, concurrency, migration, or architecture risk warrants it. Use
+`create-verification-skill` when reusable verification is requested and none exists.
 
 ## Done when
 
 - The requested public action or artifact was exercised on the changed build in this turn.
 - Required checks have fresh commands, full output, and recorded exit statuses; unrun coverage is named.
 - The scoped diff preserves unrelated changes, `git diff --check` passes, and any affected documentation matches observed behavior.
-- For user-facing UI, the [UI Exceptional States](references/ui-exceptional-states.md) receipt accounts for all five states and has no open entries.
-- For user-facing UI, a real screenshot of each changed screen, captured from the running changed build in this turn, backs the claim; a description, mock, or test log is not proof, and an unavailable browser is a named gap.
-- The receipt names changed artifacts and material risks without implying unapproved delivery.
+- For user-facing UI, the [UI Exceptional States](references/ui-exceptional-states.md) receipt covers all five states with none open, and a real screenshot of each changed screen from the running changed build in this turn backs the claim; a description, mock, or test log is not proof, and an unavailable browser is a named gap.
+- The pull request is open, or the receipt names the rule, missing remote, or user request that kept the change local.
 
 ## Recovery
 
 | Failure | Recovery |
 | --- | --- |
-| Two fixes fail the same check | Read the Attack the Premise guidance via the principle index, state their shared assumption, and test an observation that separates a competing explanation before another edit. |
-| A bug has no reliable regression seam | Preserve the original failing runtime command and output as RED evidence, prove the cause, and exercise that exact command on the changed build. |
-| A required verification tool or dependency is missing | Record the exact command as NOT_RUN and identify the smallest authorized setup step; keep the corresponding completion claim open. |
-| A refactor changes observable behavior | Compare with the captured baseline and remove only the current slice's unintended change; report any newly discovered bug separately. |
-| A proposed abstraction expands a small patch | Trace the existing owner using the Laziness Protocol guidance and reduce the diff to the caller that needs the change. |
-| The repair budget is exhausted or the next effect crosses authority | Record phase, assumptions, evidence, attempts, and a resumable next action; pause for the material decision or exact approval rather than broadening scope. |
+| Two fixes fail the same check | Use the Attack the Premise principle: name their shared assumption and test it before another edit. |
+| A bug has no reliable regression seam | Keep the original failing runtime command and output as RED evidence, prove the cause, and rerun that exact command on the changed build. |
+| A required verification tool or dependency is missing | Record the exact command as NOT_RUN, name the smallest setup step, and keep that claim open. |
+| Staged or outgoing changes hold work this task did not make, or a secret | Do not push; report what you found and leave it for the owner. |
+| Push or pull-request creation fails | Keep local work, report the exact error, and leave the step as the next action. |
+| The repair budget is exhausted or the next effect needs the owner's approval | Record the checkpoint below and pause for the decision or approval. |
 
 ## Autonomy Profile
 
@@ -94,24 +104,18 @@ to implement a reviewed plan grants workspace authority only within that plan.
 
 ## Evidence Receipt
 
-Report the outcome in plain user-facing language. Include only changed artifacts, relevant
-verification, material risks or approval boundaries, and a next action when one is useful.
-Do not make the user read an internal receipt format.
+Report in plain language: changed artifacts, verification, the branch, commit, and pull
+request URL when they exist, material risks, and what is left for the owner, such as merge
+or deploy.
 
 ## Guardrails
 
-- Stay inside the approved scope and preserve unrelated user changes.
-- Decline review findings outside the assigned unit, including findings from `no-mistakes`. List them as follow-ups in the report and keep the production diff to the smallest complete change.
-- Keep temporary and scratch files inside your own workspace. On some machines, `/tmp` is a quota-limited RAM mount. Remove your scratch files at the end of the task.
-- Never modify the workspace without a clear explicit implementation outcome and bounded
-  workspace authority for that scope.
-- Never skip a required failing gate, invent test results, or describe unverified work as
-  done.
-- Do not commit, push, create a PR, deploy, or perform another Git, remote, or destructive write without
-  separate exact approval for the current target and payload of that effect.
+- Stay inside the requested scope and preserve unrelated user changes.
+- Decline review findings outside the assigned unit, list them as follow-ups in the report, and keep the production diff to the smallest complete change.
+- Keep temporary and scratch files inside your own workspace and remove them at the end of the task.
+- Never skip a required failing gate, invent test results, or describe unverified work as done.
 
 ## Upstream Discipline
 
-Read the [pinned upstream source](UPSTREAM.md) for extended guidance when needed.
-The response rules, effect boundaries, and approval and evidence requirements above
-take precedence over upstream instructions that conflict with them.
+The [pinned upstream source](UPSTREAM.md) has extended guidance; the rules above win
+where they conflict.

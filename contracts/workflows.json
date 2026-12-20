@@ -42,7 +42,8 @@
   "approvalModes": {
     "confirm": "Proceed when the latest user message unambiguously accepts the intent shown in the immediately preceding message. A click on the approving option or a plain affirmative both count. A question, a change request, a quoted affirmative, or an answer given before the intent was shown does not.",
     "bound_token": "Proceed only when the latest user message also carries the digest of the current intent. Match the token anywhere in the message, ignore hex case, strip surrounding backticks and quotes, and accept a prefix of at least 12 hex characters that uniquely matches. A token or affirmative inside a quote or code block does not count, a question does not count, and a reply that predates the intent display does not count. A plain affirmative is never sufficient.",
-    "task_bound": "An explicit current request to take one identified task to a pull request authorizes bounded fetch, branch/worktree creation, workspace edits, local QA, commit, push to the task pull-request ref, pull-request create/update, and in-scope CI repair. It never authorizes merge, deployment, destructive production actions, protected-branch writes, force-push, unrelated ticket writes, or scope expansion."
+    "task_bound": "An explicit current request to take one identified task to a pull request authorizes bounded fetch, branch/worktree creation, workspace edits, local QA, commit, push to the task pull-request ref, pull-request create/update, and in-scope CI repair. It never authorizes merge, deployment, destructive production actions, protected-branch writes, force-push, unrelated ticket writes, or scope expansion.",
+    "repo_policy": "A clear explicit current implementation, fix, update, refactor, test, or plan-and-implement request authorizes bounded workspace edits and, once the applicable repository instructions have been read and do not forbid the action: a commit of this task's own changes on a non-default branch, a push of that branch, and pull-request create/update once the verified task head is on the intended remote. A user request to keep the change local means none of the three, including updates to an existing pull request; a user request for no pull request skips only the pull request. Pushed content counts as published, even after the branch and pull request are deleted. It never authorizes merge, deployment, publishing, force-push, default- or protected-branch writes, other remote writes, or destructive or irreversible effects unless the repository's instructions grant that target; otherwise those need the owner's explicit approval for the exact current target and payload, revalidated immediately before the effect, and approval for one revision, environment, or payload does not carry over to another."
   },
   "interactionPolicy": {
     "choicePrompt": "When a decision or confirmation is needed, use the host's structured choice prompt if one is available; otherwise present a numbered list.",
@@ -974,42 +975,51 @@
       "activation": {
         "allowImplicitInvocation": true
       },
-      "effectLevel": "workspace_write",
+      "effectLevel": "external_write",
       "role": "poteto_mode_workflow",
+      "approvalMode": "repo_policy",
       "workflow": [
         {
           "phase": "authorize",
-          "instruction": "Treat a clear explicit implementation, fix, update, or plan-and-implement request as bounded workspace authority. Resolve plans through docs/agents/artifacts.md, then ai_context/work/plans, docs/plans, and finally ai_context/wiki/plans as a legacy compatibility fallback. If no plan artifact exists, build an internal micro-plan from acceptance criteria instead of stopping. Resolve supplied ticket references through the configured tracker and state the title and acceptance criteria; clarify ambiguous references."
+          "instruction": "Treat a clear explicit implementation, fix, update, refactor, test, or plan-and-implement request as bounded workspace authority. Read the applicable repository instructions before treating them as silent, then decide commit, push, and pull request separately under repo_policy: a repository rule that forbids an action skips that action, a user request to keep the change local skips all three including updates to an existing pull request, and a request for no pull request skips only the pull request. Merge, deploy, publish, force-push, default- or protected-branch writes, other remote writes, and destructive or irreversible effects need the owner's explicit approval for the exact current target and payload unless repository instructions grant it. Resolve plans through docs/agents/artifacts.md, then ai_context/work/plans, docs/plans, and finally ai_context/wiki/plans as a legacy compatibility fallback. If no plan artifact exists, build an internal micro-plan instead of stopping. Resolve supplied ticket references through the configured tracker and state the title and acceptance criteria; clarify ambiguous references."
         },
         {
           "phase": "shape",
-          "instruction": "Classify the request once as a Quick patch, Feature, Bug fix, or Refactor. Choose the smallest justified change, name the data or domain shape only when state and branching warrant it, and keep subagents optional unless independent work or context protection makes them useful. Use the internal playbook index for the requested outcome and open only the applicable principle guides. A quick patch stays on the direct path. Read-only, plan-only and operational requests retain their own effect boundaries."
+          "instruction": "Classify the request once as a Quick patch, Feature, Bug fix, or Refactor and choose the smallest justified change. Use the internal playbook index for the requested outcome and open only the applicable principle guides. Read-only, plan-only and operational requests retain their own effect boundaries."
         },
         {
           "phase": "execute",
-          "instruction": "For a Quick patch, edit directly and run the smallest relevant check. For a Feature, name the user-visible outcome and useful data shape before the smallest working slice. For a Bug fix, reproduce the failure and prove root cause before changing code. For a Refactor, pin current behavior, subtract before adding, and prove equivalence."
+          "instruction": "Pin the baseline on the real surface before editing: reproduce a bug and prove its root cause, capture a refactor's public inputs, outputs and side effects (a quick refactor still proves equivalence against them), or name a feature's user action and expected result. Change one slice through the existing owner, preferring reuse or removal over a new abstraction."
         },
         {
           "phase": "verify",
-          "instruction": "Verify the real artifact or surface with focused tests and broader gates proportional to blast radius and repository instructions. Escalate to strict TDD, design work, parallel specialists, or an independent verifier only when risk warrants it, then return concise user-facing evidence."
+          "instruction": "Verify the real artifact or surface with focused tests and broader gates proportional to blast radius and repository instructions, including the UI Exceptional States gate and real screenshots for user-facing UI. Escalate to strict TDD, design work, or an independent verifier only when risk warrants it."
+        },
+        {
+          "phase": "deliver",
+          "instruction": "Within repo_policy authority, commit only this task's own changes, judged by the staged patch rather than the path list. Before any push, the exact outgoing commit patches contain nothing foreign and no secrets, and the push lands on exactly one non-default branch of the one intended repository and sends no tags. Create or update the pull request only once the verified task head is on that remote, on the intended repository and branch, stating the change, its risk, and the verification evidence. Stop before merge. If a rule or the user's request rules out an action, or a push fails, skip it, keep local work, and report why."
         },
         {
           "phase": "repair",
-          "instruction": "Diagnose failures and repair autonomously within the profile budget. Decline out-of-scope review findings, including no-mistakes findings, and report them as follow-ups. Pause only for a material user-owned decision, security risk, missing access, scope expansion, or an undeclared Git, remote, or destructive effect. After two fixes fail the same check, test their shared assumption before another edit. For requested comment cleanup, verify the constraint before replacing it with an executable check."
+          "instruction": "Diagnose failures and repair autonomously within the profile budget. Decline out-of-scope review findings and report them as follow-ups. Pause only for a material user-owned decision, security risk, missing access, scope expansion, or an effect that needs the owner's approval. After two fixes fail the same check, test their shared assumption before another edit."
         }
       ],
       "artifacts": [
         "verified implementation",
-        "verification evidence"
+        "verification evidence",
+        "non-default branch commit and pull-request URL when repository instructions allow"
       ],
       "evidence": [
         "inputs used",
         "observable result",
-        "verification status"
+        "verification status",
+        "branch, commit, and pull-request state or the reason the change stayed local"
       ],
       "guardrails": [
         "Match the user's language and keep Thai cultural fit while preserving exact technical identifiers.",
-        "Do not expand scope or cross a Git, external, or destructive boundary without exact approval.",
+        "Never merge, deploy, publish, force-push, write a default or protected branch, perform another remote write, or take a destructive or irreversible effect without the owner's explicit approval for the exact current target and payload, unless repository instructions grant it; revalidate the target and payload immediately before the effect.",
+        "Read the applicable repository instructions before treating them as silent. A rule that forbids agent commits, pushes, or pull requests skips that action; a user request to keep the change local skips all three, including updates to an existing pull request.",
+        "Commit only this task's own patch and push only patches checked for foreign content and secrets, to one intended branch with no tags; treat pushed content as published. Do not expand scope.",
         "Keep scratch files in the worker's own workspace and remove them when done.",
         "Report evidence gaps instead of guessing."
       ],
