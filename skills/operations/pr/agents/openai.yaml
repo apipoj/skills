@@ -2,7 +2,7 @@
 interface:
   display_name: "Pull Request"
   short_description: "เตรียมและเปิด pull request อย่างปลอดภัย"
-  default_prompt: "ใช้ $spk:pr: เตรียมงานนี้เป็น pull request และหยุดก่อนเขียนข้อมูลระยะไกล"
+  default_prompt: "ใช้ $spk:pr: เปิด pull request สำหรับงานที่ review แล้วนี้"
 
 policy:
   allow_implicit_invocation: false

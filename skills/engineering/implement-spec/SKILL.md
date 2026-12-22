@@ -1,6 +1,6 @@
 ---
 name: implement-spec
-description: "พัฒนาสเปกที่มีหลาย ticket ตาม dependency ด้วย worktree แยก ตรวจ integration branch และขอ approval สำหรับ Git หรือ tracker write"
+description: "พัฒนาสเปกที่มีหลาย ticket ตาม dependency ด้วย worktree แยก ตรวจ integration branch แล้ว push และเปิด PR เองเมื่อกติกาของ repo ไม่ห้าม ส่วน tracker write ต้องขออนุมัติ"
 disable-model-invocation: true
 ---
 
@@ -19,8 +19,31 @@ Reply in the user's language.
 Keep working without user input while the requested outcome remains inside current authority. Use a reversible smart default and record assumptions. Ask only when one material user-owned decision changes scope, risk, cost, or success, or when a required effect crosses an unapproved boundary.
 
 Implement one supplied spec through its dependency-linked tickets. The result is a
-verified integration branch with per-ticket evidence. A ticket is integrated only
-after its code reaches that branch and the required checks pass.
+verified integration branch with per-ticket evidence and, when Authority allows, its
+pull request. A ticket is integrated only after its code reaches that branch and the
+required checks pass.
+
+## Authority
+
+อ่าน repository instructions ที่เกี่ยวข้อง (เช่น `AGENTS.md`, `CLAUDE.md` หรือ `CONTRIBUTING.md`)
+ก่อนจะถือว่าไม่ได้พูดถึง ถ้าไม่มี rule ห้าม action นั้น คำขอที่ชัดให้ implement สเปกนี้ให้ทำต่อได้
+
+- **Commit** งานที่ verify แล้วบน integration branch และ ticket branch เท่านั้น ห้าม commit ลง default branch
+- **Push** integration branch ให้ถือว่าสิ่งที่ push แล้วเผยแพร่ไปแล้ว แม้จะลบ branch และ PR ทีหลังก็ตาม
+- **เปิดหรืออัปเดต pull request** ของ integration branch เมื่อ integration head ที่ตรวจแล้วอยู่บน remote ที่ตั้งใจแล้ว
+
+ถ้าผู้ใช้ขอให้เก็บไว้ในเครื่อง หรือ repo มี rule ห้าม agent commit ห้าม commit ในทุก worker และทุกขั้น integration
+ไม่ต้องแตกงานขนาน ให้ทำทีละ ticket ตามลำดับ dependency ใน worktree เดียว ticket หลังจึงเห็นงานของ ticket ก่อนหน้า
+แล้วรายงาน patch เฉพาะงานนี้ที่ครบทั้งหมด การเก็บไว้ในเครื่องยังห้าม push และห้ามเขียน
+pull request รวมถึงอัปเดต pull request ที่มีอยู่แล้ว ถ้าผู้ใช้ไม่ต้องการ pull request ให้ข้ามเฉพาะ pull request
+ถ้า commit ได้ ทุก commit ของ worker และ integration ต้องมีเฉพาะ staged patch ที่ verify แล้วของมันพอดี
+
+ส่วน merge, deploy, publish, force-push, เขียนลง default branch หรือ protected branch, tracker write
+เช่นปิด ticket, remote write อื่น และ effect ที่ทำลายข้อมูลหรือย้อนกลับไม่ได้ รวมถึงลบ worktree ต้องได้การอนุมัติ
+จากเจ้าของสำหรับ target และ payload ปัจจุบันนั้นก่อน การส่งงานตามปกติไม่ต้องขออนุมัติ สำหรับ tracker write และ cleanup
+ให้บันทึกการอนุมัติแต่ละครั้งพร้อม operation, target และ payload คำตอบรับธรรมดานับเฉพาะ intent ที่เพิ่งแสดงก่อนหน้า
+คำถาม คำตอบรับที่อยู่ใน quote หรือ code block และคำตอบที่มาก่อนแสดง intent ไม่นับ
+ตรวจ target และ payload ซ้ำทันทีก่อนทำ การอนุมัติ revision, environment หรือ payload หนึ่ง ใช้กับอีกอันไม่ได้
 
 ## Workflow
 
@@ -38,31 +61,32 @@ after its code reaches that branch and the required checks pass.
    integrated and whose acceptance prerequisites are ready. Use the read-only
    [task-graph helper](scripts/task-graph.cjs) with a JSON array of
    `{id, dependencies, status, acceptanceReady}` records; integrated records also require
-   `integrationSha` and `checksPassed: true`. Its output is scheduling
+   `checksPassed: true` and `integrationSha`, or with commits ruled out the `patchDigest`
+   (SHA-256) of the complete task-only patch. Its output is scheduling
    evidence, not proof that acceptance passed. `integrated` status requires a recorded
-   integration SHA and successful checks, not merely a worker's completion message.
-4. Resolve the integration base and propose named branches and isolated worktrees.
-   Show exact repository, paths, refs, base SHAs and operations; obtain approval before
-   Git setup writes unless this exact setup is already authorized. Reuse a matching
-   owned worktree. If its base is wrong, preserve its state and fix isolation with
-   approval; never reset it or absorb unrelated changes.
+   integration SHA or patch digest and successful checks, not merely a worker's completion message.
+4. Resolve the integration base, then create the integration branch and isolated
+   worktrees, recording exact repository, paths, refs and base SHAs. Reuse a matching
+   owned worktree. If its base is wrong, preserve its state and create a corrected
+   checkout; never reset it or absorb unrelated changes.
 5. Dispatch independent ready tickets concurrently using host subagents when available.
    Start each ticket with a fresh worker context wherever the host supports it.
    Each worker receives pointers to the spec, ticket, scoped docs, worktree and current
    integration SHA, plus explicit file ownership and allowed operations. Keep concurrent
    writers in separate worktrees. If delegation or worktrees are unavailable, report
-   the limitation and process tickets serially in an approved isolated checkout.
+   the limitation and process tickets serially in an isolated checkout. With commits ruled
+   out, do not fan out: take the first `ready` ticket in the single worktree.
    Keep read-only exploration notes under the artifact policy and point workers at them.
 6. Each worker follows strict test-first development: agree public seams, show expected
    RED, implement minimum GREEN, run focused and required regression checks. Consult the
    `tdd` discipline and `codebase-design` vocabulary without inventing host-specific
    invocation syntax. Return exact paths, base SHA, check commands/results, remaining
-   acceptance gaps and the proposed commit payload. Workers may commit only inside an
-   already approved envelope; otherwise finish workspace changes and return the diff.
+   acceptance gaps and the commit on their own ticket branch, or the single-worktree check
+   results when commits are ruled out.
 7. Integrate one verified result at a time. Recheck the integration tip and worker base;
-   test the worker against the current tip before integration. Show the concrete commit
-   and merge payload and obtain approval for writes not already covered. If the tip or
-   semantic payload drifts, rebuild verification and approval. Confirm the merge and
+   test the worker against the current tip before integration. If the tip or semantic
+   payload drifts, rebuild verification. Bring only that ticket's verified commits into the
+   integration branch; with commits ruled out it is already in the single worktree. Confirm the merge and
    integration checks, then mark the ticket integrated and recompute the frontier.
    A worker being done, a branch existing or an open PR never unlocks dependents.
 8. Review the whole integration diff against the spec with the `code-review` discipline.
@@ -71,35 +95,25 @@ after its code reaches that branch and the required checks pass.
    affected checks within the repair budget.
    Report manual checks as NOT_RUN until someone actually performs them. Do not call
    the spec complete while required acceptance remains missing or unverified.
-9. If tracker policy closes work through a PR, or the user requests one, prepare a draft
-   PR after the first approved integration adds a commit ahead of the base. Before any
-   push, PR creation/update, ready transition or ticket closure, show the exact remote
-   repository, ref, diff, title/body, ticket IDs and operations and obtain approval.
-   Bind explicit repository selectors. Mark a PR ready only after required acceptance
-   and CI are verified. Otherwise report the integration branch and unresolved tracker
-   actions; do not infer publication consent from implementation approval.
+9. Deliver within Authority after the first verified integration adds a commit ahead
+   of the base. Outgoing commit patches hold only this spec's verified work and no
+   secrets, and the push lands on the integration branch of the one intended repository
+   with no tags. Open the PR as a draft on that repository with an explicit repository
+   selector, and mark it ready only after required acceptance and CI are verified; stop
+   before merge. Follow the [Opening a PR](playbooks/opening-a-pr.md)
+   playbook. Ticket closure and other tracker writes need the exact ticket IDs,
+   operations and payloads shown and a recorded approval for that exact operation first.
 10. Offer cleanup only for worktrees this run owns. Show exact targets and obtain cleanup
     approval. Preserve failed or dirty worktrees, unrelated user files and evidence.
 
-## Approval boundary
-
-A request to implement a spec authorizes in-scope workspace implementation, not automatic
-Git or tracker writes. Prepare concrete reviewable results before requesting each required
-boundary approval. Use plain affirmatives only for the immediately preceding displayed
-intent; questions, quoted approvals and earlier replies do not authorize it. Record the
-approved envelope and revalidate it immediately before mutation. Stable approval covers
-its declared operation and retry budget; material drift invalidates it. Respect stricter
-repository instructions. Merge, deploy, protected-ref writes, force-push and destructive
-cleanup are outside implementation authority.
-
 ## Autonomy Profile
 
-`boundary_gated` — prompt budget 1; repair budget 2. Prepare and verify the exact boundary intent without mutation, then request one approval for the declared operation. After approval, complete every stage and allowed retry inside the stable envelope without another prompt. Before pausing, persist the approved envelope digest, current phase, evidence, attempts, and rollback or recovery path.
+`afk_local` — prompt budget 0; repair budget 3. A clear request grants bounded work only up to this skill's declared effect level; the profile never upgrades read-only work into a write. Keep working through inspect, act, verify, and bounded repair without asking the user. Before pausing, record phase, assumptions, evidence, attempts, and the smallest resumable next action.
 
 ## Evidence Receipt
 
 Report the integration branch and SHA, tickets integrated or blocked, actual check results,
-manual acceptance gaps, approval-dependent actions and any approved PR URL. Include the
+manual acceptance gaps, the PR URL or why the work stayed local, and approval-dependent actions. Include the
 smallest next action. Use machine-readable scheduling records only when helpful internally
 or requested; the user-facing result stays concise.
 
@@ -108,8 +122,8 @@ or requested; the user-facing result stays concise.
 - Never dispatch an acceptance-blocked ticket or claim a worker's self-report as proof.
 - Never reset a worktree, write shared files concurrently, stage unrelated paths or
   silently broaden the spec to remove a blocker.
-- Apply exact Git, remote and cleanup approval boundaries; implementation approval is
-  never merge, deployment or protected-branch authority.
+- A spec request is never merge, deployment, tracker-write, cleanup or protected-branch
+  authority.
 - Missing tools and unrun acceptance remain explicit gaps.
 
 ## Provenance
