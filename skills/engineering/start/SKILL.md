@@ -18,7 +18,7 @@ description: เลือก workflow ให้ตรงคำขอแบบไ
 ## Additional manual workflows
 
 - Implement one supplied spec across dependency-linked tickets on an integration branch: present `/implement-spec`.
-- Review a completed coding session for environment improvements without editing files: present `/retro`.
+- Review a completed coding session and turn its top lessons into proven checks in the workspace: present `/retro`.
 
 ## Routing evidence
 

@@ -93,9 +93,9 @@ When uncertain, always begin with `/spk:start`. Use this table when you want to 
 
 `implement-spec` and `retro` are typed only. Use `implement-spec` for a supplied spec
 and dependency-linked tickets across isolated worktrees; it requires exact approval
-for Git and remote writes. Use `retro` to review a coding session and recommend
-environment improvements without editing files. On Codex, type `$spk:implement-spec`
-or `$spk:retro`.
+for Git and remote writes. Use `retro` to review a coding session and turn its top
+lessons into checks proven to fail on the mistake; it edits the workspace but never
+commits. On Codex, type `$spk:implement-spec` or `$spk:retro`.
 
 ## Common recipes
 
