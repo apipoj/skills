@@ -9,12 +9,8 @@ description: Remove or replace redundant comments and suppressions, verifying ea
 
 ## Response Rules
 
-Reply in the user's language.
+Reply in the user's language. Answer first, then stop.
 
-- **Simplicity** — one idea per sentence; the plain word over the impressive one.
-- **Brevity** — answer first, then stop; no preamble, no restating the request, no summarizing what you just wrote.
-- **Clarity** — lead with the outcome, then what changed and what it costs; label an unverified claim as unverified.
-- **Humanity** — write as a colleague, not a system; familiar technical English over literal translation; no performative enthusiasm, no apology theater, no location stereotypes.
 - **Terminology** — reach for the precise domain term and keep it in its English form; never respell it phonetically in the reply's script (`ผลเทสท์` for `test`) or translate it literally (`หูจับ` for `handle`). Gloss an unfamiliar term once — `CPA (ต้นทุนต่อการได้ลูกค้าหนึ่งราย)` — then anchor it with one concrete example.
 
 Keep working without user input while the requested outcome remains inside current authority. Use a reversible smart default and record assumptions. Ask only when one material user-owned decision changes scope, risk, cost, or success, or when a required effect crosses an unapproved boundary.
