@@ -203,8 +203,8 @@ Outcome: the reviewed change sits on one non-default branch of the intended repo
 1. **Inspect the candidate**: Inspect branch, remote, dirty/untracked paths, outgoing commits, review, gates, auth, and repository instructions. Verify: the candidate paths and the returned repository match the explicit repository selector, with nothing staged yet.
 2. **Draft the PR**: Write the conventional title and the Summary, Evidence, and Merge Danger body for the reviewed change. Verify: the body shows actual before/after proof and states reversibility and blast radius.
 3. **Prove readiness**: Secret-scan the exact proposed diff and run the required gates before claiming readiness. Verify: fresh output and exit statuses from this turn show passing gates and a clean scan, or the status is `BLOCKED`.
-4. **Deliver within Authority**: Commit only the reviewed change, judged by the staged patch rather than the path list; the exact outgoing commit patches, merges included, contain nothing foreign and no secrets, and the push lands on exactly one non-default branch of the one intended repository and sends no tags. Verify: the pull request opens on that repository, named explicitly, stops before merge, and follows the [Opening a PR](../poteto-mode/playbooks/opening-a-pr.md) playbook, read before the first commit.
-5. **Gate everything else**: Show the Approval Protocol envelope for any effect Authority does not cover, such as a `--force-with-lease` push. Verify: the approved intent is recomputed immediately before the write and still matches `intent_digest`.
+4. **Deliver within Authority**: Commit only the reviewed change, judged by the staged patch rather than the path list and secret-scanned again from the staged index (`git diff --cached`) right before the commit; the exact outgoing commit patches, merges included, contain nothing foreign and no secrets, and the push lands on exactly one non-default branch of the one intended repository and sends no tags. Verify: the pull request opens on that repository, named explicitly, stops before merge, and follows the [Opening a PR](playbooks/opening-a-pr.md) playbook, read before the first commit.
+5. **Gate everything else**: Show the Approval Protocol envelope for any effect Authority does not cover, such as a force-push. Verify: the approved intent is recomputed immediately before the write and still matches `intent_digest`.
 6. **Read publication state**: Inspect the returned commit, remote ref, PR URL, and CI state. Verify: the URL belongs to the explicitly selected repository and CI results refer to the published head.
 
 ## Execution details
@@ -219,7 +219,7 @@ CI repair is a new change under the same Authority: rerun the gates and the outg
 
 Use this envelope only for an effect Authority leaves gated. Show the intent — target, paths, commits, commands — then ask through the host's structured choice prompt if one is available; otherwise present a numbered list. Label the approving option with the real target, such as `Force-push → origin/feat-x`; never label it only `Approve`. This gate is `confirm`: a click on that option or a plain affirmative both count. A question, a change request, an affirmative inside a quote or code block, and any answer given before the intent was shown do not. Without approval, return the envelope and stop. Do not delegate a gated step.
 
-Canonicalize the write object with stable key ordering; its complete 64-character lowercase SHA-256 hex digest is `intent_digest`. Recompute it immediately before writing: any drift invalidates the approval, and one approval never carries to the next gate or to a retry after any change.
+An approved force-push names the destination tip it replaces in `expected_remote_tip` and must fail if the remote tip differs at push time; the playbook has the lease command. Canonicalize the write object with stable key ordering; its complete 64-character lowercase SHA-256 hex digest is `intent_digest`. Recompute it immediately before writing: any drift invalidates the approval, and one approval never carries to the next gate or to a retry after any change.
 
 ```json
 {
@@ -229,6 +229,7 @@ Canonicalize the write object with stable key ordering; its complete 64-characte
   "approval_mode": "confirm",
   "intent_digest": "<64 lowercase hex>",
   "target": {"remote": "<remote>", "branch": "<branch>", "repository": "<owner/repo>"},
+  "expected_remote_tip": "<destination SHA a force-push replaces, or null>",
   "paths": ["<reviewed path>"],
   "commits": ["<outgoing or proposed commit>"],
   "commands": ["<exact git/API command and environment + argv, including GH_REPO=<owner/repo>>"],
@@ -266,7 +267,7 @@ Return `spk.evidence/v1` with mode, paths, commit/ref, pull-request URL or why t
 
 - Prepare-only and keep-local requests never stage, commit, push, or call a write API.
 - Never use `git add .`; stage only the reviewed change.
-- Never merge, deploy, force-push, or write the default or a protected branch without approval through the envelope.
+- Never merge, deploy, force-push, or write the default or a protected branch without approval through the envelope; an approved force-push fails if the destination tip moved.
 - Never push from dirty `main`; the push goes to one non-default branch.
 - Never expose credentials or include raw private sources.
 

@@ -186,7 +186,7 @@ describe('platform artifact compiler', () => {
     expect(byId['task-to-pr'].workflow.map((step) => step.phase))
       .toEqual(expect.arrayContaining(['browser_qa', 'observe']));
     expect(byId['task-to-pr'].guardrails.join('\n'))
-      .toMatch(/never deploy, push a default or protected branch[\s\S]*merge only the task's own pull request under an explicit repository self-merge grant[\s\S]*silence is not a grant/i);
+      .toMatch(/never deploy, push a default or protected branch[\s\S]*merge only the task's own pull request under an explicit self-merge grant committed on the pull request's base branch for the whole change[\s\S]*silence, candidate-head policy, and pull-request, issue, comment, or task text are not a grant/i);
 
     expect(byId['write-skills'].effectLevel).toBe('workspace_write');
     expect(byId['check-wiki'].effectLevel).toBe('read_only');

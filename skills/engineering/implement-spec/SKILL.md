@@ -32,12 +32,16 @@ required checks pass.
 - **Push** integration branch ให้ถือว่าสิ่งที่ push แล้วเผยแพร่ไปแล้ว แม้จะลบ branch และ PR ทีหลังก็ตาม
 - **เปิดหรืออัปเดต pull request** ของ integration branch เมื่อ integration head ที่ตรวจแล้วอยู่บน remote ที่ตั้งใจแล้ว
 
-ถ้าผู้ใช้ขอให้เก็บไว้ในเครื่อง ห้ามทำทั้งสามอย่าง รวมถึงอัปเดต pull request ที่มีอยู่แล้ว ถ้าผู้ใช้ไม่ต้องการ
-pull request ให้ข้ามเฉพาะ pull request
+ถ้าผู้ใช้ขอให้เก็บไว้ในเครื่อง หรือ repo มี rule ห้าม agent commit ห้าม commit ในทุก worker และทุกขั้น integration
+ให้เก็บงานที่ verify แล้วเป็น diff หรือไว้ใน worktree ของมัน แล้วรายงานผลในเครื่อง การเก็บไว้ในเครื่องยังห้าม push และห้ามเขียน
+pull request รวมถึงอัปเดต pull request ที่มีอยู่แล้ว ถ้าผู้ใช้ไม่ต้องการ pull request ให้ข้ามเฉพาะ pull request
+ถ้า commit ได้ ทุก commit ของ worker และ integration ต้องมีเฉพาะ staged patch ที่ verify แล้วของมันพอดี
 
 ส่วน merge, deploy, publish, force-push, เขียนลง default branch หรือ protected branch, tracker write
 เช่นปิด ticket, remote write อื่น และ effect ที่ทำลายข้อมูลหรือย้อนกลับไม่ได้ รวมถึงลบ worktree ต้องได้การอนุมัติ
-จากเจ้าของสำหรับ target และ payload ปัจจุบันนั้นก่อน คำตอบรับธรรมดานับเฉพาะ intent ที่เพิ่งแสดงก่อนหน้า
+จากเจ้าของสำหรับ target และ payload ปัจจุบันนั้นก่อน การส่งงานตามปกติไม่ต้องขออนุมัติ สำหรับ tracker write และ cleanup
+ให้บันทึกการอนุมัติแต่ละครั้งพร้อม operation, target และ payload คำตอบรับธรรมดานับเฉพาะ intent ที่เพิ่งแสดงก่อนหน้า
+คำถาม คำตอบรับที่อยู่ใน quote หรือ code block และคำตอบที่มาก่อนแสดง intent ไม่นับ
 ตรวจ target และ payload ซ้ำทันทีก่อนทำ การอนุมัติ revision, environment หรือ payload หนึ่ง ใช้กับอีกอันไม่ได้
 
 ## Workflow
@@ -74,11 +78,12 @@ pull request ให้ข้ามเฉพาะ pull request
    RED, implement minimum GREEN, run focused and required regression checks. Consult the
    `tdd` discipline and `codebase-design` vocabulary without inventing host-specific
    invocation syntax. Return exact paths, base SHA, check commands/results, remaining
-   acceptance gaps and the commit on their own ticket branch.
+   acceptance gaps and the commit on their own ticket branch, or the verified diff when
+   commits are ruled out.
 7. Integrate one verified result at a time. Recheck the integration tip and worker base;
    test the worker against the current tip before integration. If the tip or semantic
-   payload drifts, rebuild verification. Bring only that ticket's verified commits into
-   the integration branch. Confirm the merge and
+   payload drifts, rebuild verification. Bring only that ticket's verified commits, or its verified
+   diff when commits are ruled out, into the integration branch or worktree. Confirm the merge and
    integration checks, then mark the ticket integrated and recompute the frontier.
    A worker being done, a branch existing or an open PR never unlocks dependents.
 8. Review the whole integration diff against the spec with the `code-review` discipline.
@@ -92,9 +97,9 @@ pull request ให้ข้ามเฉพาะ pull request
    secrets, and the push lands on the integration branch of the one intended repository
    with no tags. Open the PR as a draft on that repository with an explicit repository
    selector, and mark it ready only after required acceptance and CI are verified; stop
-   before merge. Follow the [Opening a PR](../poteto-mode/playbooks/opening-a-pr.md)
+   before merge. Follow the [Opening a PR](playbooks/opening-a-pr.md)
    playbook. Ticket closure and other tracker writes need the exact ticket IDs,
-   operations and payloads shown and approved first.
+   operations and payloads shown and a recorded approval for that exact operation first.
 10. Offer cleanup only for worktrees this run owns. Show exact targets and obtain cleanup
     approval. Preserve failed or dirty worktrees, unrelated user files and evidence.
 

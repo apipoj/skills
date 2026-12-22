@@ -187,8 +187,8 @@ Blast Radius คือผลกระทบหรือขอบเขตที�
 1. **ตรวจงาน** ตรวจ branch, remote, dirty/untracked files, diff, outgoing commits, review, gates, auth และ repository instructions ระบุ GitHub repository จาก selected remote URL และคำสั่งของ repo ให้ชัดเจน ใน fork ห้ามปล่อยให้ CLI infer fork parent เป็น PR target ให้ bind explicit repository selector เช่น `GH_REPO=<owner/repo>` หรือ `--repo <owner/repo>` กับทุก GitHub read/write แล้วตรวจ repository ที่ตอบกลับมา
 2. **ร่าง PR** สร้าง title และ PR body ตามเทมเพลตด้านบน พร้อม exact paths และ safety findings ถ้าเป็น prepare-only ให้หยุดตรงนี้โดยไม่ write อะไรเลย
 3. **Verify** secret-scan diff ที่จะส่งจริงและรัน gates ถ้า auth หาย, gate fail หรือ scan เจอปัญหา ให้ `BLOCKED` ถ้าคำสั่ง scan fail หรือได้ output ว่างทั้งที่มี outgoing commits ก็ถือว่า `BLOCKED` ไม่ใช่ผ่าน
-4. **ส่งงานภายใน Authority** commit เฉพาะงานที่ review แล้ว โดยดูจาก staged patch ไม่ใช่แค่รายชื่อ path ก่อน push ทุกครั้ง patch ของ commit ที่จะส่งออกจริง รวม merge commit ต้องไม่มีของคนอื่นและไม่มี secret และ push ต้องลงบน branch ที่ไม่ใช่ default เพียง branch เดียวของ repository ที่ตั้งใจเท่านั้น โดยไม่ส่ง tag pull request ต้องเปิดบน repository นั้นโดยระบุชื่อชัด แล้วหยุดก่อน merge อ่าน playbook [Opening a PR](../poteto-mode/playbooks/opening-a-pr.md) ก่อน commit ครั้งแรก วิธีทำด้วย Git อยู่ในนั้น
-5. **Gate ที่เหลือ** effect ที่ Authority ไม่ครอบคลุม เช่น push แบบ `--force-with-lease` ให้แสดง envelope ใน Approval Protocol แล้วรออนุมัติ
+4. **ส่งงานภายใน Authority** commit เฉพาะงานที่ review แล้ว โดยดูจาก staged patch ไม่ใช่แค่รายชื่อ path และ secret-scan staged index (`git diff --cached`) ซ้ำทันทีก่อน commit ก่อน push ทุกครั้ง patch ของ commit ที่จะส่งออกจริง รวม merge commit ต้องไม่มีของคนอื่นและไม่มี secret และ push ต้องลงบน branch ที่ไม่ใช่ default เพียง branch เดียวของ repository ที่ตั้งใจเท่านั้น โดยไม่ส่ง tag pull request ต้องเปิดบน repository นั้นโดยระบุชื่อชัด แล้วหยุดก่อน merge อ่าน playbook [Opening a PR](playbooks/opening-a-pr.md) ก่อน commit ครั้งแรก วิธีทำด้วย Git อยู่ในนั้น
+5. **Gate ที่เหลือ** effect ที่ Authority ไม่ครอบคลุม เช่น force-push ให้แสดง envelope ใน Approval Protocol แล้วรออนุมัติ force-push ที่อนุมัติแล้วต้องระบุ tip ปลายทางที่จะถูกแทนใน `expected_remote_tip` และต้อง fail ถ้า tip บน remote ไม่ตรงตอน push คำสั่ง lease อยู่ใน playbook
 6. **อ่านผลจริง** รายงาน commit SHA, remote ref, PR URL และ CI state ของ head ที่ push แล้ว การแก้ CI คือการเปลี่ยนแปลงใหม่ภายใต้ Authority เดิม ต้องรัน gates และ scan outgoing patch ใหม่ก่อน push
 
 ## Approval Protocol
@@ -205,6 +205,7 @@ canonicalize write object แบบ stable key ordering แล้วใช้ SH
   "approval_mode": "confirm",
   "intent_digest": "<64 lowercase hex>",
   "target": {"remote": "<remote>", "branch": "<branch>", "repository": "<owner/repo>"},
+  "expected_remote_tip": "<SHA ปลายทางที่ force-push จะแทน หรือ null>",
   "paths": ["<reviewed path>"],
   "commits": ["<outgoing หรือ proposed commit>"],
   "commands": ["<exact git/API command + environment + argv รวม GH_REPO=<owner/repo>>"],
@@ -224,7 +225,7 @@ canonicalize write object แบบ stable key ordering แล้วใช้ SH
 ## Safety Rules
 
 - prepare-only และคำขอให้เก็บไว้ในเครื่อง ห้าม stage, commit, push หรือเรียก write API
-- ห้าม merge, deploy, force-push หรือเขียน default/protected branch โดยไม่ได้อนุมัติผ่าน envelope
+- ห้าม merge, deploy, force-push หรือเขียน default/protected branch โดยไม่ได้อนุมัติผ่าน envelope และ force-push ที่อนุมัติแล้วต้อง fail ถ้า tip ปลายทางขยับไปจากที่อนุมัติ
 - อย่า push จาก dirty `main` push ไปได้แค่ branch ที่ไม่ใช่ default หนึ่ง branch
 - Stage เฉพาะงานที่ review แล้ว อย่า `git add .` เมื่อมี untracked/generated/operator files
 - Secret-scan staged diff ก่อน commit และ outgoing patch ก่อน push
