@@ -150,7 +150,7 @@ describe('response policy gate', () => {
   });
 
   test('does not flag an ordinary sentence that only mentions a retired word', () => {
-    const prose = CANONICAL.replace('## Workflow', 'Clarity matters - keep it.\n- Prefer brevity in reports.\n\n## Workflow');
+    const prose = CANONICAL.replace('## Workflow', 'Clarity matters - keep it.\n- Prefer brevity in reports.\n- Clarity-focused reviews come first.\n* **Humanity-first** wording stays.\n\n## Workflow');
     const { dir, contract } = fixture({ spk: prose, en: prose, th: prose });
     expect(collectResponsePolicyErrors(dir, contract)).toEqual([]);
   });
@@ -167,6 +167,26 @@ describe('response policy gate', () => {
     const changed = changedTerminology(CANONICAL).replace(heading, variant);
     expect(changed).not.toContain(`${heading}\n\n${block}`);
     const { dir, contract } = fixture({ spk: CANONICAL, en: CANONICAL, th: changed });
+    expect(collectResponsePolicyErrors(dir, contract)).toEqual([
+      'skills/demo/SKILL.md: carries "## Response Rules" without the canonical block verbatim',
+    ]);
+  });
+
+  test.each([
+    ['trailing space', `${heading} `],
+    ['closing hashes', `${heading} ##`],
+  ])('a Thai heading with %s passes when the canonical block sits directly under it', (_name, variant) => {
+    const thai = CANONICAL.replace(`${heading}\n`, `${variant}\n`);
+    expect(thai).not.toContain(`${heading}\n\n${block}`);
+    const { dir, contract } = fixture({ spk: CANONICAL, en: CANONICAL, th: thai });
+    expect(collectResponsePolicyErrors(dir, contract)).toEqual([]);
+  });
+
+  test('a canonical copy elsewhere in a Thai source cannot vouch for a changed block under the heading', () => {
+    // the copy follows inline text, so it is not a heading and only the changed block is
+    const thai = `${changedTerminology(CANONICAL)}\nInline reference: ${heading}\n\n${block}\n`;
+    expect(thai).toContain(`${heading}\n\n${block}`);
+    const { dir, contract } = fixture({ spk: CANONICAL, en: CANONICAL, th: thai });
     expect(collectResponsePolicyErrors(dir, contract)).toEqual([
       'skills/demo/SKILL.md: carries "## Response Rules" without the canonical block verbatim',
     ]);

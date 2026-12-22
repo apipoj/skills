@@ -37,10 +37,11 @@ function escapeRegExp(text) {
 
 // Any Markdown list item (-, * or + marker, any indent) whose label is a retired
 // rule, bold or not, so a different marker or emphasis cannot slip one back in.
+// The label must end at a colon or a spaced dash, so "Clarity-focused" is prose.
 function retiredRuleErrors(relative, text) {
   return RETIRED_RULES
     .filter((rule) => new RegExp(
-      `^[ \\t]*[-*+][ \\t]+(?:\\*\\*|__)?${rule}(?:\\*\\*|__)?[ \\t]*[—:–-]`, 'm',
+      `^[ \\t]*[-*+][ \\t]+(?:\\*\\*|__)?${rule}(?:\\*\\*|__)?(?::|[ \\t]+[—–-](?:[ \\t]|$))`, 'm',
     ).test(text))
     .map((rule) => `${relative}: still carries the retired "${rule}" response rule`);
 }
@@ -91,10 +92,11 @@ function collectResponsePolicyErrors(rootDir = REPO_ROOT, contract = CONTRACT) {
     const thaiFile = thai && path.join(rootDir, ...thai.split('/'));
     if (thaiFile && fs.existsSync(thaiFile)) {
       const text = fs.readFileSync(thaiFile, 'utf8').replace(/\r\n/g, '\n');
-      // one heading, and it is the canonical one: a second or variant heading
-      // could otherwise carry a changed rule next to the canonical copy
-      const headings = text.match(headingPattern(policy.heading)) || [];
-      if (headings.length > 0 && (headings.length !== 1 || !text.includes(section))) {
+      // exactly one heading, and the canonical block directly under it: a second
+      // heading, or a canonical copy elsewhere in the file, must not vouch for it
+      const headings = [...text.matchAll(headingPattern(policy.heading))];
+      const underHeading = (match) => text.startsWith(`\n\n${policy.block}`, match.index + match[0].length);
+      if (headings.length > 0 && (headings.length !== 1 || !underHeading(headings[0]))) {
         errors.push(`${thai}: carries "${policy.heading}" without the canonical block verbatim`);
       }
       errors.push(...retiredRuleErrors(thai, text));
