@@ -172,7 +172,11 @@ describe('provider-neutral workflow and authority contracts', () => {
     expect(english).toMatch(/does not authorize\s+planning or development/i);
     expect(english).toMatch(/native, semi-formal Thai/i);
     expect(english).toMatch(/paragraphs to 2–4 sentences/i);
-    expect(english).toMatch(/familiar technical English over literal translation/i);
+    // 8.3.0 dropped the Humanity bullet that carried "familiar technical English over
+    // literal translation"; the Terminology rule now carries that behaviour.
+    expect(english).toMatch(/keep it in its English form; never respell it phonetically/i);
+    expect(english).toMatch(/or translate it literally/i);
+    expect(english).not.toMatch(/familiar technical English over literal translation/i);
     expect(english).toMatch(/Bold only 1–3 decision keywords/i);
     expect(english).toMatch(/familiar work analogy only when they reduce reading time/i);
     expect(english).toMatch(/💡 ในความเห็นของผม[\s\S]*use no other emoji/i);
