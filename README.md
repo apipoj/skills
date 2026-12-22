@@ -111,7 +111,7 @@ npx skills@latest add apipoj/skills
 | `/spk:deploy` | direct main-thread workflow | พิมพ์เอง |
 | `/spk:wizard` | direct main-thread workflow | agent เรียกเองได้ |
 | `/spk:pr` | direct main-thread workflow | พิมพ์เอง |
-| `/spk:task-to-pr` | direct main-thread workflow | พิมพ์เอง |
+| `/spk:task-to-pr` | direct main-thread workflow | agent เรียกเองได้ |
 | `/spk:add-knowledge` | direct main-thread workflow | พิมพ์เอง |
 | `/spk:load-project` | direct main-thread workflow | agent เรียกเองได้ |
 | `/spk:ask-project` | researcher | agent เรียกเองได้ |
@@ -123,7 +123,7 @@ npx skills@latest add apipoj/skills
 | `/spk:bala` | direct main-thread workflow | พิมพ์เอง |
 | `/spk:sunzi` | direct main-thread workflow | พิมพ์เอง |
 | `/spk:create-verification-skill` | direct main-thread workflow | agent เรียกเองได้ |
-| `/spk:implement-spec` | direct main-thread workflow | พิมพ์เอง |
+| `/spk:implement-spec` | direct main-thread workflow | agent เรียกเองได้ |
 | `/spk:retro` | direct main-thread workflow | พิมพ์เอง |
 | `/spk:no-comments` | direct main-thread workflow | agent เรียกเองได้ |
 | `/spk:create-formal-verification-skill` | direct main-thread workflow | agent เรียกเองได้ |

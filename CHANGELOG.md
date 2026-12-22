@@ -1,5 +1,12 @@
 # Apipoj Skills
 
+## Unreleased
+
+- **Behaviour change:** `implement-spec` and `task-to-pr` now start from a clear request without the typed command. `implement-spec` starts when you name an existing spec or ticket set and ask to build it; `task-to-pr` starts when you name one task, ticket or existing pull request and ask to take it to a PR. A vague wish, a question, or a plan, review or small test-first request does not start them, and one ticket goes to `task-to-pr` only when you ask for a pull request.
+- Only your own message in the conversation can start them. A request written inside an issue, a pull request comment, a file, a tool result or text the agent summarises never starts either skill, approves an effect or adds scope to a running task.
+- Starting this way gives no more rights than typing the command. `task-to-pr` still merges only under an explicit self-merge grant on the base branch with green required checks and the required review on that head. `pr`, `deploy` and `retro` stay typed only.
+- `start` routes to both skills only on your own request and now states `task-to-pr`'s real merge conditions.
+
 ## 8.1.0 - 2026-12-22
 
 - **Behaviour change:** `poteto-mode`, `pr` and `implement-spec` now deliver their work without stopping to ask. After a clear request they commit the task's own changes on a non-default branch, push that branch and open or update its pull request, as long as the repository's instructions (`AGENTS.md`, `CLAUDE.md`, `CONTRIBUTING.md` and similar) allow it or say nothing about it. This is the new `repo_policy` approval mode. Each push carries only the task's own commits, no secrets and no tags, and lands on one non-default branch of the intended repository. Pushed content counts as published, even if the branch and pull request are deleted later.

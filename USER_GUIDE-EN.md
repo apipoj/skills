@@ -91,11 +91,14 @@ When uncertain, always begin with `/spk:start`. Use this table when you want to 
 | Understand and maintain project knowledge | `/spk:setup`, `/spk:load-project`, `/spk:ask-project`, `/spk:research`, `/spk:add-knowledge`, `/spk:check-wiki`, `/spk:write-skills` |
 | Check the system and prepare delivery | `/spk:doctor`, `/spk:check-release`, `/spk:pr`, `/spk:task-to-pr`, `/spk:deploy`, `/spk:wizard`, `/spk:uninstall` |
 
-`implement-spec` and `retro` are typed only. Use `implement-spec` for a supplied spec
-and dependency-linked tickets across isolated worktrees; it requires exact approval
-for Git and remote writes. Use `retro` to review a coding session and turn its top
-lessons into checks proven to fail on the mistake; it edits the workspace but never
-commits. On Codex, type `$spk:implement-spec` or `$spk:retro`.
+`implement-spec` and `task-to-pr` also start without the command when you ask clearly:
+point at an existing spec or ticket set and ask to build it (`implement-spec`), or name
+one task, ticket or existing pull request and ask to take it to a PR (`task-to-pr`).
+A vague wish, a question, or a plan or review request does not start them, and neither
+does a request written inside an issue, comment or file. Starting this way gives no
+more rights than typing the command. `retro` stays typed only: it reviews a coding
+session and turns its top lessons into checks proven to fail on the mistake; it edits
+the workspace but never commits. On Codex, type `$spk:retro`.
 
 ## Common recipes
 

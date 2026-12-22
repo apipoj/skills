@@ -77,7 +77,7 @@ Select skills from the Thai-first `skills/` tree. Do not combine this with a nat
 | `/spk:deploy` | direct main-thread workflow | typed only |
 | `/spk:wizard` | direct main-thread workflow | model or typed |
 | `/spk:pr` | direct main-thread workflow | typed only |
-| `/spk:task-to-pr` | direct main-thread workflow | typed only |
+| `/spk:task-to-pr` | direct main-thread workflow | model or typed |
 | `/spk:add-knowledge` | direct main-thread workflow | typed only |
 | `/spk:load-project` | direct main-thread workflow | model or typed |
 | `/spk:ask-project` | researcher | model or typed |
@@ -89,7 +89,7 @@ Select skills from the Thai-first `skills/` tree. Do not combine this with a nat
 | `/spk:bala` | direct main-thread workflow | typed only |
 | `/spk:sunzi` | direct main-thread workflow | typed only |
 | `/spk:create-verification-skill` | direct main-thread workflow | model or typed |
-| `/spk:implement-spec` | direct main-thread workflow | typed only |
+| `/spk:implement-spec` | direct main-thread workflow | model or typed |
 | `/spk:retro` | direct main-thread workflow | typed only |
 | `/spk:no-comments` | direct main-thread workflow | model or typed |
 | `/spk:create-formal-verification-skill` | direct main-thread workflow | model or typed |
