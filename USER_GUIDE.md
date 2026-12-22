@@ -94,8 +94,8 @@ npx skills@latest add apipoj/skills
 `implement-spec` และ `retro` ต้องพิมพ์เรียกเอง ใช้ `implement-spec` เมื่อมีสเปกและ
 ticket ที่เชื่อม dependency แล้ว ต้องการแบ่งงานใน worktree แยกและรวมใน integration
 branch โดยขอ approval สำหรับ Git และ remote write ใช้ `retro` เพื่อทบทวน session
-และเสนอวิธีปรับ environment โดยไม่แก้ไฟล์ บน Codex ใช้ `$spk:implement-spec` หรือ
-`$spk:retro`
+แล้วเปลี่ยนบทเรียนสำคัญเป็น check ที่พิสูจน์แล้วว่า fail กับความผิดพลาดเดิม แก้ไฟล์ใน workspace
+แต่ไม่ commit บน Codex ใช้ `$spk:implement-spec` หรือ `$spk:retro`
 
 ## สูตรใช้งานที่พบบ่อย
 

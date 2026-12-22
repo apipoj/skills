@@ -508,6 +508,72 @@ describe('provider-neutral workflow and authority contracts', () => {
     }
   });
 
+  // Owner decision (2026-12-22): retro closes the loop. It may write proven checks inside the
+  // workspace, but it never delivers (commit, push, PR), never weakens a gate, and never writes
+  // a check it has not shown failing on the mistake and passing on the fix.
+  const RETRO_AUTHORITY = [
+    ['strongest check order', /preferring in order: a type or structural constraint, a lint rule whose error names the fix, a test, a step in the project's verify script or project-local verification skill, a hook/],
+    ['note is last resort', /A note in docs or AGENTS\.md is the last resort, only for a judgment call no tool can check/],
+    ['fails then passes', /Show it fails on the original mistake, or a faithful reproduction[\s\S]*and passes on the corrected state/],
+    ['unproven becomes recommendation', /an unproven check is removed and reported as a recommendation/],
+    ['workspace only', /Write only inside the project: checks, their wiring and the rare note/],
+    ['no delivery', /Do not commit, push, open a pull request,/],
+    ['no CI workflow edits', /edit CI workflow files/],
+    ['no global steering', /touch global or user-level steering files/],
+    ['delivery owner', /delivery belongs to `poteto-mode` or `pr`/],
+    ['never weaken a gate', /Never weaken a gate to make a lesson pass: do not change secret scanners, approval rules, CI permissions or branch protection, and do not disable rules, skip tests or loosen thresholds/],
+    ['gate-weakening fix refused', /loosens a gate[\s\S]*\| Refuse it, leave the gate unchanged/],
+    ['no fake note', /never call it a check/],
+    ['no manufactured lessons', /never manufacture lessons, checks or notes/],
+  ];
+
+  function missingRetroAuthority(text) {
+    const body = flat(text);
+    return RETRO_AUTHORITY.filter(([, pattern]) => !pattern.test(body)).map(([name]) => name);
+  }
+
+  test('retro writes proven checks in the workspace and never delivers or weakens a gate', () => {
+    const retro = CONTRACT_BY_ID.get('retro');
+    expect(retro.effectLevel).toBe('workspace_write');
+    expect(retro.approvalMode).toBeUndefined();
+    expect(retro.autonomyProfile).toBe('afk_local');
+    expect(retro.activation.allowImplicitInvocation).toBe(false);
+
+    const guardrails = flat(retro.guardrails.join(' '));
+    expect(guardrails).toMatch(/do not commit, push, open a pull request, install tools, add dependencies, edit CI workflow files, or change global or user-level steering files/);
+    expect(guardrails).toMatch(/Never weaken a gate to make a lesson pass: no changes to secret scanners, approval rules, CI permissions or branch protection/);
+    expect(guardrails).toMatch(/Write a check only after it fails on the mistake and passes on the corrected state in this turn/);
+    expect(retro.workflow.find(step => step.phase === 'verify').instruction)
+      .toMatch(/an unproven check is removed and reported as a recommendation\. Leave delivery to poteto-mode or pr/);
+    expect(retro.evidence).toContain('failing-then-passing output per written check');
+
+    for (const file of [path.join(SHARED_SKILLS, 'retro', 'SKILL.md'), nativeSkillFile('retro')]) {
+      const text = read(file);
+      expect(missingRetroAuthority(text)).toEqual([]);
+      expect(flat(text)).not.toMatch(/Read only\. Do not create reports, modify files/);
+      expect(flat(text)).not.toMatch(/not authorization to apply it|not a code-correctness review or permission to apply/);
+    }
+  });
+
+  test('deleting any retro boundary fails the check', () => {
+    const deletions = [
+      ['no delivery', 'Do not commit, push, open a pull request,'],
+      ['never weaken a gate', 'do not change secret scanners,'],
+      ['unproven becomes recommendation', 'an unproven check is removed and reported as a recommendation'],
+      ['fails then passes', 'and passes on the corrected state'],
+      ['gate-weakening fix refused', '| Refuse it, leave the gate unchanged'],
+      ['no fake note', 'never call it a check'],
+      ['note is last resort', 'A note in docs or AGENTS.md is the last resort'],
+    ];
+    for (const file of [path.join(SHARED_SKILLS, 'retro', 'SKILL.md'), nativeSkillFile('retro')]) {
+      const text = read(file);
+      for (const [name, snippet] of deletions) {
+        expect(text).toContain(snippet);
+        expect(missingRetroAuthority(text.replace(snippet, ''))).toContain(name);
+      }
+    }
+  });
+
   test('the main skill owns approval and any delegated worker never solicits it', () => {
     // The deploy/PR worker agents were folded into their skills; the gate stays with the skill.
     const deploy = read(path.join(SHARED_SKILLS, 'deploy', 'SKILL.md'));

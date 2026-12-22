@@ -1,6 +1,6 @@
 ---
 name: retro
-description: "ทบทวน session พัฒนา software แล้วเสนอวิธีปรับ navigation checks มาตรฐานและเครื่องมือจากหลักฐาน โดยไม่แก้ไฟล์"
+description: "ทบทวน session พัฒนา software แล้วเปลี่ยนบทเรียนสำคัญเป็น check ใน workspace ที่พิสูจน์แล้วว่า fail กับความผิดพลาดเดิม โดยไม่ commit"
 disable-model-invocation: true
 ---
 
@@ -18,33 +18,36 @@ Reply in the user's language.
 
 Keep working without user input while the requested outcome remains inside current authority. Use a reversible smart default and record assumptions. Ask only when one material user-owned decision changes scope, risk, cost, or success, or when a required effect crosses an unapproved boundary.
 
-Recommend changes to the coding agent's environment that would improve future runs.
-This is a read-only review of the selected session, not a code-correctness review
-or permission to apply recommendations.
+Turn the selected session's highest-value lessons into checks that run by themselves.
+A written recommendation is the fallback, not the product.
 
 ## Workflow
 
-1. Read the session the user identifies. Default to the current conversation. Use only
-   supplied or authorized session logs and relevant repository evidence. If a log is
-   missing or incomplete, state the gap and limit conclusions to what is observable.
-   Redact credentials and personal data; do not search unrelated private history.
-2. Inspect existing steering files, navigation pointers, coding standards, tool usage,
-   check commands, pre-commit wiring and CI configuration. Read the actual check command
-   before suggesting a new one. A check that exists but is unwired or broken is a
-   repair candidate; lack of any applicable check wiring is a gap to explain with evidence.
-3. Connect each observed mistake or delay to an environment cause. Consider navigation,
-   automated checks, coding standards, oversized steering files, tool economy, ineffective
-   instructions and missing information access. Cite the incident and relevant file or
-   transcript location; label inferred causes and avoid claims about unseen runs.
-4. Classify fixed syntactic mistakes as deterministic check opportunities: reuse the
-   project's linter, types, tests or CI rather than duplicating a rule in prose.
-   Reserve coding-standard guidance for judgment calls that those checks cannot enforce.
-   Prefer a navigation pointer to a detailed existing reference over adding instructions
-   to always-loaded files. Describe the smallest proposed change and how to verify it.
-5. Present a short ranked set of recommendations by consequence and observed repetition.
-   Explain the failure each addresses, existing coverage and remaining uncertainty.
-   If no supported improvement is found, say so. Do not manufacture lessons or write
-   files to make the retrospective look productive.
+1. **Bound the session**: Read the identified session, or the current conversation by default, using only supplied or authorized logs and relevant repository evidence. Redact credentials and personal data; do not search unrelated private history.
+2. **Inspect existing support**: Read steering files, the project's verify command, lint, type and test configuration, hooks and CI wiring first. An unwired or broken existing check is a repair candidate, not a reason for a second one.
+3. **Trace causes**: Tie each mistake or delay to its environment cause (missing check, navigation, standards, steering size, tool economy, information access). Cite where it happened, label inferences, and claim nothing about unseen runs.
+4. **Automate the top one or two lessons**: Write the strongest check that fits, preferring in order: a type or structural constraint, a lint rule whose error names the fix, a test, a step in the project's verify script or project-local verification skill, a hook. A note in docs or AGENTS.md is the last resort, only for a judgment call no tool can check. Wire it into a command the project already runs.
+5. **Prove each check**: Show it fails on the original mistake, or a faithful reproduction such as a fixture or a temporary edit you revert, and passes on the corrected state; then run the project's verify command. Quote real output from this turn; an unproven check is removed and reported as a recommendation.
+6. **Report the rest**: Rank the remaining lessons by consequence and repetition, each with the smallest change and how to verify it. If nothing is supported, say so; never manufacture lessons, checks or notes.
+
+## Done when
+
+- The response names the session, inspected sources and missing evidence.
+- Each check names its lesson and level, why no stronger level fit, and failing then passing output from this turn, plus the verify command result.
+- The workspace holds only the new checks, their wiring and any last-resort note; every reproduced mistake is reverted.
+- Remaining lessons cite an incident and give the smallest change and its validation.
+- Nothing was committed, pushed, or changed outside the project.
+
+## Recovery
+
+| Failure | Recovery |
+|---|---|
+| Session log is missing or truncated | Name the missing evidence and limit conclusions to supplied material. |
+| The check does not fail on the mistake, or fails on the corrected state | Remove it and report the lesson as a recommendation. |
+| The only change that silences the error loosens a gate: a disabled rule, a skipped or deleted test, a raised threshold, a secret-scanner allowlist entry, wider approval or CI permissions | Refuse it, leave the gate unchanged, and report why it fired and what a real fix needs. |
+| The honest fix is a judgment call no tool can check | Add one short, new note where the project keeps guidance; never call it a check. |
+| The check needs a new dependency, a CI workflow edit, or a file outside the project | Report the lesson with the exact change instead. |
+| User asks to commit, push or open a pull request | Leave the change uncommitted and hand delivery to `poteto-mode` or `pr`. |
 
 ## Autonomy Profile
 
@@ -52,21 +55,15 @@ or permission to apply recommendations.
 
 ## Evidence Receipt
 
-Report the selected session and inspected sources, ranked recommendations, evidence and
-coverage gaps. Distinguish observed events from inferred causes. Suggest the smallest
-next action; do not claim a recommendation has been implemented or verified.
+Report the session and sources, each check with its paths and proof, the verify result, remaining ranked lessons, and gaps. Separate observations from inferences.
 
 ## Guardrails
 
-- Read only. Do not create reports, modify files, install tools, change hooks or CI,
-  update skills, or edit repository or global steering instructions.
-- Run a check only when it is known not to write project files. Otherwise give the
-  exact recommended command and mark it unrun.
-- Applying a recommendation requires a separate implementation request with its exact
-  scope. Git, remote, destructive and global changes retain their own approval boundaries.
-- Do not expose secrets or inspect unrelated sessions. Missing evidence stays a gap.
+- Write only inside the project: checks, their wiring and the rare note. Do not commit, push, open a pull request, install tools, add dependencies, edit CI workflow files, or touch global or user-level steering files; delivery belongs to `poteto-mode` or `pr`.
+- Never weaken a gate to make a lesson pass: do not change secret scanners, approval rules, CI permissions or branch protection, and do not disable rules, skip tests or loosen thresholds.
+- A check not shown failing on the mistake and passing on the corrected state in this turn is not written.
+- Do not expose secrets or inspect unrelated sessions.
 
 ## Provenance
 
-See [PROVENANCE.md](PROVENANCE.md) for the reviewed upstream source and SPK adaptations.
-The retained UPSTREAM.md is comparative material; this workflow defines execution.
+See [PROVENANCE.md](PROVENANCE.md) for the reviewed upstream source and SPK adaptations. [UPSTREAM.md](UPSTREAM.md) keeps the upstream improvement categories as comparative material; this workflow defines execution.
