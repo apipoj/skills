@@ -809,7 +809,8 @@ describe('provider-neutral workflow and authority contracts', () => {
     const playbook = flat(canonical);
     expect(playbook).toMatch(/If the user asked to keep the work local or a repository rule forbids agent commits, no step commits, including a worker's or an integration step/);
     expect(playbook).toMatch(/Work in one worktree, ticket after ticket in dependency order/);
-    expect(playbook).toMatch(/`git add -N -- <new paths>`, then `git diff --binary <base-sha> -- <task paths>`, which covers staged, unstaged and new files/);
+    expect(playbook).toMatch(/run `GIT_INDEX_FILE=<tmp-index> git add -A` and `GIT_INDEX_FILE=<tmp-index> git write-tree` to record `<start-tree>`, which keeps any user edits already there out of the result/);
+    expect(playbook).toMatch(/`git diff --binary --no-textconv --no-ext-diff <start-tree> <end-tree> -- <task paths>`/);
     expect(playbook).not.toMatch(/`git diff --binary > <file>`/);
     expect(playbook).toMatch(/for a worker or integration commit it must equal the verified patch/);
     expect(playbook).toMatch(/Secret-scan `git diff --cached` immediately before `git commit`/);

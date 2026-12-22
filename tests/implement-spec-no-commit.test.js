@@ -20,13 +20,14 @@ const GIT_GLOBAL = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'implement-sp
 fs.writeFileSync(GIT_GLOBAL, '[core]\n\tautocrlf = false\n');
 afterAll(() => fs.rmSync(path.dirname(GIT_GLOBAL), { recursive: true, force: true }));
 
-function git(cwd, args, input) {
+function git(cwd, args, input, extraEnv = {}) {
   return childProcess.execFileSync('git', args, {
     cwd,
     input,
     encoding: 'utf8',
     env: {
       ...process.env,
+      ...extraEnv,
       GIT_AUTHOR_NAME: 'Fixture', GIT_AUTHOR_EMAIL: 'fixture@example.invalid',
       GIT_COMMITTER_NAME: 'Fixture', GIT_COMMITTER_EMAIL: 'fixture@example.invalid',
       GIT_CONFIG_NOSYSTEM: '1', GIT_CONFIG_GLOBAL: GIT_GLOBAL,
@@ -39,12 +40,31 @@ function write(root, file, text) {
   fs.writeFileSync(path.join(root, file), text);
 }
 
-// The playbook's kept-local result: mark new task files intent-to-add, then diff against the base.
-function completePatch(cwd, baseSha, taskPaths) {
-  const untracked = git(cwd, ['ls-files', '--others', '--exclude-standard', '--', ...taskPaths])
-    .split('\n').filter(Boolean);
-  if (untracked.length) git(cwd, ['add', '-N', '--', ...untracked]);
-  return git(cwd, ['diff', '--binary', baseSha, '--', ...taskPaths]);
+// The playbook's snapshot: a tree of the whole worktree, built in a copy of the index so the
+// user's worktree and real index stay untouched.
+function snapshotTree(cwd) {
+  const index = path.resolve(cwd, git(cwd, ['rev-parse', '--git-path', 'index']).trim());
+  const tmpIndex = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'implement-spec-index-')), 'index');
+  try {
+    fs.copyFileSync(index, tmpIndex);
+    git(cwd, ['add', '-A'], undefined, { GIT_INDEX_FILE: tmpIndex });
+    return git(cwd, ['write-tree'], undefined, { GIT_INDEX_FILE: tmpIndex }).trim();
+  } finally {
+    fs.rmSync(path.dirname(tmpIndex), { recursive: true, force: true });
+  }
+}
+
+// The playbook's kept-local result: a raw diff from the start snapshot to the current snapshot.
+function completePatch(cwd, startTree, taskPaths) {
+  return git(cwd, ['diff', '--binary', '--no-textconv', '--no-ext-diff', startTree, snapshotTree(cwd), '--', ...taskPaths]);
+}
+
+function applyToFreshCheckout(root, baseSha, patch) {
+  const clone = fs.mkdtempSync(path.join(os.tmpdir(), 'implement-spec-no-commit-clone-'));
+  git(os.tmpdir(), ['clone', '-q', root, clone]);
+  git(clone, ['checkout', '-q', baseSha]);
+  git(clone, ['apply', '--index', '-'], patch);
+  return clone;
 }
 
 const digest = text => crypto.createHash('sha256').update(text).digest('hex');
@@ -67,12 +87,14 @@ describe('implement-spec with commits ruled out', () => {
   afterEach(() => fs.rmSync(root, { recursive: true, force: true }));
 
   test('the playbook names the same complete-patch commands this test runs', () => {
-    expect(PLAYBOOK).toContain('`git add -N -- <new paths>`, then `git diff --binary <base-sha> -- <task paths>`');
+    expect(PLAYBOOK).toContain('run `GIT_INDEX_FILE=<tmp-index> git add -A` and `GIT_INDEX_FILE=<tmp-index> git write-tree` to record `<start-tree>`');
+    expect(PLAYBOOK).toContain('`git diff --binary --no-textconv --no-ext-diff <start-tree> <end-tree> -- <task paths>`');
     expect(PLAYBOOK).toContain('Work in one worktree, ticket after ticket in dependency order');
   });
 
   test('ticket B builds on ticket A in one worktree, nothing is committed, and the patch is complete', () => {
     const taskPaths = ['src', 'README.md'];
+    const startTree = snapshotTree(root);
     let graph = [ticket('A'), ticket('B', ['A'])];
     expect(analyzeTaskGraph(graph).ready).toEqual(['A']);
 
@@ -85,7 +107,7 @@ describe('implement-spec with commits ruled out', () => {
     // A verified ticket without a commit or a patch digest cannot unlock its dependents.
     expect(() => analyzeTaskGraph([ticket('A', [], { status: 'integrated', checksPassed: true }), ticket('B', ['A'])]))
       .toThrow(/integration SHA or patch digest/);
-    const patchAfterA = completePatch(root, baseSha, taskPaths);
+    const patchAfterA = completePatch(root, startTree, taskPaths);
     graph = [ticket('A', [], { status: 'integrated', checksPassed: true, patchDigest: digest(patchAfterA) }), ticket('B', ['A'])];
     expect(analyzeTaskGraph(graph)).toMatchObject({ ready: ['B'], integrated: ['A'] });
 
@@ -99,7 +121,7 @@ describe('implement-spec with commits ruled out', () => {
     expect(price.applyDiscount(1000, 10)).toBe(900);
     expect(price.applyDiscount(80, 150)).toBe(0);
 
-    const finalPatch = completePatch(root, baseSha, taskPaths);
+    const finalPatch = completePatch(root, startTree, taskPaths);
     graph = [graph[0], ticket('B', ['A'], { status: 'integrated', checksPassed: true, patchDigest: digest(finalPatch) })];
     expect(analyzeTaskGraph(graph)).toMatchObject({ ready: [], waiting: [], integrated: ['A', 'B'] });
 
@@ -116,12 +138,84 @@ describe('implement-spec with commits ruled out', () => {
     expect(plain).not.toContain('Percent values are clamped');
 
     // Applied to a fresh checkout of the base, the patch reproduces the final tree exactly.
-    const clone = fs.mkdtempSync(path.join(os.tmpdir(), 'implement-spec-no-commit-clone-'));
+    const clone = applyToFreshCheckout(root, baseSha, finalPatch);
     try {
-      git(os.tmpdir(), ['clone', '-q', root, clone]);
-      git(clone, ['checkout', '-q', baseSha]);
-      git(clone, ['apply', '--index', '-'], finalPatch);
       for (const file of ['src/percent.js', 'src/price.js', 'README.md']) {
+        expect(fs.readFileSync(path.join(clone, file), 'utf8')).toBe(fs.readFileSync(path.join(root, file), 'utf8'));
+      }
+    } finally {
+      fs.rmSync(clone, { recursive: true, force: true });
+    }
+  });
+
+  test('a reused checkout with a user hunk in a task file yields a task-only patch and keeps the user edit', () => {
+    const lines = Array.from({ length: 12 }, (_, i) => `// line ${i + 1}`);
+    write(root, 'src/price.js', [...lines, 'exports.applyDiscount = (price, percent) => price / (1 + percent / 100);', ''].join('\n'));
+    git(root, ['commit', '-qam', 'longer price file']);
+    const base = git(root, ['rev-parse', 'HEAD']).trim();
+
+    // The user's own work in progress, far from the line the ticket changes: one unstaged, one staged.
+    const userEdit = [...lines]; userEdit[0] = '// user: keep this note';
+    write(root, 'src/price.js', [...userEdit, 'exports.applyDiscount = (price, percent) => price / (1 + percent / 100);', ''].join('\n'));
+    write(root, 'NOTES.md', 'user notes\n');
+    git(root, ['add', 'NOTES.md']);
+    const before = { cached: git(root, ['diff', '--cached']), work: git(root, ['diff']) };
+
+    const startTree = snapshotTree(root);
+    expect({ cached: git(root, ['diff', '--cached']), work: git(root, ['diff']) }).toEqual(before);
+
+    // The ticket changes only the last line of the same file.
+    const final = [...userEdit, 'exports.applyDiscount = (price, percent) => price * (1 - percent / 100);', ''].join('\n');
+    write(root, 'src/price.js', final);
+    const patch = completePatch(root, startTree, ['src', 'NOTES.md']);
+
+    expect(patch).toContain('+exports.applyDiscount = (price, percent) => price * (1 - percent / 100);');
+    expect(patch).not.toContain('user: keep this note');
+    expect(patch).not.toContain('NOTES.md');
+    // The user's edits are still in the worktree and the real index, and nothing was committed.
+    expect(fs.readFileSync(path.join(root, 'src/price.js'), 'utf8')).toBe(final);
+    expect(git(root, ['diff', '--cached', '--name-only']).trim()).toBe('NOTES.md');
+    expect(git(root, ['rev-parse', 'HEAD']).trim()).toBe(base);
+
+    // On a fresh checkout of the base, the patch reproduces the task change without the user's hunk.
+    const clone = applyToFreshCheckout(root, base, patch);
+    try {
+      expect(fs.readFileSync(path.join(clone, 'src/price.js'), 'utf8'))
+        .toBe([...lines, 'exports.applyDiscount = (price, percent) => price * (1 - percent / 100);', ''].join('\n'));
+      expect(fs.existsSync(path.join(clone, 'NOTES.md'))).toBe(false);
+    } finally {
+      fs.rmSync(clone, { recursive: true, force: true });
+    }
+  });
+
+  test('a textconv or external diff driver does not alter or drop a task file from the patch', () => {
+    write(root, '.gitattributes', 'assets/*.txt diff=upper\nassets/*.dat diff=hide\n');
+    write(root, 'assets/copy.txt', 'hello\n');
+    write(root, 'assets/table.dat', 'a,b\n');
+    git(root, ['add', '-A']);
+    git(root, ['commit', '-qm', 'assets']);
+    const base = git(root, ['rev-parse', 'HEAD']).trim();
+    git(root, ['config', 'diff.upper.textconv',
+      'node -e "process.stdout.write(require(\'fs\').readFileSync(process.argv[1], \'utf8\').toUpperCase())"']);
+    git(root, ['config', 'diff.hide.command', 'node -e ""']);
+
+    const startTree = snapshotTree(root);
+    write(root, 'assets/copy.txt', 'hello\nmixed Case line\n');
+    write(root, 'assets/table.dat', 'a,b\n1,2\n');
+    const patch = completePatch(root, startTree, ['assets']);
+
+    // With converters on, git shows converted text and hands the .dat file to the external driver.
+    const converted = git(root, ['diff', startTree, snapshotTree(root), '--', 'assets']);
+    expect(converted).toContain('MIXED CASE LINE');
+    expect(converted).not.toContain('\n+1,2\n');
+    // The kept patch is raw: original case and the .dat hunk are both there.
+    expect(patch).toContain('+mixed Case line');
+    expect(patch).not.toContain('MIXED CASE LINE');
+    expect(patch).toContain('\n+1,2\n');
+
+    const clone = applyToFreshCheckout(root, base, patch);
+    try {
+      for (const file of ['assets/copy.txt', 'assets/table.dat']) {
         expect(fs.readFileSync(path.join(clone, file), 'utf8')).toBe(fs.readFileSync(path.join(root, file), 'utf8'));
       }
     } finally {
