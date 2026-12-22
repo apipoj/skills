@@ -14,6 +14,12 @@ const PLAYBOOK = fs.readFileSync(
   'utf8',
 );
 
+// An isolated global config: os.devNull is not a readable config path on Windows, and
+// autocrlf must stay off so the applied patch reproduces the tree byte for byte.
+const GIT_GLOBAL = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'implement-spec-gitconfig-')), 'config');
+fs.writeFileSync(GIT_GLOBAL, '[core]\n\tautocrlf = false\n');
+afterAll(() => fs.rmSync(path.dirname(GIT_GLOBAL), { recursive: true, force: true }));
+
 function git(cwd, args, input) {
   return childProcess.execFileSync('git', args, {
     cwd,
@@ -23,7 +29,7 @@ function git(cwd, args, input) {
       ...process.env,
       GIT_AUTHOR_NAME: 'Fixture', GIT_AUTHOR_EMAIL: 'fixture@example.invalid',
       GIT_COMMITTER_NAME: 'Fixture', GIT_COMMITTER_EMAIL: 'fixture@example.invalid',
-      GIT_CONFIG_NOSYSTEM: '1', GIT_CONFIG_GLOBAL: os.devNull,
+      GIT_CONFIG_NOSYSTEM: '1', GIT_CONFIG_GLOBAL: GIT_GLOBAL,
     },
   });
 }
