@@ -1,11 +1,27 @@
 ---
 name: pr
-description: เตรียม pull request ที่มีขอบเขตจากงานที่ตรวจทานแล้ว ตรวจ diff และ checks ที่แน่นอน และขออนุมัติก่อน push หรือเขียนข้อมูลระยะไกล
+description: เปิดหรืออัปเดต pull request จากงานที่ตรวจทานแล้ว commit บน branch ที่ไม่ใช่ default และ push เองเมื่อกติกาของ repo ไม่ห้าม ส่วน merge และ remote write อื่นต้องขออนุมัติ
 disable-model-invocation: true
 ---
 # pr
 
-Skill นี้เป็น manual-only โหมด default คือ **prepare-only**: สร้าง PR body และ safety report โดยไม่ stage, commit, push หรือสร้าง PR
+Skill นี้เป็น manual-only ใช้เปิดหรืออัปเดต pull request จากงานที่ review แล้ว ถ้าผู้ใช้ขอแค่เตรียมหรือร่าง PR ให้ทำแบบ **prepare-only**: สร้าง PR body และ safety report โดยไม่ stage, commit, push หรือเขียนลง PR
+
+## Authority
+
+อ่าน repository instructions ที่เกี่ยวข้อง (เช่น `AGENTS.md`, `CLAUDE.md` หรือ `CONTRIBUTING.md`)
+ก่อนจะถือว่าไม่ได้พูดถึง ถ้าไม่มี rule ห้าม action นั้น คำขอที่ชัดให้เปิดหรืออัปเดต pull request ให้ทำต่อได้
+
+- **Commit** งานที่ review แล้วบน branch ที่ไม่ใช่ default branch
+- **Push** branch นั้น ให้ถือว่าสิ่งที่ push แล้วเผยแพร่ไปแล้ว แม้จะลบ branch และ PR ทีหลังก็ตาม
+- **เปิดหรืออัปเดต pull request** ของ branch นั้น เมื่อ head ที่ตรวจแล้วอยู่บน remote ที่ตั้งใจแล้ว
+
+ถ้าผู้ใช้ขอให้เก็บไว้ในเครื่อง หรือขอแค่เตรียม ห้ามทำทั้งสามอย่าง รวมถึงอัปเดต pull request ที่มีอยู่แล้ว
+
+ส่วน merge, deploy, publish, force-push, เขียนลง default branch หรือ protected branch, remote write อื่น
+และ effect ที่ทำลายข้อมูลหรือย้อนกลับไม่ได้ ต้องได้การอนุมัติจากเจ้าของสำหรับ target และ payload ปัจจุบันนั้นก่อน
+ผ่าน Approval Protocol ด้านล่าง เพราะสิ่งเหล่านี้เปลี่ยนสิ่งที่คนอื่นใช้งานหรือพึ่งพาอยู่ ตรวจ target และ payload
+ซ้ำทันทีก่อนทำ การอนุมัติ revision, environment หรือ payload หนึ่ง ใช้กับอีกอันไม่ได้
 
 ## รวบรวม Context
 
@@ -16,7 +32,7 @@ Skill นี้เป็น manual-only โหมด default คือ **prepare
 
 ## PR body
 
-เขียน body นี้ตอน prepare-only และตอนเปิด PR หลังอนุมัติ ตัด preamble ทิ้ง ใช้ภาษาโดเมนจาก `CONTEXT.md` ถ้ามี
+เขียน body นี้ตอน prepare-only และตอนเปิด PR ตัด preamble ทิ้ง ใช้ภาษาโดเมนจาก `CONTEXT.md` ถ้ามี
 
 ```markdown
 ## Summary
@@ -168,22 +184,24 @@ Blast Radius คือผลกระทบหรือขอบเขตที�
 
 ## Workflow
 
-1. **Prepare-only เป็น default** ตรวจ branch, remote, dirty/untracked files, diff, outgoing commits, review, gates และ auth ระบุ GitHub repository จาก selected remote URL และคำสั่งของ repo ให้ชัดเจน ใน fork ห้ามปล่อยให้ CLI infer fork parent เป็น PR target ให้ bind explicit repository selector เช่น `GH_REPO=<owner/repo>` หรือ `--repo <owner/repo>` กับทุก GitHub read/write แล้วตรวจ repository ที่ตอบกลับมา จากนั้นสร้าง title และ PR body ตามเทมเพลตด้านบน พร้อม exact paths และ safety findings โดยห้าม local/remote write
-2. **Resolve writes** ถ้า user ขอ commit/push/open/update ให้ list exact paths, commit message, outgoing commits, remote/ref, API operations, title/body digest และ force mode
-3. **Verify** secret-scan proposed staged diff ที่แน่นอนและรัน gates ถ้า auth หายหรือ gate fail ให้ `BLOCKED`
-4. **Bind intent** canonicalize proposed write object แบบ stable key ordering แล้วใช้ SHA-256 lowercase hex ครบ 64 ตัว
-5. **ขอ approval** แสดง intent — target, paths, commits, commands — แล้วถามผ่าน structured choice prompt ของ host ถ้ามี ถ้าไม่มีให้ใช้ numbered list ตั้ง label ของตัวเลือกที่อนุมัติด้วย target จริง เช่น `Push → origin/feat-x, open PR` ห้าม label ว่า `Approve` เฉย ๆ gate นี้เป็น `confirm` กดตัวเลือกนั้นหรือตอบรับธรรมดาก็นับทั้งคู่ แต่คำถาม การขอแก้ คำตอบรับที่อยู่ใน quote หรือ code block และคำตอบที่มาก่อนแสดง intent ไม่นับ ถ้ายังไม่อนุมัติให้คืน envelope และหยุด ห้าม delegate mutating step
-6. **Resume + revalidate** คำนวณ state/digest ใหม่ก่อน write ทุกครั้ง drift ใด ๆ ล้ม approval ให้แสดง intent ใหม่แล้วถามอีกรอบ หนึ่ง approval คุมหนึ่ง intent ไม่ยกไป gate ถัดไปหรือ retry หลังมีอะไรเปลี่ยน
-7. **Execute exact intent** ส่ง approved intent + token ให้ PR worker หรือทำ sequential stage เฉพาะ paths ที่ list, commit/push/API write เฉพาะที่อนุมัติ หลังอนุมัติให้เขียน PR body ชุดเดียวกับตอน prepare-only
-8. **Verify outcome** รายงาน commit SHA, remote ref, PR URL และ CI state การแก้ CI ที่ write/push ต้อง approval ใหม่
+1. **ตรวจงาน** ตรวจ branch, remote, dirty/untracked files, diff, outgoing commits, review, gates, auth และ repository instructions ระบุ GitHub repository จาก selected remote URL และคำสั่งของ repo ให้ชัดเจน ใน fork ห้ามปล่อยให้ CLI infer fork parent เป็น PR target ให้ bind explicit repository selector เช่น `GH_REPO=<owner/repo>` หรือ `--repo <owner/repo>` กับทุก GitHub read/write แล้วตรวจ repository ที่ตอบกลับมา
+2. **ร่าง PR** สร้าง title และ PR body ตามเทมเพลตด้านบน พร้อม exact paths และ safety findings ถ้าเป็น prepare-only ให้หยุดตรงนี้โดยไม่ write อะไรเลย
+3. **Verify** secret-scan diff ที่จะส่งจริงและรัน gates ถ้า auth หาย, gate fail หรือ scan เจอปัญหา ให้ `BLOCKED` ถ้าคำสั่ง scan fail หรือได้ output ว่างทั้งที่มี outgoing commits ก็ถือว่า `BLOCKED` ไม่ใช่ผ่าน
+4. **ส่งงานภายใน Authority** commit เฉพาะงานที่ review แล้ว โดยดูจาก staged patch ไม่ใช่แค่รายชื่อ path ก่อน push ทุกครั้ง patch ของ commit ที่จะส่งออกจริง รวม merge commit ต้องไม่มีของคนอื่นและไม่มี secret และ push ต้องลงบน branch ที่ไม่ใช่ default เพียง branch เดียวของ repository ที่ตั้งใจเท่านั้น โดยไม่ส่ง tag pull request ต้องเปิดบน repository นั้นโดยระบุชื่อชัด แล้วหยุดก่อน merge อ่าน playbook [Opening a PR](../poteto-mode/playbooks/opening-a-pr.md) ก่อน commit ครั้งแรก วิธีทำด้วย Git อยู่ในนั้น
+5. **Gate ที่เหลือ** effect ที่ Authority ไม่ครอบคลุม เช่น push แบบ `--force-with-lease` ให้แสดง envelope ใน Approval Protocol แล้วรออนุมัติ
+6. **อ่านผลจริง** รายงาน commit SHA, remote ref, PR URL และ CI state ของ head ที่ push แล้ว การแก้ CI คือการเปลี่ยนแปลงใหม่ภายใต้ Authority เดิม ต้องรัน gates และ scan outgoing patch ใหม่ก่อน push
 
 ## Approval Protocol
+
+ใช้ envelope นี้เฉพาะ effect ที่ Authority ยัง gate ไว้ แสดง intent — target, paths, commits, commands — แล้วถามผ่าน structured choice prompt ของ host ถ้ามี ถ้าไม่มีให้ใช้ numbered list ตั้ง label ของตัวเลือกที่อนุมัติด้วย target จริง เช่น `Force-push → origin/feat-x` ห้าม label ว่า `Approve` เฉย ๆ gate นี้เป็น `confirm` กดตัวเลือกนั้นหรือตอบรับธรรมดาก็นับทั้งคู่ แต่คำถาม การขอแก้ คำตอบรับที่อยู่ใน quote หรือ code block และคำตอบที่มาก่อนแสดง intent ไม่นับ ถ้ายังไม่อนุมัติให้คืน envelope และหยุด ห้าม delegate step ที่ต้อง gate
+
+canonicalize write object แบบ stable key ordering แล้วใช้ SHA-256 lowercase hex ครบ 64 ตัวเป็น `intent_digest` คำนวณใหม่ทันทีก่อน write drift ใด ๆ ล้ม approval และหนึ่ง approval ไม่ยกไป gate ถัดไปหรือ retry หลังมีอะไรเปลี่ยน
 
 ```json
 {
   "schema": "spk.approval/v1",
   "status": "NEEDS_USER_INPUT",
-  "operation": "pull_request_write",
+  "operation": "gated_remote_write",
   "approval_mode": "confirm",
   "intent_digest": "<64 lowercase hex>",
   "target": {"remote": "<remote>", "branch": "<branch>", "repository": "<owner/repo>"},
@@ -195,24 +213,21 @@ Blast Radius คือผลกระทบหรือขอบเขตที�
 }
 ```
 
-`intent_digest` ยังอยู่ใน envelope ในฐานะตัวจับ drift คำนวณใหม่แล้วเทียบก่อน write ไม่ใช่สิ่งที่ user ต้องพิมพ์
-
 ## Autonomy Profile
 
-`boundary_gated` — เตรียม intent ให้ครบแล้วขออนุมัติ boundary เพียงครั้งเดียว prompt budget 1, repair budget 2 รอบ ก่อนหยุดต้องบันทึก phase, assumption, evidence, attempts และ next action ที่ทำต่อได้
+`afk_local` — prompt budget 0, repair budget 3 รอบ ทำต่อผ่าน inspect, act, verify และ repair ภายในขอบเขตโดยไม่ถามผู้ใช้ ก่อนหยุดต้องบันทึก phase, assumption, evidence, attempts และ next action ที่ทำต่อได้
 
 ## Evidence Receipt
 
-คืน `spk.evidence/v1` ที่มี mode, approval digest, paths, commit/ref, PR URL, commands/gates, files ที่ตั้งใจไม่ stage, risks และ next action
+คืน `spk.evidence/v1` ที่มี mode, paths, commit/ref, PR URL หรือเหตุผลที่งานยังอยู่ในเครื่อง, commands/gates, files ที่ตั้งใจไม่ stage, approval digest ถ้ามี, risks และ next action
 
 ## Safety Rules
 
-- Default เป็น prepare-only: อย่า stage, commit, push หรือ create/update PR เว้นแต่ถูกขออย่างชัดเจน
-- อย่า force-push เว้นแต่ถูกสั่งและใช้ `--force-with-lease`
-- ห้าม network/local write จนกว่า approval จะผ่าน revalidation ของ state ปัจจุบัน
-- อย่า push จาก dirty `main` โดยไม่ระบุ commit ทั้งหมดที่จะออกไป
-- Stage เฉพาะ paths ที่ review แล้ว อย่า `git add .` เมื่อมี untracked/generated/operator files
-- Secret-scan staged diff ก่อน commit
+- prepare-only และคำขอให้เก็บไว้ในเครื่อง ห้าม stage, commit, push หรือเรียก write API
+- ห้าม merge, deploy, force-push หรือเขียน default/protected branch โดยไม่ได้อนุมัติผ่าน envelope
+- อย่า push จาก dirty `main` push ไปได้แค่ branch ที่ไม่ใช่ default หนึ่ง branch
+- Stage เฉพาะงานที่ review แล้ว อย่า `git add .` เมื่อมี untracked/generated/operator files
+- Secret-scan staged diff ก่อน commit และ outgoing patch ก่อน push
 - ถ้า GitHub auth ไม่มี ให้เตรียม PR body ไว้ที่เครื่องแล้วรายงาน setup steps
 
 ## Credits

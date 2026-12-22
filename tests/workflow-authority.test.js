@@ -222,9 +222,13 @@ describe('provider-neutral workflow and authority contracts', () => {
   });
 
   test('standalone external and destructive workflows require a bound approval envelope', () => {
+    // pr delivers under repo_policy (2026-12-22); its envelope still gates every effect
+    // repo_policy leaves to the owner, with confirm semantics.
+    const envelopeMode = { deploy: 'bound_token', pr: 'confirm', uninstall: 'confirm' };
     for (const name of ['deploy', 'pr', 'uninstall']) {
       const text = read(path.join(SHARED_SKILLS, name, 'SKILL.md'));
-      const mode = CONTRACT_BY_ID.get(name).approvalMode;
+      const mode = envelopeMode[name];
+      expect([mode, 'repo_policy']).toContain(CONTRACT_BY_ID.get(name).approvalMode);
       expect(text).toContain('"schema": "spk.approval/v1"');
       expect(text).toContain('"status": "NEEDS_USER_INPUT"');
       expect(text).toContain(`"approval_mode": "${mode}"`);
@@ -242,9 +246,11 @@ describe('provider-neutral workflow and authority contracts', () => {
     expect(flat(deploy)).toMatch(/a plain affirmative is never sufficient/i);
     expect(flat(deploy)).toMatch(/prefix of at least 12 hex characters/i);
 
+    expect(CONTRACT_BY_ID.get('uninstall').approvalMode).toBe('confirm');
+    expect(CONTRACT_BY_ID.get('pr').approvalMode).toBe('repo_policy');
     for (const name of ['pr', 'uninstall']) {
       const text = read(path.join(SHARED_SKILLS, name, 'SKILL.md'));
-      expect(CONTRACT_BY_ID.get(name).approvalMode).toBe('confirm');
+      expect(text).toContain('"approval_mode": "confirm"');
       expect(text).not.toMatch(/spk-approve:<intent_digest>/);
       expect(flat(text)).toMatch(/plain affirmative/i);
       expect(flat(text)).toMatch(/drift invalidates|Any state drift/i);
@@ -259,7 +265,7 @@ describe('provider-neutral workflow and authority contracts', () => {
     expect(text).toMatch(/local browser QA/i);
     expect(text).toMatch(/start the documented local application/i);
     expect(text).toMatch(/repair[\s\S]*commit[\s\S]*push[\s\S]*without another prompt/i);
-    expect(text).toMatch(/never merge or deploy/i);
+    expect(text).toMatch(/Never deploy; merge only the task's own pull request under an explicit self-merge grant, never on silence/);
   });
 
   test('the contract defines approval modes and a button-first interaction policy', () => {
@@ -268,7 +274,9 @@ describe('provider-neutral workflow and authority contracts', () => {
     expect(CONTRACT.approvalModes.bound_token).toMatch(/at least 12 hex characters/i);
     expect(CONTRACT.approvalModes.bound_token).toMatch(/never sufficient/i);
     expect(CONTRACT.approvalModes.task_bound).toMatch(/explicit current request[\s\S]*pull request authorizes bounded/i);
-    expect(CONTRACT.approvalModes.task_bound).toMatch(/never authorizes merge, deployment/i);
+    expect(CONTRACT.approvalModes.task_bound).toMatch(/authorizes merging that task's own pull request only when the repository's applicable instructions explicitly grant agent self-merge for that kind of change, the required checks on the current head are green, and the review those instructions require has passed on that head/i);
+    expect(CONTRACT.approvalModes.task_bound).toMatch(/silence, permission to open pull requests, or a grant for another kind of change is not a grant, and the run then stops at READY_FOR_HUMAN_MERGE/i);
+    expect(CONTRACT.approvalModes.task_bound).toMatch(/never authorizes any other merge, deployment/i);
 
     const policy = CONTRACT.interactionPolicy;
     expect(policy.choicePrompt).toMatch(/structured choice prompt[\s\S]*numbered list/i);
@@ -286,7 +294,7 @@ describe('provider-neutral workflow and authority contracts', () => {
     }
   });
 
-  test('task-to-pr is bounded, independently reviewed, and never merges', () => {
+  test('task-to-pr is bounded, independently reviewed, and merges only on an explicit grant', () => {
     const text = read(path.join(SHARED_SKILLS, 'task-to-pr', 'SKILL.md'));
     expect(flat(text)).toMatch(/at most two post-publication repair rounds/i);
     expect(text).toMatch(/fresh reviewer|fresh independent review/i);
@@ -300,7 +308,7 @@ describe('provider-neutral workflow and authority contracts', () => {
     expect(text).toMatch(/every task-relevant check\s+passes/i);
     expect(text).toContain('READY_FOR_HUMAN_MERGE');
     expect(text).toMatch(/browser QA/i);
-    expect(text).toMatch(/Never merge/i);
+    expect(text).toMatch(/never with an admin or branch-protection bypass/);
   });
 
   test('pull-request workflows pin the selected repository instead of inferring a fork parent', () => {
@@ -309,8 +317,9 @@ describe('provider-neutral workflow and authority contracts', () => {
     expect(repositoryGuidance).toContain('--repo apipoj/skills');
     expect(repositoryGuidance).toContain('GH_REPO=apipoj/skills');
     expect(flat(repositoryGuidance)).toMatch(/fork of `mattpocock\/skills`.*every GitHub write.*hook rejects/i);
-    // Self-merge under the risk tiers is a maintainer policy; shipped workflows still stop before merge.
-    expect(flat(repositoryGuidance)).toMatch(/do not change what the shipped skills may do.*task-to-pr.*ready for human merge/i);
+    // The risk tiers are repository instructions: task-to-pr self-merges only under an explicit grant
+    // there, and the other shipped workflows still stop before merge.
+    expect(flat(repositoryGuidance)).toMatch(/`task-to-pr` merges its own pull request only where such instructions explicitly grant self-merge for that kind of change.*other workflows stop before merge/i);
     expect(flat(repositoryGuidance)).toMatch(/stops at the first failed step/i);
     expect(flat(repositoryGuidance)).toMatch(/covers Bash tool calls in Claude Code only/i);
 
@@ -422,8 +431,8 @@ describe('provider-neutral workflow and authority contracts', () => {
     expect(poteto.effectLevel).toBe('external_write');
     expect(poteto.approvalMode).toBe('repo_policy');
     expect(poteto.autonomyProfile).toBe('afk_local');
-    expect(CONTRACT.skills.filter(skill => skill.approvalMode === 'repo_policy').map(skill => skill.id))
-      .toEqual(['poteto-mode']);
+    expect(CONTRACT.skills.filter(skill => skill.approvalMode === 'repo_policy').map(skill => skill.id).sort())
+      .toEqual(['implement-spec', 'poteto-mode', 'pr']);
 
     const mode = flat(CONTRACT.approvalModes.repo_policy);
     expect(mode).toMatch(/once the applicable repository instructions have been read and do not forbid the action/i);
@@ -504,6 +513,188 @@ describe('provider-neutral workflow and authority contracts', () => {
       for (const [name, snippet] of cases) {
         expect(sources[locale]).toContain(snippet);
         expect(missingAuthority(sources[locale].replace(snippet, ''), locale)).toContain(name);
+      }
+    }
+  });
+
+  // Owner decision (2026-12-22): pr and implement-spec deliver like poteto-mode under repo_policy,
+  // and task-to-pr may merge its own pull request only under an explicit repository grant.
+  // Every other irreversible or shared effect stays behind approval for the exact target and payload.
+  const DELIVERY_AUTHORITY = {
+    pr: {
+      en: [
+        ['read instructions first', /Read the repository's applicable instructions[\s\S]*before you treat them as silent/],
+        ['repo rule can forbid', /Unless a rule there forbids the action, a clear request to open or update a pull request also lets you/],
+        ['commit', /\*\*Commit\*\* the reviewed change on a non-default branch/],
+        ['pushed is published', /Pushed content counts as published/],
+        ['pull request needs verified head', /\*\*Open or update its pull request\*\*, once the verified head is on the intended remote/],
+        ['local or prepare-only skips all three', /When the user asks to keep the change local, or only to prepare, do none of the three, including updates to an existing pull request/],
+        ['gated effects', /Merging, deploying, publishing, force-pushing, writing to the default or a protected branch, any other remote write, and any destructive or irreversible effect need the owner's explicit approval for the exact current target and payload/],
+        ['revalidation', /approval for one revision, environment, or payload does not carry over to another/],
+        ['own staged patch', /judged by the staged patch rather than the path list/],
+        ['outgoing patches clean', /the exact outgoing commit patches, merges included, contain nothing foreign and no secrets/],
+        ['one destination, no tags', /exactly one non-default branch of the one intended repository and sends no tags/],
+        ['stop before merge', /stops before merge/],
+        ['playbook', /\(\.\.\/poteto-mode\/playbooks\/opening-a-pr\.md\)/],
+      ],
+      th: [
+        ['read instructions first', /อ่าน repository instructions ที่เกี่ยวข้อง[\s\S]*ก่อนจะถือว่าไม่ได้พูดถึง/],
+        ['repo rule can forbid', /ถ้าไม่มี rule ห้าม action นั้น คำขอที่ชัดให้เปิดหรืออัปเดต pull request ให้ทำต่อได้/],
+        ['commit', /\*\*Commit\*\* งานที่ review แล้วบน branch ที่ไม่ใช่ default branch/],
+        ['pushed is published', /ถือว่าสิ่งที่ push แล้วเผยแพร่ไปแล้ว/],
+        ['pull request needs verified head', /\*\*เปิดหรืออัปเดต pull request\*\* ของ branch นั้น เมื่อ head ที่ตรวจแล้วอยู่บน remote ที่ตั้งใจแล้ว/],
+        ['local or prepare-only skips all three', /ถ้าผู้ใช้ขอให้เก็บไว้ในเครื่อง หรือขอแค่เตรียม ห้ามทำทั้งสามอย่าง รวมถึงอัปเดต pull request ที่มีอยู่แล้ว/],
+        ['gated effects', /merge, deploy, publish, force-push, เขียนลง default branch หรือ protected branch, remote write อื่น และ effect ที่ทำลายข้อมูลหรือย้อนกลับไม่ได้ ต้องได้การอนุมัติจากเจ้าของสำหรับ target และ payload ปัจจุบันนั้นก่อน/],
+        ['revalidation', /การอนุมัติ revision, environment หรือ payload หนึ่ง ใช้กับอีกอันไม่ได้/],
+        ['own staged patch', /โดยดูจาก staged patch ไม่ใช่แค่รายชื่อ path/],
+        ['outgoing patches clean', /patch ของ commit ที่จะส่งออกจริง รวม merge commit ต้องไม่มีของคนอื่นและไม่มี secret/],
+        ['one destination, no tags', /branch ที่ไม่ใช่ default เพียง branch เดียวของ repository ที่ตั้งใจเท่านั้น โดยไม่ส่ง tag/],
+        ['stop before merge', /หยุดก่อน merge/],
+        ['playbook', /\(\.\.\/poteto-mode\/playbooks\/opening-a-pr\.md\)/],
+      ],
+    },
+    'implement-spec': {
+      en: [
+        ['read instructions first', /Read the repository's applicable instructions[\s\S]*before you treat them as silent/],
+        ['repo rule can forbid', /Unless a rule there forbids the action, a clear request to implement the spec also lets you/],
+        ['commit never default', /\*\*Commit\*\* verified work on the integration branch and ticket branches, never the default branch/],
+        ['pushed is published', /Pushed content counts as published/],
+        ['pull request needs verified head', /\*\*Open or update its pull request\*\*, once the verified integration head is on the intended remote/],
+        ['local only skips all three', /When the user asks to keep the work local, do none of the three, including updates to an existing pull request/],
+        ['user pull-request opt-out', /When the user asks for no pull request, skip only the pull request/],
+        ['gated effects', /Merging, deploying, publishing, force-pushing, writing to the default or a protected branch, tracker writes such as ticket closure, any other remote write, and any destructive or irreversible effect, including worktree removal, need the owner's explicit approval for the exact current target and payload/],
+        ['revalidation', /approval for one revision, environment, or payload does not carry over to another/],
+        ['outgoing patches clean', /outgoing commit patches hold only this spec's verified work and no secrets/],
+        ['one destination, no tags', /the push lands on the integration branch of the one intended repository with no tags/],
+        ['stop before merge', /stop before merge/],
+        ['playbook', /\(\.\.\/poteto-mode\/playbooks\/opening-a-pr\.md\)/],
+      ],
+      th: [
+        ['read instructions first', /อ่าน repository instructions ที่เกี่ยวข้อง[\s\S]*ก่อนจะถือว่าไม่ได้พูดถึง/],
+        ['repo rule can forbid', /ถ้าไม่มี rule ห้าม action นั้น คำขอที่ชัดให้ implement สเปกนี้ให้ทำต่อได้/],
+        ['commit never default', /\*\*Commit\*\* งานที่ verify แล้วบน integration branch และ ticket branch เท่านั้น ห้าม commit ลง default branch/],
+        ['pushed is published', /ถือว่าสิ่งที่ push แล้วเผยแพร่ไปแล้ว/],
+        ['pull request needs verified head', /\*\*เปิดหรืออัปเดต pull request\*\* ของ integration branch เมื่อ integration head ที่ตรวจแล้วอยู่บน remote ที่ตั้งใจแล้ว/],
+        ['local only skips all three', /ถ้าผู้ใช้ขอให้เก็บไว้ในเครื่อง ห้ามทำทั้งสามอย่าง รวมถึงอัปเดต pull request ที่มีอยู่แล้ว/],
+        ['user pull-request opt-out', /ถ้าผู้ใช้ไม่ต้องการ pull request ให้ข้ามเฉพาะ pull request/],
+        ['gated effects', /merge, deploy, publish, force-push, เขียนลง default branch หรือ protected branch, tracker write เช่นปิด ticket, remote write อื่น และ effect ที่ทำลายข้อมูลหรือย้อนกลับไม่ได้ รวมถึงลบ worktree ต้องได้การอนุมัติ จากเจ้าของสำหรับ target และ payload ปัจจุบันนั้นก่อน/],
+        ['revalidation', /การอนุมัติ revision, environment หรือ payload หนึ่ง ใช้กับอีกอันไม่ได้/],
+        ['outgoing patches clean', /Outgoing commit patches hold only this spec's verified work and no secrets/],
+        ['one destination, no tags', /the push lands on the integration branch of the one intended repository with no tags/],
+        ['stop before merge', /stop before merge/],
+        ['playbook', /\(\.\.\/poteto-mode\/playbooks\/opening-a-pr\.md\)/],
+      ],
+    },
+    'task-to-pr': {
+      en: [
+        ['explicit grant', /the repository's applicable instructions explicitly grant agent self-merge for this kind of change/],
+        ['green checks', /the required checks on that head are green/],
+        ['required review', /the review those instructions require has passed on that head/],
+        ['silence is not a grant', /Silence, permission to open pull requests, or a grant for another kind of change is not a grant/],
+        ['unclear class stops', /When the change's class under those rules is unclear, treat it as not granted and stop at `READY_FOR_HUMAN_MERGE`/],
+        ['other effects gated', /It never authorizes any other merge, deployment, direct pushes to the default or a protected branch, force-push, destructive production actions/],
+        ['merge step', /Merge only on an explicit grant[\s\S]*otherwise stop at `READY_FOR_HUMAN_MERGE`/],
+        ['recheck head', /a new push, a pending or failed required check, or a missing required review means no merge/],
+        ['bound to head, no bypass', /Merge bound to the verified head SHA[\s\S]*never with an admin or branch-protection bypass/],
+      ],
+      th: [
+        ['explicit grant', /repository instructions ที่เกี่ยวข้องให้สิทธิ์ agent self-merge สำหรับการเปลี่ยนแปลงประเภทนี้ไว้ชัด/],
+        ['green checks', /required checks ของ head นั้นเขียวครบ/],
+        ['required review', /review ที่ instructions นั้นกำหนดผ่านแล้วบน head นั้น/],
+        ['silence is not a grant', /การที่ repo ไม่ได้พูดถึง, สิทธิ์เปิด PR หรือสิทธิ์สำหรับการเปลี่ยนแปลงประเภทอื่น ไม่นับเป็นสิทธิ์ merge/],
+        ['unclear class stops', /ให้ถือว่าไม่ได้สิทธิ์และหยุดที่ `READY_FOR_HUMAN_MERGE`/],
+        ['other effects gated', /authority นี้ไม่รวม merge อื่น, deploy, force-push, push ตรงลง default\/protected branch, destructive production action/],
+        ['merge step', /Merge เฉพาะเมื่อได้สิทธิ์ชัด[\s\S]*ไม่เช่นนั้นหยุดที่ `READY_FOR_HUMAN_MERGE`/],
+        ['recheck head', /ถ้ามี push ใหม่, required check ค้างหรือ fail หรือ review ที่ต้องมียังไม่ผ่าน ห้าม merge/],
+        ['bound to head, no bypass', /merge แบบผูกกับ head SHA ที่ตรวจแล้ว[\s\S]*ห้ามใช้ admin หรือ bypass branch protection/],
+      ],
+    },
+  };
+
+  function missingDelivery(id, text, locale) {
+    const body = flat(text);
+    return DELIVERY_AUTHORITY[id][locale].filter(([, pattern]) => !pattern.test(body)).map(([name]) => name);
+  }
+
+  test('pr and implement-spec deliver under repo_policy and gate every other effect in both locales', () => {
+    for (const id of ['pr', 'implement-spec']) {
+      const skill = CONTRACT_BY_ID.get(id);
+      expect(skill.effectLevel).toBe('external_write');
+      expect(skill.approvalMode).toBe('repo_policy');
+      expect(skill.autonomyProfile).toBe('afk_local');
+      const guardrails = flat(skill.guardrails.join(' '));
+      expect(guardrails).toMatch(/Merge, deploy, publish, force-push, default- or protected-branch writes, other remote writes such as tracker updates, and destructive or irreversible effects need the owner's explicit approval for the exact current target and payload, revalidated immediately before the effect/);
+      expect(guardrails).not.toMatch(/unless (?:the )?repository instructions grant/i);
+      expect(missingDelivery(id, read(path.join(SHARED_SKILLS, id, 'SKILL.md')), 'en')).toEqual([]);
+      expect(missingDelivery(id, read(nativeSkillFile(id)), 'th')).toEqual([]);
+      for (const text of [read(path.join(SHARED_SKILLS, id, 'SKILL.md')), read(nativeSkillFile(id))]) {
+        expect(text).not.toContain('`boundary_gated`');
+        expect(flat(text)).not.toMatch(/unless the repository's instructions grant it|เว้นแต่ repository instructions ให้สิทธิ์ไว้แล้ว/);
+      }
+    }
+    expect(CONTRACT_BY_ID.get('pr').guardrails.join(' ')).toMatch(/a prepare-only or keep-local request skips all three/);
+    expect(CONTRACT_BY_ID.get('implement-spec').guardrails.join(' ')).toMatch(/never tracker writes, merge, or cleanup/);
+  });
+
+  test('task-to-pr merges only under an explicit repository grant in both locales', () => {
+    const task = CONTRACT_BY_ID.get('task-to-pr');
+    expect(task.approvalMode).toBe('task_bound');
+    expect(task.autonomyProfile).toBe('afk_to_pr');
+    expect(task.workflow.find(step => step.phase === 'finish').instruction)
+      .toMatch(/Without that explicit grant, stop at READY_FOR_HUMAN_MERGE/);
+    const profile = CONTRACT.autonomyProfiles.afk_to_pr;
+    expect(profile.forbiddenEffects).toContain('merge without an explicit repository self-merge grant');
+    expect(profile.forbiddenEffects).not.toContain('merge');
+    expect(profile.forbiddenEffects).toEqual(expect.arrayContaining(['deploy', 'force-push', 'protected or default branch push']));
+    expect(missingDelivery('task-to-pr', read(path.join(SHARED_SKILLS, 'task-to-pr', 'SKILL.md')), 'en')).toEqual([]);
+    expect(missingDelivery('task-to-pr', read(nativeSkillFile('task-to-pr')), 'th')).toEqual([]);
+  });
+
+  test('deleting a delivery limit from pr, implement-spec, or task-to-pr fails the check', () => {
+    const deletions = {
+      pr: {
+        en: [
+          ['local or prepare-only skips all three', 'or only to prepare,'],
+          ['gated effects', 'any other remote write,'],
+          ['one destination, no tags', 'and sends no tags'],
+        ],
+        th: [
+          ['local or prepare-only skips all three', 'หรือขอแค่เตรียม'],
+          ['gated effects', 'protected branch, remote write อื่น'],
+        ],
+      },
+      'implement-spec': {
+        en: [
+          ['user pull-request opt-out', 'When the user asks for no pull request, skip only the pull request.'],
+          ['gated effects', 'tracker writes such as ticket closure,'],
+          ['commit never default', ', never the default branch'],
+        ],
+        th: [
+          ['gated effects', 'tracker write\nเช่นปิด ticket,'],
+          ['commit never default', 'ห้าม commit ลง default branch'],
+        ],
+      },
+      'task-to-pr': {
+        en: [
+          ['silence is not a grant', 'Silence, permission to open pull requests, or a grant for another kind of change is not a grant.'],
+          ['green checks', '- the required checks on that head are green; and\n'],
+          ['required review', '- the review those instructions require has passed on that head.\n'],
+          ['bound to head, no bypass', ', never with an admin or branch-protection bypass'],
+        ],
+        th: [
+          ['silence is not a grant', 'ไม่นับเป็นสิทธิ์ merge'],
+          ['green checks', '- required checks ของ head นั้นเขียวครบ\n'],
+          ['required review', '- review ที่ instructions นั้นกำหนดผ่านแล้วบน head นั้น\n'],
+        ],
+      },
+    };
+    for (const [id, locales] of Object.entries(deletions)) {
+      const sources = { en: read(path.join(SHARED_SKILLS, id, 'SKILL.md')), th: read(nativeSkillFile(id)) };
+      for (const [locale, cases] of Object.entries(locales)) {
+        for (const [name, snippet] of cases) {
+          expect(sources[locale]).toContain(snippet);
+          expect(missingDelivery(id, sources[locale].replace(snippet, ''), locale)).toContain(name);
+        }
       }
     }
   });

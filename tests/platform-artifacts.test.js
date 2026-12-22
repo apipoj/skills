@@ -136,9 +136,9 @@ describe('platform artifact compiler', () => {
         contract.skills.filter((skill) => skill.autonomyProfile === profile).length,
       ]),
     )).toEqual({
-      afk_local: 37,
+      afk_local: 39,
       afk_to_pr: 1,
-      boundary_gated: 4,
+      boundary_gated: 2,
       decision_aware: 10,
     });
   });
@@ -186,7 +186,7 @@ describe('platform artifact compiler', () => {
     expect(byId['task-to-pr'].workflow.map((step) => step.phase))
       .toEqual(expect.arrayContaining(['browser_qa', 'observe']));
     expect(byId['task-to-pr'].guardrails.join('\n'))
-      .toMatch(/never merge or deploy[\s\S]*protected branch/i);
+      .toMatch(/never deploy, push a default or protected branch[\s\S]*merge only the task's own pull request under an explicit repository self-merge grant[\s\S]*silence is not a grant/i);
 
     expect(byId['write-skills'].effectLevel).toBe('workspace_write');
     expect(byId['check-wiki'].effectLevel).toBe('read_only');
@@ -204,8 +204,8 @@ describe('platform artifact compiler', () => {
 
     expect(byId['implement-spec'].activation.allowImplicitInvocation).toBe(false);
     expect(byId['implement-spec'].effectLevel).toBe('external_write');
-    expect(byId['implement-spec'].approvalMode).toBe('confirm');
-    expect(byId['implement-spec'].autonomyProfile).toBe('boundary_gated');
+    expect(byId['implement-spec'].approvalMode).toBe('repo_policy');
+    expect(byId['implement-spec'].autonomyProfile).toBe('afk_local');
     expect(byId['implement-spec'].workflow.find(step => step.phase === 'inspect').instruction)
       .toContain('manual prerequisites before dispatch');
     expect(byId['implement-spec'].workflow.find(step => step.phase === 'integrate').instruction)

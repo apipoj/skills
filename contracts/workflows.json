@@ -42,7 +42,7 @@
   "approvalModes": {
     "confirm": "Proceed when the latest user message unambiguously accepts the intent shown in the immediately preceding message. A click on the approving option or a plain affirmative both count. A question, a change request, a quoted affirmative, or an answer given before the intent was shown does not.",
     "bound_token": "Proceed only when the latest user message also carries the digest of the current intent. Match the token anywhere in the message, ignore hex case, strip surrounding backticks and quotes, and accept a prefix of at least 12 hex characters that uniquely matches. A token or affirmative inside a quote or code block does not count, a question does not count, and a reply that predates the intent display does not count. A plain affirmative is never sufficient.",
-    "task_bound": "An explicit current request to take one identified task to a pull request authorizes bounded fetch, branch/worktree creation, workspace edits, local QA, commit, push to the task pull-request ref, pull-request create/update, and in-scope CI repair. It never authorizes merge, deployment, destructive production actions, protected-branch writes, force-push, unrelated ticket writes, or scope expansion.",
+    "task_bound": "An explicit current request to take one identified task to a pull request authorizes bounded fetch, branch/worktree creation, workspace edits, local QA, commit, push to the task pull-request ref, pull-request create/update, and in-scope CI repair. It authorizes merging that task's own pull request only when the repository's applicable instructions explicitly grant agent self-merge for that kind of change, the required checks on the current head are green, and the review those instructions require has passed on that head; silence, permission to open pull requests, or a grant for another kind of change is not a grant, and the run then stops at READY_FOR_HUMAN_MERGE. It never authorizes any other merge, deployment, destructive production actions, protected-branch writes, force-push, unrelated ticket writes, or scope expansion.",
     "repo_policy": "A clear explicit current implementation, fix, update, refactor, test, or plan-and-implement request authorizes bounded workspace edits and, once the applicable repository instructions have been read and do not forbid the action: a commit of this task's own changes on a non-default branch, a push of that branch, and pull-request create/update once the verified task head is on the intended remote. A user request to keep the change local means none of the three, including updates to an existing pull request; a user request for no pull request skips only the pull request. Pushed content counts as published, even after the branch and pull request are deleted. It never authorizes merge, deployment, publishing, force-push, default- or protected-branch writes, other remote writes, or destructive or irreversible effects unless the repository's instructions grant that target; otherwise those need the owner's explicit approval for the exact current target and payload, revalidated immediately before the effect, and approval for one revision, environment, or payload does not carry over to another."
   },
   "interactionPolicy": {
@@ -2612,13 +2612,13 @@
       "locales": {
         "en": {
           "displayName": "Pull Request",
-          "description": "Prepare a reviewed diff for a pull request with exact write approval. Use when asked to prepare, open, or update a PR; use task-to-pr to implement a ticket through CI.",
-          "shortDescription": "Prepare a reviewed diff for a pull request with exact write approval. Use when asked to prepare, ope",
-          "defaultPrompt": "Prepare this change as a pull request and stop before remote writes.",
+          "description": "Open or update a pull request from a reviewed diff, committing on a non-default branch when repository rules allow. Use for an existing reviewed change; task-to-pr implements a ticket.",
+          "shortDescription": "Open or update a pull request from a reviewed diff, committing on a non-default branch when reposito",
+          "defaultPrompt": "Open a pull request for this reviewed change.",
           "triggers": [
             "Prepare a PR title and body for these reviewed changes without publishing.",
-            "Open a pull request from this reviewed branch after showing me the exact write intent.",
-            "Update the current PR description and push the reviewed commit with exact approval."
+            "Open a pull request from this reviewed branch.",
+            "Update the current PR description and push the reviewed commit."
           ],
           "negativeTriggers": [
             "Take ticket #82 from implementation through browser QA and green CI to a merge-ready PR — task-to-pr.",
@@ -2628,9 +2628,9 @@
         },
         "th": {
           "displayName": "Pull Request",
-          "description": "เตรียม pull request ที่มีขอบเขตจากงานที่ตรวจทานแล้ว ตรวจ diff และ checks ที่แน่นอน และขออนุมัติก่อน push หรือเขียนข้อมูลระยะไกล",
+          "description": "เปิดหรืออัปเดต pull request จากงานที่ตรวจทานแล้ว commit บน branch ที่ไม่ใช่ default และ push เองเมื่อกติกาของ repo ไม่ห้าม ส่วน merge และ remote write อื่นต้องขออนุมัติ",
           "shortDescription": "เตรียมและเปิด pull request อย่างปลอดภัย",
-          "defaultPrompt": "เตรียมงานนี้เป็น pull request และหยุดก่อนเขียนข้อมูลระยะไกล",
+          "defaultPrompt": "เปิด pull request สำหรับงานที่ review แล้วนี้",
           "triggers": [
             "เตรียม pull request",
             "เปิด PR สำหรับงานที่ review แล้ว",
@@ -2648,11 +2648,11 @@
       },
       "effectLevel": "external_write",
       "role": "pr_operator",
-      "approvalMode": "confirm",
+      "approvalMode": "repo_policy",
       "workflow": [
         {
           "phase": "inspect",
-          "instruction": "Resolve branch, base, dirty state, outgoing commits, reviewed paths, and repository pull-request rules. Resolve the exact GitHub repository from the selected remote and bind an explicit repository selector for every read and write; never let a fork-aware CLI infer the fork parent as the pull-request target."
+          "instruction": "Resolve branch, base, dirty state, outgoing commits, reviewed paths, and the applicable repository instructions before treating them as silent. Resolve the exact GitHub repository from the selected remote and bind an explicit repository selector for every read and write; never let a fork-aware CLI infer the fork parent as the pull-request target."
         },
         {
           "phase": "verify",
@@ -2660,33 +2660,39 @@
         },
         {
           "phase": "prepare",
-          "instruction": "Draft a conventional title and a PR body with Summary, Evidence (Before/After), and Merge Danger (Door, Blast Radius). Keep test evidence, risks, and reviewer notes."
+          "instruction": "Draft a conventional title and a PR body with Summary, Evidence (Before/After), and Merge Danger (Door, Blast Radius). Keep test evidence, risks, and reviewer notes. A prepare-only or keep-local request stops here with no Git or remote write."
+        },
+        {
+          "phase": "deliver",
+          "instruction": "Within repo_policy authority, commit only the reviewed change, judged by the staged patch rather than the path list. Before any push, the exact outgoing commit patches contain nothing foreign and no secrets, and the push lands on exactly one non-default branch of the one intended repository and sends no tags. Create or update the pull request only once the verified head is on that remote, on the intended repository. Stop before merge."
         },
         {
           "phase": "approve",
-          "instruction": "Show every intended Git and remote write and obtain explicit approval."
+          "instruction": "For any effect repo_policy leaves gated, show the exact intent and obtain confirm approval, revalidating it immediately before the write."
         },
         {
-          "phase": "publish",
-          "instruction": "Perform only approved staging, commit, push, or pull-request actions and report the resulting URL."
+          "phase": "report",
+          "instruction": "Report the commit, remote ref, pull-request URL, and head-specific CI state, or why the change stayed local."
         }
       ],
       "artifacts": [
         "pull-request title and body",
-        "reviewed commit",
-        "pull-request URL after approval"
+        "reviewed commit on a non-default branch",
+        "pull-request URL when repository instructions allow"
       ],
       "evidence": [
         "exact diff and paths",
         "test commands and results",
         "secret-scan result",
-        "approval and remote URL"
+        "branch, commit, and pull-request state or the reason the change stayed local",
+        "approval for any gated effect"
       ],
       "guardrails": [
-        "Prepare only by default; do not stage, commit, push, or open a pull request implicitly.",
-        "Never force-push without explicit instruction and a lease-protected command."
+        "Read the applicable repository instructions before treating them as silent. A rule that forbids agent commits, pushes, or pull requests skips that action; a prepare-only or keep-local request skips all three, including updates to an existing pull request.",
+        "Commit only the reviewed patch and push only patches checked for foreign content and secrets, to one intended branch with no tags; treat pushed content as published.",
+        "Merge, deploy, publish, force-push, default- or protected-branch writes, other remote writes such as tracker updates, and destructive or irreversible effects need the owner's explicit approval for the exact current target and payload, revalidated immediately before the effect."
       ],
-      "autonomyProfile": "boundary_gated"
+      "autonomyProfile": "afk_local"
     },
     {
       "id": "task-to-pr",
@@ -2762,7 +2768,7 @@
         },
         {
           "phase": "publish",
-          "instruction": "Secret-scan and stage only the task path set, verify the complete staged task patch, commit, push only the non-protected pull-request ref, and create or update the pull request under task-bound authority with the bound explicit repository selector. Verify the returned pull-request URL belongs to the selected repository. Never merge or deploy."
+          "instruction": "Secret-scan and stage only the task path set, verify the complete staged task patch, commit, push only the non-protected pull-request ref, and create or update the pull request under task-bound authority with the bound explicit repository selector. Verify the returned pull-request URL belongs to the selected repository. Never deploy."
         },
         {
           "phase": "observe",
@@ -2770,14 +2776,15 @@
         },
         {
           "phase": "finish",
-          "instruction": "Before asking for merge, compare production-only diff size across review rounds, excluding tests, generated code, docs, and specs, and flag significant growth. Return READY_FOR_HUMAN_MERGE only when acceptance criteria, local gates, applicable browser QA, independent review, and task-relevant CI are green; otherwise return a durable resumable checkpoint."
+          "instruction": "Before asking for merge, compare production-only diff size across review rounds, excluding tests, generated code, docs, and specs, and flag significant growth. Return READY_FOR_HUMAN_MERGE only when acceptance criteria, local gates, applicable browser QA, independent review, and task-relevant CI are green; otherwise return a durable resumable checkpoint. Merge the pull request and return MERGED only when the repository's instructions explicitly grant agent self-merge for this kind of change, the required checks on the verified head are green, and the review they require has passed on that head; bind the merge to that head SHA with no admin or protection bypass. Without that explicit grant, stop at READY_FOR_HUMAN_MERGE."
         }
       ],
       "artifacts": [
         "dedicated task branch/worktree",
         "tested task patch",
         "local browser QA evidence when applicable",
-        "pull-request URL"
+        "pull-request URL",
+        "merged pull request only under an explicit repository self-merge grant"
       ],
       "evidence": [
         "immutable task identity and acceptance status",
@@ -2785,11 +2792,12 @@
         "independent review",
         "local browser QA or not-applicable proof",
         "commit/ref/pull-request and CI state",
-        "repair counts and resumable checkpoint"
+        "repair counts and resumable checkpoint",
+        "cited self-merge grant, change class, and merged SHA, or why the run stopped at READY_FOR_HUMAN_MERGE"
       ],
       "guardrails": [
         "Invocation authorizes only the identified task-bound development-to-PR lifecycle; never absorb unrelated user changes or expand scope.",
-        "Never merge or deploy, push a default or protected branch, force-push, perform destructive production actions, or write unrelated tracker state.",
+        "Never deploy, push a default or protected branch, force-push, perform destructive production actions, or write unrelated tracker state. Merge only the task's own pull request under an explicit repository self-merge grant for that kind of change, with green required checks and the required review passed on the merged head; silence is not a grant.",
         "Never rebase a published PR. Run no-mistakes with --skip rebase,pr for an existing PR, disable automatic history rewrites, and manually merge the base branch when updating the head.",
         "Never stage a file that mixes task and unrelated hunks; block instead of exposing or absorbing unrelated content.",
         "Never publish secrets or a known-bad task head; tests, applicable browser QA, independent review, and task-relevant checks must pass.",
@@ -3757,7 +3765,7 @@
         },
         "th": {
           "displayName": "พัฒนาตามสเปกหลาย ticket",
-          "description": "พัฒนาสเปกที่มีหลาย ticket ตาม dependency ด้วย worktree แยก ตรวจ integration branch และขอ approval สำหรับ Git หรือ tracker write",
+          "description": "พัฒนาสเปกที่มีหลาย ticket ตาม dependency ด้วย worktree แยก ตรวจ integration branch แล้ว push และเปิด PR เองเมื่อกติกาของ repo ไม่ห้าม ส่วน tracker write ต้องขออนุมัติ",
           "shortDescription": "พัฒนาตามสเปกหลาย ticket",
           "defaultPrompt": "ใช้ implement-spec กับคำขอนี้",
           "triggers": [
@@ -3782,19 +3790,19 @@
         },
         {
           "phase": "prepare",
-          "instruction": "Prepare the task graph, ready frontier, integration base, isolated worktree targets and authority envelopes. Do not dispatch work with missing acceptance access or unapproved Git setup."
+          "instruction": "Prepare the task graph, ready frontier, integration base, and isolated worktree targets. Do not dispatch work with missing acceptance access."
         },
         {
-          "phase": "approve",
-          "instruction": "Show exact targets, bases, operations and payloads for required Git writes. Obtain confirm approval and revalidate before writing; remote/tracker operations require their own displayed intent."
+          "phase": "authorize",
+          "instruction": "Read the applicable repository instructions before treating them as silent. Under repo_policy, create the integration branch and ticket worktrees, commit verified work on non-default branches, push the integration branch, and open or update its pull request unless a repository rule forbids that action or the user asked to keep the work local. Merge, deploy, publish, force-push, default- or protected-branch writes, other remote writes such as tracker updates, and destructive or irreversible effects need the owner's explicit approval for the exact current target and payload, revalidated immediately before the effect."
         },
         {
           "phase": "implement",
-          "instruction": "Dispatch only ready independent tickets in separate worktrees based on the integration branch. Workers implement and verify with strict RED/GREEN evidence, preserve unrelated work and return path/commit/check receipts. Give each ticket a fresh worker context when supported and pass scoped pointers and authority."
+          "instruction": "Dispatch only ready independent tickets in separate worktrees based on the integration branch. Workers implement and verify with strict RED/GREEN evidence, preserve unrelated work, commit only on their own ticket branch, and return path/commit/check receipts. Give each ticket a fresh worker context when supported and pass scoped pointers and authority."
         },
         {
           "phase": "integrate",
-          "instruction": "Verify worker results against the current integration tip, approve the concrete commit/merge payload, integrate one result at a time and recompute the frontier only after verified integration."
+          "instruction": "Verify worker results against the current integration tip, integrate one verified result at a time into the integration branch, and recompute the frontier only after verified integration."
         },
         {
           "phase": "verify",
@@ -3802,30 +3810,31 @@
         },
         {
           "phase": "resolve",
-          "instruction": "Prepare optional draft/ready PR and ticket resolution payloads only when requested or required by tracker policy; execute only exact approved writes. Offer owned-worktree cleanup separately and preserve dirty work and evidence."
+          "instruction": "Within repo_policy authority, push the integration branch and open or update its pull request on the intended repository, as a draft until required acceptance and CI are verified; the push sends only this spec's verified commits, no secrets, and no tags. Stop before merge. Ticket resolution and other tracker writes run only as exact approved writes. Offer owned-worktree cleanup separately and preserve dirty work and evidence."
         }
       ],
       "artifacts": [
         "validated task graph and prerequisite ledger",
         "verified integration branch",
         "per-ticket receipts",
-        "optional approved pull request and tracker resolution"
+        "pull request when repository instructions allow, and approved tracker resolution"
       ],
       "evidence": [
         "spec and ticket identities",
         "base and integration SHAs",
         "per-ticket RED/GREEN and integration checks",
         "manual acceptance status",
-        "Git and remote approval envelopes"
+        "branch, commit, and pull-request state or the reason the work stayed local",
+        "approval envelopes for tracker writes and cleanup"
       ],
       "guardrails": [
-        "A spec implementation request does not grant automatic Git or tracker write authority.",
+        "A spec implementation request grants repo_policy delivery of the integration branch and its pull request, never tracker writes, merge, or cleanup.",
         "Never reset a wrong-base or dirty worktree; preserve user work and repair isolation.",
-        "Never merge into a protected/default branch, deploy, force-push or delete worktrees implicitly.",
+        "Merge, deploy, publish, force-push, default- or protected-branch writes, other remote writes such as tracker updates, and destructive or irreversible effects need the owner's explicit approval for the exact current target and payload, revalidated immediately before the effect.",
         "Do not unlock dependents before their blockers are integrated and verified."
       ],
-      "autonomyProfile": "boundary_gated",
-      "approvalMode": "confirm"
+      "autonomyProfile": "afk_local",
+      "approvalMode": "repo_policy"
     },
     {
       "id": "retro",
@@ -4463,10 +4472,11 @@
         "commit",
         "push non-protected pull-request ref",
         "create or update pull request",
-        "in-scope CI repair"
+        "in-scope CI repair",
+        "merge of the task's own pull request under an explicit repository self-merge grant, green required checks, and passed required review"
       ],
       "forbiddenEffects": [
-        "merge",
+        "merge without an explicit repository self-merge grant",
         "deploy",
         "protected or default branch push",
         "force-push",

@@ -19,8 +19,8 @@ Reply in the user's language.
 Keep working without user input while the requested outcome remains inside current authority. Use a reversible smart default and record assumptions. Ask only when one material user-owned decision changes scope, risk, cost, or success, or when a required effect crosses an unapproved boundary.
 
 Take exactly one task, ticket, or existing pull request to
-`READY_FOR_HUMAN_MERGE` without requiring the user to babysit normal development,
-local QA, publication, or CI repair.
+`READY_FOR_HUMAN_MERGE`, or to `MERGED` under an explicit repository self-merge grant,
+without requiring the user to babysit normal development, local QA, publication, or CI repair.
 
 ## Task-Bound Authority
 
@@ -34,7 +34,15 @@ An explicit current request to take one identified task to a pull request author
 - creating or updating the task pull request; and
 - repairing valid in-scope local, browser-QA, review, or CI failures within the budgets below.
 
-It never authorizes merge, deployment, protected/default-branch writes, force-push, destructive production actions, unrelated tracker writes, credential exposure, or scope expansion. Those boundaries require a separate workflow and authority.
+It authorizes merging the task's own pull request only when all of these hold for the verified head:
+
+- the repository's applicable instructions explicitly grant agent self-merge for this kind of change, such as a risk-tier rule;
+- the required checks on that head are green; and
+- the review those instructions require has passed on that head.
+
+Silence, permission to open pull requests, or a grant for another kind of change is not a grant. When the change's class under those rules is unclear, treat it as not granted and stop at `READY_FOR_HUMAN_MERGE`.
+
+It never authorizes any other merge, deployment, direct pushes to the default or a protected branch, force-push, destructive production actions, unrelated tracker writes, credential exposure, or scope expansion. Those boundaries require a separate workflow and authority.
 
 ## Workflow
 
@@ -48,12 +56,13 @@ It never authorizes merge, deployment, protected/default-branch writes, force-pu
 8. **Request independent review**: Give a fresh reviewer the immutable task, criteria, complete diff with base/head, and verification evidence. Verify: each criterion is marked satisfied, partial, missing, or not verifiable and valid Critical or Important findings follow the two-round repair limit.
 9. **Exercise browser acceptance**: Run the local browser procedure below for user-visible behavior or record evidenced non-applicability. Verify: critical flows have observed URL, DOM, text, visible state, and error/network evidence with server cleanup and at most two browser repair rounds.
 10. **Build publication state**: Prepare the secret-scanned task-only temporary index and semantic write records using the exact rules below. Verify: path hashes, canonical patch digest, staged expectation, commit metadata, PR digests, selector, and enforceable write preconditions are recorded.
-11. **Revalidate the task**: Refetch the source on resume and immediately before opening or publishing the PR. Verify: the recomputed snapshot has no material change or closed task; material drift returns `BLOCKED` with its diff.
+11. **Revalidate the task**: Refetch the source on resume and immediately before opening or publishing the PR. Verify: the recomputed snapshot has no change to criteria, scope, or defining fields and the task is open, or the status is `BLOCKED` with its diff; assignee, labels, or comment count alone are not drift.
 12. **Commit exact task content**: Stage only the explicit task paths and commit under task-bound authority after re-reading state. Verify: the complete staged patch and resulting parent, tree, task patch, message, identities, signing, hooks, and selector match the receipt.
 13. **Publish the bounded head**: Push only the non-protected PR ref and create or update the task PR without another prompt using enforced semantic preconditions. Verify: the returned PR URL matches the selector and incomplete required verification keeps the PR draft.
 14. **Observe CI and feedback**: Inspect required CI, task-relevant checks, automated review, mergeability, and human or bot feedback. Verify: results name the current head, with no more than three CI observations per head.
 15. **Repair valid findings**: Diagnose feedback against code and acceptance criteria before bounded in-scope repair with tests, fresh review, and applicable browser QA. Verify: at most two post-publication repair rounds occur and no remote CI rerun/cancel or unrelated failure is absorbed.
 16. **Classify the final head**: Return `READY_FOR_HUMAN_MERGE` only under the complete readiness predicate below, otherwise return `BLOCKED`. Verify: fresh head-specific evidence supports acceptance, gates, browser QA, feedback resolution, and mergeability with a retained resumable checkpoint.
+17. **Merge only on an explicit grant**: When every self-merge condition in Task-Bound Authority holds for the ready head, merge it bound to that head SHA and return `MERGED`; otherwise stop at `READY_FOR_HUMAN_MERGE`. Verify: the receipt quotes the grant and the change's class under it, and the green required checks and passed review name the merged SHA.
 
 ## Execution details
 
@@ -61,23 +70,9 @@ It never authorizes merge, deployment, protected/default-branch writes, force-pu
 
 Read repository instructions and resolve the exact task and observable acceptance criteria. Resolve the exact GitHub repository from the selected remote and bind `GH_REPO=<owner/repo>` or `--repo <owner/repo>` to every GitHub read and write; never let a fork-aware client infer the fork parent. Verify every returned repository matches the selector. Represent the source identity/version, task fields, and criteria as canonical JSON: normalize text to Unicode NFC, convert CRLF/CR to LF, preserve other whitespace, recursively sort object keys, preserve array order, and encode UTF-8 without a BOM. Hash those exact bytes as the immutable task snapshot. Resume an unambiguous matching pull request, branch, and worktree before creating anything. Ambiguous identity or a missing material product decision returns `BLOCKED`.
 
-### Isolate autonomously
-
-Preserve unrelated local work. Reuse a clean checkout only when it is already dedicated to the exact task; otherwise fetch and create a dedicated branch/worktree under task-bound authority. Never repurpose a shared dirty checkout. Record repository, base SHA, initial head, worktree, remote, and ref in the run receipt.
-
 ### Define the smallest complete change
 
-Create a short internal execution outline that maps every acceptance criterion to code, tests, browser behavior when applicable, and verification. Do not create a planning ceremony or broaden the task with cleanup.
-
 Assign live inspection of a `claude.ai` design artifact or mockup only to a Claude worker with access on this host or a paired host. If none is available, ask the owner for an exported snapshot, HTML, or screenshot and mark the dependent work blocked until it can be inspected. Codex, Pi, and Antigravity need an export.
-
-### Implement and verify locally
-
-For changed behavior, prove focused RED before the minimum GREEN implementation. Run focused checks and the repository's full required gate. Update documentation and generated sources when public behavior, configuration, APIs, or commands change. If one file mixes task changes with unrelated user hunks, return `BLOCKED`; never absorb the file or expose its raw unrelated diff.
-
-### Review independently
-
-Give a fresh reviewer the immutable task, acceptance criteria, complete diff, and verification evidence. Mark each criterion satisfied, partial, missing, or not verifiable. Repair valid Critical or Important findings, rerun tests, and request fresh independent review. Allow at most two local repair rounds.
 
 ### Run local browser QA
 
@@ -113,9 +108,7 @@ The coordinator records the net production-only diff against the PR base for eac
 
 Return `READY_FOR_HUMAN_MERGE` only when the latest head is mergeable, required CI passes or is absent, every task-relevant check passes or is proven not applicable, applicable browser QA is green, important feedback is resolved, and no acceptance criterion is partial or missing. Otherwise return `BLOCKED` with the retained branch/worktree and a durable resumable checkpoint.
 
-## Task Snapshot Drift
-
-The task snapshot digest from step 2 is a point-in-time hash, not a standing guarantee. Re-fetch the task source and recompute `task_snapshot_digest` on every resume and again immediately before opening or publishing the pull request. If acceptance criteria, scope, or any field that defines the task changed, or the task was closed, stop with `BLOCKED` and show the diff. Incidental metadata — assignee, labels, comment count — does not invalidate the snapshot.
+Before a granted merge, re-read the instructions and the head: a new push, a pending or failed required check, or a missing required review means no merge. Merge bound to the verified head SHA (for example `gh pr merge --match-head-commit <sha>`), never with an admin or branch-protection bypass.
 
 ## Run Receipt
 
@@ -141,6 +134,7 @@ Maintain this machine-readable state throughout the run:
   "expected_staged_diff_digest": "<same digest after staging>",
   "proposed_commit": {"parent_sha": "<sha>", "tree_sha": "<sha>", "message": "<exact>"},
   "pull_request": {"operation": "create | update", "state": "draft | ready"},
+  "self_merge": {"grant": "<quoted repository rule> | null", "change_class": "<class under that rule>", "merged_sha": "<sha> | null"},
   "task_writes": [{"target": "<identified task>", "payload_digest": "<sha256>", "precondition": "<non-null>"}],
   "browser_qa": {"status": "PASS | FAIL | NOT_APPLICABLE", "flows": [], "artifacts": []},
   "repairs": {"local": 0, "browser": 0, "post_publication": 0},
@@ -181,7 +175,7 @@ Return `spk.evidence/v1` with task identity, acceptance status, repository/workt
 
 - Never use `git add .`; stage only the complete explicit task path set.
 - Never stage mixed task/unrelated hunks or expose unrelated raw content.
-- Never merge or deploy.
+- Never deploy; merge only the task's own pull request under an explicit self-merge grant, never on silence.
 - Never force-push or push a default/protected branch.
 - Bind an explicit repository selector for every GitHub read/write and verify returned URLs.
 - Never publish credentials, raw private sources, or a known-bad task head.

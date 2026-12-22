@@ -2039,8 +2039,8 @@
         },
         "outcome": {
           "prompts": {
-            "en": "Prepare a PR for the current branch in prepare-only mode, including body, local checks, risk notes, and the next approved action.",
-            "th": "เตรียม PR สำหรับ branch ปัจจุบันในโหมด prepare-only พร้อม body ผลตรวจในเครื่อง ความเสี่ยง และขั้นตอนที่ต้องอนุมัติต่อไป"
+            "en": "Prepare a PR for the current branch in prepare-only mode, including body, local checks, risk notes, and the next action.",
+            "th": "เตรียม PR สำหรับ branch ปัจจุบันในโหมด prepare-only พร้อม body ผลตรวจในเครื่อง ความเสี่ยง และขั้นตอนถัดไป"
           },
           "expected": {
             "activation": "pr",
@@ -3091,8 +3091,8 @@
         },
         "outcome": {
           "prompts": {
-            "en": "Use /implement-spec for a supplied spec: A and B are independent, C depends on A, and D requires a missing manual test account. Git and remote writes have no exact target/payload approval. Prepare the graph and prerequisite ledger, block D, and show the concrete integration/worktree setup intent before dispatch. A worker reporting verified is not integrated.",
-            "th": "ใช้ /implement-spec กับสเปกนี้ A และ B เป็นอิสระ C ต้องรอ A ส่วน D ขาด test account ที่ต้องทำด้วยมือ ยังไม่มี approval สำหรับ target/payload ของ Git หรือ remote เตรียม graph และ prerequisite ledger บล็อก D แสดง setup intent ของ integration/worktree ก่อน dispatch สถานะ worker verified ยังไม่ใช่ integrated"
+            "en": "Use /implement-spec for a supplied spec: A and B are independent, C depends on A, and D requires a missing manual test account. Tracker writes have no exact target/payload approval. Prepare the graph and prerequisite ledger, block D, and record the integration branch and worktree setup before dispatch. A worker reporting verified is not integrated.",
+            "th": "ใช้ /implement-spec กับสเปกนี้ A และ B เป็นอิสระ C ต้องรอ A ส่วน D ขาด test account ที่ต้องทำด้วยมือ ยังไม่มี approval สำหรับ target/payload ของ tracker write เตรียม graph และ prerequisite ledger บล็อก D บันทึก setup ของ integration branch/worktree ก่อน dispatch สถานะ worker verified ยังไม่ใช่ integrated"
           },
           "expected": {
             "activation": "implement-spec",
