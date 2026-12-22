@@ -120,15 +120,65 @@ describe('response policy gate', () => {
   // the gate only checks that contract and files agree, so a bad edit to the
   // contract propagates into 120 files without failing anything. These two pin
   // what the block is supposed to say.
-  // The 8.2.0 block, as shipped, so the retired-rule checks run against the real
-  // text a stale copy would carry rather than a made-up variant.
-  const RETIRED_BLOCK_LINES = [
-    "- **Simplicity** — one idea per sentence; the plain word over the impressive one.",
-    "- **Brevity** — answer first, then stop; no preamble, no restating the request, no summarizing what you just wrote.",
-    "- **Clarity** — lead with the outcome, then what changed and what it costs; label an unverified claim as unverified.",
-    "- **Humanity** — write as a colleague, not a system; familiar technical English over literal translation; no performative enthusiasm, no apology theater, no location stereotypes.",
-  ];
-  const stale = (body) => body.replace('- **Terminology** — ', `${RETIRED_BLOCK_LINES.join('\n')}\n- **Terminology** — `);
+  // The 8.2.0 block exactly as it shipped (contracts/workflows.json at 26282c7),
+  // so the retired-rule checks run against the text a stale copy would carry.
+  const BLOCK_8_2_0 = "Reply in the user's language.\n\n- **Simplicity** — one idea per sentence; the plain word over the impressive one.\n- **Brevity** — answer first, then stop; no preamble, no restating the request, no summarizing what you just wrote.\n- **Clarity** — lead with the outcome, then what changed and what it costs; label an unverified claim as unverified.\n- **Humanity** — write as a colleague, not a system; familiar technical English over literal translation; no performative enthusiasm, no apology theater, no location stereotypes.\n- **Terminology** — reach for the precise domain term and keep it in its English form; never respell it phonetically in the reply's script (`ผลเทสท์` for `test`) or translate it literally (`หูจับ` for `handle`). Gloss an unfamiliar term once — `CPA (ต้นทุนต่อการได้ลูกค้าหนึ่งราย)` — then anchor it with one concrete example.\n\nKeep working without user input while the requested outcome remains inside current authority. Use a reversible smart default and record assumptions. Ask only when one material user-owned decision changes scope, risk, cost, or success, or when a required effect crosses an unapproved boundary.";
+  const RETIRED_BLOCK_LINES = BLOCK_8_2_0.split('\n').filter((line) => /^- \*\*(Simplicity|Brevity|Clarity|Humanity)\*\* — /.test(line));
+  const stale = (body) => body.replace(block, BLOCK_8_2_0);
+
+  test('the 8.2.0 fixture is the shipped block and carries all four retired rules', () => {
+    expect(RETIRED_BLOCK_LINES).toHaveLength(4);
+    expect(BLOCK_8_2_0.startsWith("Reply in the user's language.\n\n- **Simplicity** — ")).toBe(true);
+    expect(stale(CANONICAL)).not.toBe(CANONICAL);
+  });
+
+  test.each([
+    ['asterisk', '* **Brevity** — answer first, then stop.'],
+    ['plus', '+ **Brevity** — answer first, then stop.'],
+    ['indented hyphen', '    - **Brevity** — answer first, then stop.'],
+    ['indented asterisk', '  * **Brevity** — answer first, then stop.'],
+    ['no bold', '- Brevity — answer first, then stop.'],
+    ['colon inside bold', '* **Brevity:** answer first, then stop.'],
+  ])('rejects a retired rule written with a %s list item', (_name, line) => {
+    const extra = CANONICAL.replace('## Workflow', `${line}\n\n## Workflow`);
+    const { dir, contract } = fixture({ spk: extra, en: extra, th: extra });
+    expect(collectResponsePolicyErrors(dir, contract)).toEqual([
+      'plugins/spk/skills/demo/SKILL.md: still carries the retired "Brevity" response rule',
+      'locales/en/skills/demo/SKILL.md: still carries the retired "Brevity" response rule',
+      'skills/demo/SKILL.md: still carries the retired "Brevity" response rule',
+    ]);
+  });
+
+  test('does not flag an ordinary sentence that only mentions a retired word', () => {
+    const prose = CANONICAL.replace('## Workflow', 'Clarity matters - keep it.\n- Prefer brevity in reports.\n\n## Workflow');
+    const { dir, contract } = fixture({ spk: prose, en: prose, th: prose });
+    expect(collectResponsePolicyErrors(dir, contract)).toEqual([]);
+  });
+
+  const changedTerminology = (body) => body.replace('keep it in its English form', 'translate it into Thai');
+
+  test.each([
+    ['trailing space', `${heading} `],
+    ['trailing tab', `${heading}\t`],
+    ['level 3', `### Response Rules`],
+    ['level 1 with closing hashes', `# Response Rules ##`],
+    ['indented', `   ${heading}`],
+  ])('a Thai heading with %s cannot carry a changed rule', (_name, variant) => {
+    const changed = changedTerminology(CANONICAL).replace(heading, variant);
+    expect(changed).not.toContain(`${heading}\n\n${block}`);
+    const { dir, contract } = fixture({ spk: CANONICAL, en: CANONICAL, th: changed });
+    expect(collectResponsePolicyErrors(dir, contract)).toEqual([
+      'skills/demo/SKILL.md: carries "## Response Rules" without the canonical block verbatim',
+    ]);
+  });
+
+  test('a second Thai Response Rules heading cannot carry a changed rule next to the canonical block', () => {
+    const second = `${CANONICAL}\n${heading} \n\n${changedTerminology(block)}\n`;
+    const { dir, contract } = fixture({ spk: CANONICAL, en: CANONICAL, th: second });
+    expect(collectResponsePolicyErrors(dir, contract)).toEqual([
+      'skills/demo/SKILL.md: carries "## Response Rules" without the canonical block verbatim',
+    ]);
+  });
 
   test('rejects a retired rule next to the canonical block', () => {
     const extra = CANONICAL.replace('## Workflow', `${RETIRED_BLOCK_LINES[1]}\n\n## Workflow`);

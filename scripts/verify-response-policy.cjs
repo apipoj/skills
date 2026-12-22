@@ -31,10 +31,25 @@ function thaiSourceFor(skill) {
   return skill.sources && skill.sources.th ? path.posix.join(skill.sources.th, 'SKILL.md') : null;
 }
 
+function escapeRegExp(text) {
+  return text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+// Any Markdown list item (-, * or + marker, any indent) whose label is a retired
+// rule, bold or not, so a different marker or emphasis cannot slip one back in.
 function retiredRuleErrors(relative, text) {
   return RETIRED_RULES
-    .filter((rule) => text.includes(`- **${rule}** — `))
+    .filter((rule) => new RegExp(
+      `^[ \\t]*[-*+][ \\t]+(?:\\*\\*|__)?${rule}(?:\\*\\*|__)?[ \\t]*[—:–-]`, 'm',
+    ).test(text))
     .map((rule) => `${relative}: still carries the retired "${rule}" response rule`);
+}
+
+// Every ATX heading (levels 1-6, up to 3 spaces of indent, optional closing #s,
+// trailing whitespace) whose text is the policy heading's text.
+function headingPattern(heading) {
+  const title = heading.replace(/^#+\s*/, '').trim();
+  return new RegExp(`^ {0,3}#{1,6}[ \\t]+${escapeRegExp(title)}(?:[ \\t]+#+)?[ \\t]*$`, 'gm');
 }
 
 function collectResponsePolicyErrors(rootDir = REPO_ROOT, contract = CONTRACT) {
@@ -76,7 +91,10 @@ function collectResponsePolicyErrors(rootDir = REPO_ROOT, contract = CONTRACT) {
     const thaiFile = thai && path.join(rootDir, ...thai.split('/'));
     if (thaiFile && fs.existsSync(thaiFile)) {
       const text = fs.readFileSync(thaiFile, 'utf8').replace(/\r\n/g, '\n');
-      if (text.includes(`${policy.heading}\n`) && !text.includes(section)) {
+      // one heading, and it is the canonical one: a second or variant heading
+      // could otherwise carry a changed rule next to the canonical copy
+      const headings = text.match(headingPattern(policy.heading)) || [];
+      if (headings.length > 0 && (headings.length !== 1 || !text.includes(section))) {
         errors.push(`${thai}: carries "${policy.heading}" without the canonical block verbatim`);
       }
       errors.push(...retiredRuleErrors(thai, text));
@@ -94,7 +112,7 @@ function main() {
     process.exit(1);
   }
   const count = CONTRACT.skills.length;
-  console.log(`Response policy OK (${count} skills × 2 locales carry the canonical block)`);
+  console.log(`Response policy OK (${count} skills × 2 locales carry the canonical block; Thai sources that keep the heading match it; no retired rule remains)`);
 }
 
 if (require.main === module) main();
