@@ -1,5 +1,12 @@
 # Apipoj Skills
 
+## 8.3.0 - 2026-12-23
+
+- **Behaviour change:** every skill now loads a shorter Response Rules block. It keeps three rules: "Reply in the user's language.", "Answer first, then stop." and the Terminology rule for Thai users (keep the precise technical term in English, never respell it in Thai script such as `ผลเทสท์` for `test`, never translate it literally such as `หูจับ` for `handle`, and explain an unfamiliar term once). The Simplicity, Brevity, Clarity and Humanity bullets are removed. The paragraph about when a skill keeps working without asking you is unchanged.
+- What you may notice: in a small comparison (7 prompts, 2 runs each, Thai and English) replies came out about 9 percent longer, mostly from extra detail rather than preamble or summaries. Reply language, how Thai technical terms are written, and the labelling of claims the agent has not verified were the same as in 8.2.0. Each skill costs 154 fewer tokens every time it loads.
+- Nothing was added to or removed from the roster: still 52 skills and 1 subagent, and every command works as before. To keep the old five-rule style, stay on 8.2.0.
+- Repository-only change that does not affect plugin users: `AGENTS.md` now states only what the `gh` target hook actually checks.
+
 ## 8.2.0 - 2026-12-22
 
 - **Behaviour change:** `implement-spec` and `task-to-pr` now start when you ask for them clearly in the conversation, so you no longer have to type `/spk:implement-spec` or `/spk:task-to-pr` (`$spk:...` in Codex). `implement-spec` starts when you point at an existing spec or ticket set and ask to build it, for example "Implement the spec in docs/specs/csv-export.md". `task-to-pr` starts when you name one task, ticket or existing pull request and ask to take it to a PR, for example "Take issue #12 to a merge-ready PR". Typing the command still works as before.
