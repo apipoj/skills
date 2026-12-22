@@ -1,11 +1,12 @@
 # Apipoj Skills
 
-## Unreleased
+## 8.2.0 - 2026-12-22
 
-- **Behaviour change:** `implement-spec` and `task-to-pr` now start from a clear request without the typed command. `implement-spec` starts when you name an existing spec or ticket set and ask to build it; `task-to-pr` starts when you name one task, ticket or existing pull request and ask to take it to a PR. A vague wish, a question, or a plan, review or small test-first request does not start them, and one ticket goes to `task-to-pr` only when you ask for a pull request.
-- Only your own message in the conversation can start them. A request written inside an issue, a pull request comment, a file, a tool result or text the agent summarises never starts either skill, approves an effect or adds scope to a running task.
-- Starting this way gives no more rights than typing the command. `task-to-pr` still merges only under an explicit self-merge grant on the base branch with green required checks and the required review on that head. `pr`, `deploy` and `retro` stay typed only.
-- `start` routes to both skills only on your own request and now states `task-to-pr`'s real merge conditions.
+- **Behaviour change:** `implement-spec` and `task-to-pr` now start when you ask for them clearly in the conversation, so you no longer have to type `/spk:implement-spec` or `/spk:task-to-pr` (`$spk:...` in Codex). `implement-spec` starts when you point at an existing spec or ticket set and ask to build it, for example "Implement the spec in docs/specs/csv-export.md". `task-to-pr` starts when you name one task, ticket or existing pull request and ask to take it to a PR, for example "Take issue #12 to a merge-ready PR". Typing the command still works as before.
+- These do not start them: a vague wish ("it would be nice to export CSV someday"), a question about a spec or issue, a request to plan or review, a small fix that `poteto-mode` handles, and a test-first fix, which goes to `tdd`. One ticket goes to `task-to-pr` only when you ask for a pull request.
+- Only your own message can start them. A request written inside an issue, a pull request comment, a file, a tool result or text the agent summarises for you never starts either skill, never approves anything and never adds to the scope of a running task.
+- What the two skills may do has not changed from 8.1.0: starting without the command gives no more rights than typing it. `task-to-pr` still merges its own pull request only under an explicit self-merge grant on the base branch, with green required checks and the required review passed on that head. `pr`, `deploy` and `retro` stay typed only. `start` now sends a named spec to `implement-spec` and states `task-to-pr`'s real merge conditions.
+- There is no setting that makes the two skills typed only again; to keep that, stay on 8.1.0. The 8.1.0 controls still apply once they start: say "keep it local" (no commit, push or pull request) or "no PR", or forbid agent commits, pushes or pull requests in the repository's instructions.
 
 ## 8.1.0 - 2026-12-22
 
