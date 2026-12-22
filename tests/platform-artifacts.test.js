@@ -202,7 +202,7 @@ describe('platform artifact compiler', () => {
     expect(byId['deepen-task'].activation.allowImplicitInvocation).toBe(true);
     expect(byId.debug.effectLevel).toBe('read_only');
 
-    expect(byId['implement-spec'].activation.allowImplicitInvocation).toBe(false);
+    expect(byId['implement-spec'].activation.allowImplicitInvocation).toBe(true);
     expect(byId['implement-spec'].effectLevel).toBe('external_write');
     expect(byId['implement-spec'].approvalMode).toBe('repo_policy');
     expect(byId['implement-spec'].autonomyProfile).toBe('afk_local');
@@ -437,8 +437,14 @@ describe('platform artifact compiler', () => {
     expect(thaiRouterMetadata).toContain('display_name: "เริ่มงานแบบพร้อมใช้"');
     expect(thaiRouterMetadata).toContain('default_prompt: "ใช้ $spk:start:');
 
-    const taskToPr = contract.skills.find((skill) => skill.id === 'task-to-pr');
-    expect(renderOpenAiYaml(taskToPr)).toContain('allow_implicit_invocation: false');
+    // Owner decision (2026-12-22): a clear request may start task-to-pr and implement-spec
+    // without the typed command; standalone pr stays typed only.
+    for (const id of ['task-to-pr', 'implement-spec']) {
+      expect(renderOpenAiYaml(contract.skills.find((skill) => skill.id === id)))
+        .toContain('allow_implicit_invocation: true');
+    }
+    expect(renderOpenAiYaml(contract.skills.find((skill) => skill.id === 'pr')))
+      .toContain('allow_implicit_invocation: false');
 
     const askMe = contract.skills.find((skill) => skill.id === 'ask-me');
     const askMeMetadata = renderOpenAiYaml(askMe);

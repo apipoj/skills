@@ -5,4 +5,4 @@ interface:
   default_prompt: "ใช้ $spk:task-to-pr: นำ task ที่ระบุนี้แบบอัตโนมัติผ่าน local browser QA และ CI ไปจน PR พร้อมให้มนุษย์ merge"
 
 policy:
-  allow_implicit_invocation: false
+  allow_implicit_invocation: true

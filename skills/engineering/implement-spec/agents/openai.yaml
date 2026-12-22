@@ -5,4 +5,4 @@ interface:
   default_prompt: "ใช้ $spk:implement-spec: ใช้ implement-spec กับคำขอนี้"
 
 policy:
-  allow_implicit_invocation: false
+  allow_implicit_invocation: true

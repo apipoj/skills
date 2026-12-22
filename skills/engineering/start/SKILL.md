@@ -17,7 +17,6 @@ description: เลือก workflow ให้ตรงคำขอแบบไ
 
 ## Additional manual workflows
 
-- Implement one supplied spec across dependency-linked tickets on an integration branch: present `/implement-spec`.
 - Review a completed coding session and turn its top lessons into proven checks in the workspace: present `/retro`.
 
 ## Routing evidence
@@ -45,7 +44,7 @@ read its actual `SKILL.md`. Router summaries are orientation, not execution cont
    - ตรวจและแก้ comment หรือ suppression → `no-comments`; รีวิวอย่างเดียว → `code-review`
    - ทำให้ความผิดพลาดที่ agent ทำซ้ำเกิดไม่ได้ → `correct`; เปลี่ยน prose ที่เขียนให้ agent อ่านเป็น check แล้วตัดส่วนที่เหลือ → `no-prose`
    - ทำ engineering plan → `plan`; สรุป discussion เป็น spec → `to-spec`
-   - แตกงาน → `to-tickets`; งานใหญ่ที่ยังมีหมอก → `wayfinder`
+   - แตกงาน → `to-tickets`; งานใหญ่ที่ยังมีหมอก → `wayfinder`; สร้างสเปกที่ระบุตาม ticket ที่มีอยู่ → `implement-spec`
    - implement, fix, refactor หรือ plan-and-implement → adaptive `poteto-mode`; ต้องการ strict RED-GREEN หรือ orchestration ตามความเสี่ยง → `tdd`
    - failure ที่ยังไม่รู้ต้นเหตุ → `debug`; ตรวจ diff → `code-review`; feedback จาก test แบบเร็ว → `test-changes`
    - ตอบคำถามด้วยของทดลอง → `prototype`; เทียบ UI หลายทาง → `design-options`

@@ -25,7 +25,6 @@ As the router, reveal advanced detail only when it helps the current decision.
 
 ## Additional manual workflows
 
-- Implement one supplied spec across dependency-linked tickets on an integration branch: present `/implement-spec`.
 - Review a completed coding session and turn its top lessons into proven checks in the workspace: present `/retro`.
 
 ## Routing evidence
@@ -58,7 +57,7 @@ Before describing a workflow's behavior or recommending that a step be skipped, 
 - the last reply didn't land, or the user says "wait, what?" (or "งง") → `wait-what`
 - explain relationships visually → `show-me`; teach one difficult idea to a beginner with a visual lesson → `eli5`
 - create an engineering plan → `plan`; publish an existing discussion as a spec → `to-spec`
-- split work → `to-tickets`; map a large foggy effort → `wayfinder`
+- split work → `to-tickets`; map a large foggy effort → `wayfinder`; build a named spec through its existing tickets → `implement-spec`
 - implement, fix, refactor, or plan-and-implement → adaptive `poteto-mode`; use strict red-green or risk-driven orchestration → `tdd`
 - create reusable acceptance, test, spec or skill checks → `create-verification-skill`; prove a code invariant → `create-formal-verification-skill`
 - review and clean up comments or suppressions → `no-comments`; review only → `code-review`

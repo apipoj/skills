@@ -91,11 +91,12 @@ npx skills@latest add apipoj/skills
 | เข้าใจและดูแลความรู้ project | `/spk:setup`, `/spk:load-project`, `/spk:ask-project`, `/spk:research`, `/spk:add-knowledge`, `/spk:check-wiki`, `/spk:write-skills` |
 | ตรวจระบบและเตรียมส่งงาน | `/spk:doctor`, `/spk:check-release`, `/spk:pr`, `/spk:task-to-pr`, `/spk:deploy`, `/spk:wizard`, `/spk:uninstall` |
 
-`implement-spec` และ `retro` ต้องพิมพ์เรียกเอง ใช้ `implement-spec` เมื่อมีสเปกและ
-ticket ที่เชื่อม dependency แล้ว ต้องการแบ่งงานใน worktree แยกและรวมใน integration
-branch โดยขอ approval สำหรับ Git และ remote write ใช้ `retro` เพื่อทบทวน session
+`implement-spec` และ `task-to-pr` เริ่มได้เองโดยไม่ต้องพิมพ์คำสั่ง ถ้าสั่งชัด เช่น ชี้สเปกหรือชุด ticket
+ที่มีอยู่แล้วสั่งให้สร้าง (`implement-spec`) หรือระบุ task, ticket หรือ PR ที่มีอยู่หนึ่งรายการแล้วสั่งให้ทำจนเป็น PR
+(`task-to-pr`) ถ้าแค่อยากได้ ถามคำถาม ขอแผน หรือขอ review จะไม่เริ่ม และคำสั่งที่เขียนอยู่ใน issue, comment
+หรือไฟล์ก็ไม่ทำให้เริ่ม การเริ่มแบบนี้ได้สิทธิ์ไม่เกินการพิมพ์คำสั่ง ส่วน `retro` ยังต้องพิมพ์เรียกเอง ใช้ทบทวน session
 แล้วเปลี่ยนบทเรียนสำคัญเป็น check ที่พิสูจน์แล้วว่า fail กับความผิดพลาดเดิม แก้ไฟล์ใน workspace
-แต่ไม่ commit บน Codex ใช้ `$spk:implement-spec` หรือ `$spk:retro`
+แต่ไม่ commit บน Codex ใช้ `$spk:retro`
 
 ## สูตรใช้งานที่พบบ่อย
 

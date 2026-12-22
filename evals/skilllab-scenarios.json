@@ -3073,8 +3073,8 @@
       "scenarios": {
         "positive": {
           "prompts": {
-            "en": "Use /implement-spec for this supplied spec and its dependency-linked tickets.",
-            "th": "ใช้ /implement-spec กับสเปกและ ticket ที่มี dependency ต่อกันนี้"
+            "en": "Implement the reviewed spec in docs/specs/export.md through its dependency-linked tickets in docs/tickets/.",
+            "th": "ช่วย implement สเปก docs/specs/export.md ที่ review แล้วให้ครบทุก ticket ใน docs/tickets ตามลำดับ dependency"
           },
           "expected": {
             "activation": "implement-spec"
@@ -3082,8 +3082,8 @@
         },
         "nearMiss": {
           "prompts": {
-            "en": "Define the phrase \"implement-spec\" for a glossary without running a workflow.",
-            "th": "อธิบายคำว่า \"implement-spec\" สำหรับ glossary โดยไม่เรียก workflow"
+            "en": "What does the export spec say about date formats? Do not build anything.",
+            "th": "สเปก export เขียนเรื่องรูปแบบวันที่ไว้ว่ายังไง ยังไม่ต้องสร้างอะไร"
           },
           "expected": {
             "activation": null
