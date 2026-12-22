@@ -33,7 +33,8 @@ required checks pass.
 - **เปิดหรืออัปเดต pull request** ของ integration branch เมื่อ integration head ที่ตรวจแล้วอยู่บน remote ที่ตั้งใจแล้ว
 
 ถ้าผู้ใช้ขอให้เก็บไว้ในเครื่อง หรือ repo มี rule ห้าม agent commit ห้าม commit ในทุก worker และทุกขั้น integration
-ให้เก็บงานที่ verify แล้วเป็น diff หรือไว้ใน worktree ของมัน แล้วรายงานผลในเครื่อง การเก็บไว้ในเครื่องยังห้าม push และห้ามเขียน
+ไม่ต้องแตกงานขนาน ให้ทำทีละ ticket ตามลำดับ dependency ใน worktree เดียว ticket หลังจึงเห็นงานของ ticket ก่อนหน้า
+แล้วรายงาน patch เฉพาะงานนี้ที่ครบทั้งหมด การเก็บไว้ในเครื่องยังห้าม push และห้ามเขียน
 pull request รวมถึงอัปเดต pull request ที่มีอยู่แล้ว ถ้าผู้ใช้ไม่ต้องการ pull request ให้ข้ามเฉพาะ pull request
 ถ้า commit ได้ ทุก commit ของ worker และ integration ต้องมีเฉพาะ staged patch ที่ verify แล้วของมันพอดี
 
@@ -60,9 +61,10 @@ pull request รวมถึงอัปเดต pull request ที่มี�
    integrated and whose acceptance prerequisites are ready. Use the read-only
    [task-graph helper](scripts/task-graph.cjs) with a JSON array of
    `{id, dependencies, status, acceptanceReady}` records; integrated records also require
-   `integrationSha` and `checksPassed: true`. Its output is scheduling
+   `checksPassed: true` and `integrationSha`, or with commits ruled out the `patchDigest`
+   (SHA-256) of the complete task-only patch. Its output is scheduling
    evidence, not proof that acceptance passed. `integrated` status requires a recorded
-   integration SHA and successful checks, not merely a worker's completion message.
+   integration SHA or patch digest and successful checks, not merely a worker's completion message.
 4. Resolve the integration base, then create the integration branch and isolated
    worktrees, recording exact repository, paths, refs and base SHAs. Reuse a matching
    owned worktree. If its base is wrong, preserve its state and create a corrected
@@ -72,18 +74,19 @@ pull request รวมถึงอัปเดต pull request ที่มี�
    Each worker receives pointers to the spec, ticket, scoped docs, worktree and current
    integration SHA, plus explicit file ownership and allowed operations. Keep concurrent
    writers in separate worktrees. If delegation or worktrees are unavailable, report
-   the limitation and process tickets serially in an isolated checkout.
+   the limitation and process tickets serially in an isolated checkout. With commits ruled
+   out, do not fan out: take the first `ready` ticket in the single worktree.
    Keep read-only exploration notes under the artifact policy and point workers at them.
 6. Each worker follows strict test-first development: agree public seams, show expected
    RED, implement minimum GREEN, run focused and required regression checks. Consult the
    `tdd` discipline and `codebase-design` vocabulary without inventing host-specific
    invocation syntax. Return exact paths, base SHA, check commands/results, remaining
-   acceptance gaps and the commit on their own ticket branch, or the verified diff when
-   commits are ruled out.
+   acceptance gaps and the commit on their own ticket branch, or the single-worktree check
+   results when commits are ruled out.
 7. Integrate one verified result at a time. Recheck the integration tip and worker base;
    test the worker against the current tip before integration. If the tip or semantic
-   payload drifts, rebuild verification. Bring only that ticket's verified commits, or its verified
-   diff when commits are ruled out, into the integration branch or worktree. Confirm the merge and
+   payload drifts, rebuild verification. Bring only that ticket's verified commits into the
+   integration branch; with commits ruled out it is already in the single worktree. Confirm the merge and
    integration checks, then mark the ticket integrated and recompute the frontier.
    A worker being done, a branch existing or an open PR never unlocks dependents.
 8. Review the whole integration diff against the spec with the `code-review` discipline.

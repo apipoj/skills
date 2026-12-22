@@ -23,9 +23,16 @@ function analyzeTaskGraph(tickets) {
     if (!STATES.has(ticket.status) || typeof ticket.acceptanceReady !== 'boolean') {
       throw new Error(`${ticket.id}: status and boolean acceptanceReady are required`);
     }
+    // A committed run records the integration commit. A run where commits are ruled out works
+    // serially in one worktree and records the SHA-256 of the complete task-only patch instead.
+    const hasSha = /^(?:[a-f0-9]{40}|[a-f0-9]{64})$/.test(ticket.integrationSha || '');
+    const hasPatch = /^[a-f0-9]{64}$/.test(ticket.patchDigest || '');
+    if (ticket.integrationSha !== undefined && ticket.patchDigest !== undefined) {
+      throw new Error(`${ticket.id}: record either an integration SHA or a patch digest, not both`);
+    }
     if (ticket.status === 'integrated' && (!ticket.acceptanceReady
-      || ticket.checksPassed !== true || !/^(?:[a-f0-9]{40}|[a-f0-9]{64})$/.test(ticket.integrationSha || ''))) {
-      throw new Error(`${ticket.id}: integrated status requires ready acceptance, passed checks and an integration SHA`);
+      || ticket.checksPassed !== true || !(hasSha || hasPatch))) {
+      throw new Error(`${ticket.id}: integrated status requires ready acceptance, passed checks and an integration SHA or patch digest`);
     }
     byId.set(ticket.id, ticket);
   }

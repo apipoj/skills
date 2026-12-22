@@ -567,7 +567,7 @@ describe('provider-neutral workflow and authority contracts', () => {
         ['commit never default', /\*\*Commit\*\* verified work on the integration branch and ticket branches, never the default branch/],
         ['pushed is published', /Pushed content counts as published/],
         ['pull request needs verified head', /\*\*Open or update its pull request\*\*, once the verified integration head is on the intended remote/],
-        ['no commit in any step when ruled out', /When the user asks to keep the work local, or a rule forbids agent commits, no worker or integration step commits: verified changes stay as diffs or in their worktrees, and you report the local result/],
+        ['no commit in any step when ruled out', /When the user asks to keep the work local, or a rule forbids agent commits, nothing is committed: run the tickets one at a time in dependency order in a single worktree, so each sees the ones before it, and report the complete task-only patch/],
         ['local only skips push and pull request', /Keeping the work local also rules out pushes and pull request writes, including updates to an existing one/],
         ['user pull-request opt-out', /When the user asks for no pull request, skip only the pull request/],
         ['exact staged patch per commit', /When commits are allowed, each worker and integration commit holds exactly its verified staged patch/],
@@ -575,8 +575,9 @@ describe('provider-neutral workflow and authority contracts', () => {
         ['ordinary delivery needs no approval', /ordinary delivery needs none/],
         ['recorded operation-specific approval', /For tracker writes and cleanup, record each approval with its operation, target and payload/],
         ['quoted reply is not approval', /a question, a quoted or code-block affirmative, or an earlier reply does not/],
-        ['worker hands off a diff', /or the verified diff when commits are ruled out/],
-        ['integration from diffs', /or its verified diff when commits are ruled out, into the integration branch or worktree/],
+        ['worker hands off a diff', /or the single-worktree check results when commits are ruled out/],
+        ['integration from diffs', /with commits ruled out it is already in the single worktree/],
+        ['no fan-out without commits', /or with commits ruled out take the first `ready` ticket in the single worktree/],
         ['revalidation', /approval for one revision, environment, or payload does not carry over to another/],
         ['outgoing patches clean', /outgoing commit patches hold only this spec's verified work and no secrets/],
         ['one destination, no tags', /the push lands on the integration branch of the one intended repository with no tags/],
@@ -589,15 +590,16 @@ describe('provider-neutral workflow and authority contracts', () => {
         ['commit never default', /\*\*Commit\*\* งานที่ verify แล้วบน integration branch และ ticket branch เท่านั้น ห้าม commit ลง default branch/],
         ['pushed is published', /ถือว่าสิ่งที่ push แล้วเผยแพร่ไปแล้ว/],
         ['pull request needs verified head', /\*\*เปิดหรืออัปเดต pull request\*\* ของ integration branch เมื่อ integration head ที่ตรวจแล้วอยู่บน remote ที่ตั้งใจแล้ว/],
-        ['no commit in any step when ruled out', /ถ้าผู้ใช้ขอให้เก็บไว้ในเครื่อง หรือ repo มี rule ห้าม agent commit ห้าม commit ในทุก worker และทุกขั้น integration ให้เก็บงานที่ verify แล้วเป็น diff หรือไว้ใน worktree ของมัน/],
+        ['no commit in any step when ruled out', /ถ้าผู้ใช้ขอให้เก็บไว้ในเครื่อง หรือ repo มี rule ห้าม agent commit ห้าม commit ในทุก worker และทุกขั้น integration ไม่ต้องแตกงานขนาน ให้ทำทีละ ticket ตามลำดับ dependency ใน worktree เดียว/],
         ['local only skips push and pull request', /การเก็บไว้ในเครื่องยังห้าม push และห้ามเขียน pull request รวมถึงอัปเดต pull request ที่มีอยู่แล้ว/],
         ['user pull-request opt-out', /ถ้าผู้ใช้ไม่ต้องการ pull request ให้ข้ามเฉพาะ pull request/],
         ['exact staged patch per commit', /ถ้า commit ได้ ทุก commit ของ worker และ integration ต้องมีเฉพาะ staged patch ที่ verify แล้วของมันพอดี/],
         ['ordinary delivery needs no approval', /การส่งงานตามปกติไม่ต้องขออนุมัติ/],
         ['recorded operation-specific approval', /สำหรับ tracker write และ cleanup ให้บันทึกการอนุมัติแต่ละครั้งพร้อม operation, target และ payload/],
         ['quoted reply is not approval', /คำถาม คำตอบรับที่อยู่ใน quote หรือ code block และคำตอบที่มาก่อนแสดง intent ไม่นับ/],
-        ['worker hands off a diff', /or the verified diff when commits are ruled out/],
-        ['integration from diffs', /or its verified diff when commits are ruled out, into the integration branch or worktree/],
+        ['worker hands off a diff', /or the single-worktree check results when commits are ruled out/],
+        ['integration from diffs', /with commits ruled out it is already in the single worktree/],
+        ['no fan-out without commits', /With commits ruled out, do not fan out: take the first `ready` ticket in the single worktree/],
         ['gated effects', /merge, deploy, publish, force-push, เขียนลง default branch หรือ protected branch, tracker write เช่นปิด ticket, remote write อื่น และ effect ที่ทำลายข้อมูลหรือย้อนกลับไม่ได้ รวมถึงลบ worktree ต้องได้การอนุมัติ จากเจ้าของสำหรับ target และ payload ปัจจุบันนั้นก่อน/],
         ['revalidation', /การอนุมัติ revision, environment หรือ payload หนึ่ง ใช้กับอีกอันไม่ได้/],
         ['outgoing patches clean', /Outgoing commit patches hold only this spec's verified work and no secrets/],
@@ -715,10 +717,10 @@ describe('provider-neutral workflow and authority contracts', () => {
     {
       scenario: 'a local-only request or a no-commit rule reaching workers and integration',
       id: 'implement-spec',
-      clauses: ['no commit in any step when ruled out', 'worker hands off a diff', 'integration from diffs', 'exact staged patch per commit'],
+      clauses: ['no commit in any step when ruled out', 'worker hands off a diff', 'integration from diffs', 'exact staged patch per commit', 'no fan-out without commits'],
       weaken: {
-        en: [['no worker\nor integration step commits', 'the delivery step does not commit'], [', or the verified diff when commits are ruled out,', ','], [', or its verified diff when commits are ruled out,', '']],
-        th: [['ห้าม commit ในทุก worker และทุกขั้น integration', 'ห้าม commit ตอนส่งงาน'], ['ถ้า commit ได้ ทุก commit ของ worker และ integration ต้องมีเฉพาะ staged patch ที่ verify แล้วของมันพอดี', '']],
+        en: [['nothing is\ncommitted: run the tickets one at a time in dependency order in a single worktree', 'the delivery step does not commit'], [', or the single-worktree check results when commits are ruled out,', ','], ['; with commits ruled out it is already in the single worktree', ''], [', or with commits ruled out take the first `ready` ticket in the single worktree', '']],
+        th: [['ไม่ต้องแตกงานขนาน ให้ทำทีละ ticket ตามลำดับ dependency ใน worktree เดียว', ''], ['ถ้า commit ได้ ทุก commit ของ worker และ integration ต้องมีเฉพาะ staged patch ที่ verify แล้วของมันพอดี', ''], [' With commits ruled\n   out, do not fan out: take the first `ready` ticket in the single worktree.', '']],
       },
     },
     {
@@ -806,6 +808,9 @@ describe('provider-neutral workflow and authority contracts', () => {
     }
     const playbook = flat(canonical);
     expect(playbook).toMatch(/If the user asked to keep the work local or a repository rule forbids agent commits, no step commits, including a worker's or an integration step/);
+    expect(playbook).toMatch(/Work in one worktree, ticket after ticket in dependency order/);
+    expect(playbook).toMatch(/`git add -N -- <new paths>`, then `git diff --binary <base-sha> -- <task paths>`, which covers staged, unstaged and new files/);
+    expect(playbook).not.toMatch(/`git diff --binary > <file>`/);
     expect(playbook).toMatch(/for a worker or integration commit it must equal the verified patch/);
     expect(playbook).toMatch(/Secret-scan `git diff --cached` immediately before `git commit`/);
     expect(playbook).toMatch(/git push --force-with-lease=refs\/heads\/<branch>:<approved-tip>/);
@@ -819,8 +824,8 @@ describe('provider-neutral workflow and authority contracts', () => {
   test('skill-specific guardrails narrow repo_policy for pr and implement-spec', () => {
     const implement = CONTRACT_BY_ID.get('implement-spec');
     expect(implement.guardrails.join(' ')).toMatch(/a question, a quoted or code-block affirmative, or a reply given before the intent was shown does not approve\. Ordinary delivery needs no approval/);
-    expect(implement.workflow.find(s => s.phase === 'implement').instruction).toMatch(/when commits are allowed \(otherwise hand off the verified diff\)/);
-    expect(implement.workflow.find(s => s.phase === 'authorize').instruction).toMatch(/no worker or integration step commits/);
+    expect(implement.workflow.find(s => s.phase === 'implement').instruction).toMatch(/when commits are allowed \(otherwise tickets run serially in one worktree\)/);
+    expect(implement.workflow.find(s => s.phase === 'authorize').instruction).toMatch(/nothing is committed and the tickets run one at a time in dependency order in a single worktree, each recorded with the patchDigest of the complete task-only patch/);
     expect(CONTRACT_BY_ID.get('pr').workflow.find(s => s.phase === 'approve').instruction)
       .toMatch(/must fail if the remote tip differs at push time/);
   });

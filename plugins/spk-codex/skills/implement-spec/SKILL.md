@@ -34,10 +34,10 @@ action, a clear request to implement the spec also lets you:
 - **Push** the integration branch. Pushed content counts as published, even after the branch and PR are deleted.
 - **Open or update its pull request**, once the verified integration head is on the intended remote.
 
-When the user asks to keep the work local, or a rule forbids agent commits, no worker
-or integration step commits: verified changes stay as diffs or in their worktrees, and
-you report the local result. Keeping the work local also rules out pushes and pull
-request writes, including updates to an existing one. When the user asks for no pull
+When the user asks to keep the work local, or a rule forbids agent commits, nothing is
+committed: run the tickets one at a time in dependency order in a single worktree, so
+each sees the ones before it, and report the complete task-only patch. Keeping the work
+local also rules out pushes and pull request writes, including updates to an existing one. When the user asks for no pull
 request, skip only the pull request. When commits are allowed, each worker and
 integration commit holds exactly its verified staged patch.
 
@@ -56,14 +56,14 @@ not carry over to another.
 1. **Resolve the implementation contract**: read the complete spec and tickets, repository instructions, scoped domain guidance, and relevant ADRs from the configured tracker or local files. Verify: a ledger records their titles and acceptance criteria with unambiguous IDs; a missing ticket graph is reported before dispatch.
 2. **Preflight acceptance prerequisites**: inspect required credentials, provisioning, test accounts, fixtures, environments, and human-only checks without exposing secrets. Verify: every prerequisite is marked available, missing, or manual against its affected tickets, and missing prerequisites block those tickets only.
 3. **Validate the task graph**: use the read-only [task-graph helper](scripts/task-graph.cjs) with the record format below. Verify: running the helper with `node` on the tickets JSON rejects duplicate IDs, unknown dependencies, and cycles, and returns only eligible pending tickets in `ready`.
-4. **Prepare isolation**: record the integration base, named branches, and isolated worktrees with exact repository, paths, refs, and base SHAs. Verify: `git worktree list --porcelain` and `git rev-parse HEAD` identify reusable owned state.
+4. **Prepare isolation**: record the integration base, branches, and worktrees with exact repository, paths, refs, and base SHAs. Verify: `git worktree list --porcelain` and `git rev-parse HEAD` identify reusable owned state.
 5. **Establish checkouts**: create the integration branch and worktrees, or reuse a matching owned worktree. Verify: each checkout's recorded base equals the current integration SHA and its existing user changes remain intact.
-6. **Dispatch the ready frontier**: give each independent ready ticket a fresh worker context and exclusive worktree when supported. Verify: every assignment includes spec, ticket, scoped-doc and exploration pointers, integration SHA, file ownership, and allowed operations without overlapping concurrent writers.
-7. **Prove RED**: follow the `tdd` discipline at an agreed public seam using `codebase-design` vocabulary for its boundary. Verify: the focused test command runs before production edits and fails for the ticket's missing behavior rather than a fixture, import, or syntax error.
+6. **Dispatch the ready frontier**: give each independent ready ticket a fresh worker context and exclusive worktree when supported, or with commits ruled out take the first `ready` ticket in the single worktree. Verify: every assignment includes spec, ticket, scoped-doc and exploration pointers, integration SHA, file ownership, and allowed operations without overlapping concurrent writers.
+7. **Prove RED**: for each behavior, follow the `tdd` discipline at an agreed public seam using `codebase-design` vocabulary. Verify: the focused test command runs before production edits and fails for the ticket's missing behavior rather than a fixture, import, or syntax error.
 8. **Implement minimum GREEN**: change only the behavior required by that failing test. Verify: the same focused test command now passes with its full output and exit status recorded.
-9. **Verify the worker result**: run focused and required regression checks against the ticket acceptance criteria. Verify: the handoff contains exact changed paths, base SHA, commands and observed results, remaining acceptance gaps, and the ticket-branch commit, or the verified diff when commits are ruled out, rather than an unsupported completion message.
+9. **Verify the worker result**: run focused and required regression checks against the ticket acceptance criteria. Verify: the handoff contains exact changed paths, base SHA, commands and observed results, remaining acceptance gaps, and the ticket-branch commit, or the single-worktree check results when commits are ruled out, rather than an unsupported completion message.
 10. **Revalidate against the integration tip**: check the worker base and test its result against the current tip before any integration. Verify: fresh checks apply to the recorded current integration SHA, and any tip or semantic payload drift invalidates the old verification.
-11. **Integrate one verified result**: bring only that ticket's verified commits, or its verified diff when commits are ruled out, into the integration branch or worktree. Verify: the integration contains the ticket's change at a recorded SHA or diff digest and the required post-integration checks pass before its state becomes `integrated`.
+11. **Integrate one verified result**: bring only that ticket's verified commits into the integration branch; with commits ruled out it is already in the single worktree. Verify: the integration contains the ticket's change at a recorded SHA or `patchDigest` and the required post-integration checks pass before its state becomes `integrated`.
 12. **Advance the frontier**: update the verified integration records and recompute scheduling. Verify: a fresh task-graph helper run unlocks dependents only when every blocker is integrated with passed checks, never merely worker-done, branched, or in an open PR.
 13. **Review spec coverage**: review the whole integration diff with the `code-review` discipline using the exact base-to-tip range and requirements. Verify: every acceptance criterion maps to inspected code and a check result, and review findings are checked against the actual diff before being accepted.
 14. **Repair validated findings**: give a fresh isolated worker the reviewed diff and confirmed findings within the repair budget. Verify: affected checks run again for each repair and unresolved findings remain explicit when the budget is exhausted.
@@ -75,19 +75,18 @@ not carry over to another.
 ## Execution contract
 
 Graph input is a JSON array of `{id, dependencies, status, acceptanceReady}` records.
-An integrated record additionally requires `integrationSha` and `checksPassed: true`.
+An integrated record additionally requires `checksPassed: true` and `integrationSha`, or with commits ruled out the
+`patchDigest` (SHA-256) of the complete task-only patch.
 The helper proves scheduling consistency; it cannot prove acceptance.
 If no ticket is ready while work remains, report the blockers rather than dispatching one anyway.
 
-When delegation or worktrees are unavailable, report that limitation and run serially
-in an isolated checkout.
+When delegation or worktrees are unavailable, report it and run serially in an isolated
+checkout.
 Do not invent host-specific skill invocation syntax.
 
-Repeat the RED/GREEN cycle for each behavior before required regressions.
 If production code precedes its test, remove only the worker's premature in-scope edits
 and rebuild from an observed failing test; preserve unrelated user changes.
 Workers commit only on their own ticket branch, and only when commits are allowed.
-Wrong-base worktrees are preserved, never reset or allowed to absorb unrelated changes.
 
 Whole-spec completion or a PR-ready claim requires verified integration and complete acceptance evidence.
 A draft PR may open after the first verified integration;
@@ -103,12 +102,12 @@ it does not imply readiness, ticket closure, merge authority, or cleanup consent
 
 | Failure | Recovery |
 | --- | --- |
-| Spec lacks tickets or graph has duplicate IDs, unknown blockers, or cycles | Report the exact missing or inconsistent records and repair the supplied graph within scope before dispatch. |
+| Spec lacks tickets or graph has duplicate IDs, unknown blockers, or cycles | Report the inconsistent records and repair the graph within scope before dispatch. |
 | Credentials, fixture, or manual provisioning is unavailable | Mark the affected ticket acceptance-blocked, name the prerequisite, and continue only with independent eligible tickets. |
 | Existing worktree has the wrong integration base | Preserve its changes and create a corrected isolated checkout rather than resetting it. |
 | Integration tip or semantic payload changes | Recompute the concrete diff and rerun affected verification before integrating. |
-| Integration or review repair fails twice | Preserve the failing worktree and outputs, record attempts and the unresolved cause, and return the smallest resumable next action. |
-| Automated checks pass but manual acceptance is unperformed | Keep that criterion `NOT_RUN`, name who or what can supply the evidence, and withhold completion and PR-ready claims. |
+| Integration or review repair fails twice | Preserve the failing worktree and outputs, record attempts and cause, and return a resumable next action. |
+| Automated checks pass but manual acceptance is unperformed | Keep that criterion `NOT_RUN`, name who can supply the evidence, and withhold completion claims. |
 | Push or tracker delivery fails after a partial write | Read back remote refs and tracker state, record completed operations, and revalidate the remaining payload before continuing. |
 
 ## Autonomy Profile
