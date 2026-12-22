@@ -211,8 +211,9 @@ describe('platform artifact compiler', () => {
     expect(byId['implement-spec'].workflow.find(step => step.phase === 'integrate').instruction)
       .toContain('only after verified integration');
     expect(byId.retro.activation.allowImplicitInvocation).toBe(false);
-    expect(byId.retro.effectLevel).toBe('read_only');
-    expect(byId.retro.guardrails.join('\n')).toContain('do not modify reports');
+    expect(byId.retro.effectLevel).toBe('workspace_write');
+    expect(byId.retro.approvalMode).toBeUndefined();
+    expect(byId.retro.guardrails.join('\n')).toContain('do not commit, push, open a pull request');
 
     expect(byId['check-wiki'].activation.allowImplicitInvocation).toBe(true);
     expect(byId['check-wiki'].workflow.find((step) => step.phase === 'guard')).toBeUndefined();
