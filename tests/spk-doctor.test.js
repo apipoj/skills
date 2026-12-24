@@ -339,6 +339,12 @@ describe('SPK doctor', () => {
       fs.rmSync(path.join(plugin, doctor.STOP_CHECK_SCRIPT));
       expect(hooks().status).toBe('fail');
       fs.writeFileSync(path.join(plugin, doctor.STOP_CHECK_SCRIPT), '');
+      const manifest = path.join(plugin, '.claude-plugin', 'plugin.json');
+      const original = fs.readFileSync(manifest, 'utf8');
+      fs.writeFileSync(manifest, JSON.stringify({ ...JSON.parse(original), hooks: { SessionStart: [] } }));
+      expect(hooks().status).toBe('fail');
+      fs.writeFileSync(manifest, original);
+      expect(hooks().status).toBe('pass');
       fs.writeFileSync(hooksFile, JSON.stringify({ hooks: {} }));
       expect(hooks().status).toBe('fail');
       fs.rmSync(path.join(plugin, '.claude-plugin'), { recursive: true });

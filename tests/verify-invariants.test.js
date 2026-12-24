@@ -167,6 +167,8 @@ test.each([
   ['plugins/spk/hooks/hooks.json', value => { value.hooks.Stop[0].hooks[0].args[0] = './check.cjs'; }, 'ISOLATION'],
   ['plugins/spk/hooks/hooks.json', value => { value.hooks.SessionStart = value.hooks.Stop; }, 'ISOLATION'],
   ['plugins/spk-codex/hooks/hooks.json', value => { value.hooks.Stop = [{ hooks: [] }]; }, 'ISOLATION'],
+  ['plugins/spk/.claude-plugin/plugin.json', value => { value.hooks = { SessionStart: [] }; }, 'ISOLATION'],
+  ['.claude-plugin/marketplace.json', value => { value.plugins[0].hooks = { SessionStart: [] }; }, 'ISOLATION'],
   ['docs/upstream/upstream-lock.json', value => { value.commit = 'a'.repeat(40); }, 'UPSTREAM_PIN'],
   ['docs/upstream/upstream-lock.json', value => { value.skillPins.retro = 'a'.repeat(40); }, 'UPSTREAM_PIN'],
   ['docs/upstream/reference-hashes.json', value => { delete value.pages[Object.keys(value.pages)[0]]; }, 'UPSTREAM_HASH'],
@@ -196,6 +198,12 @@ test.each([
   const snapshot = clone();
   snapshot.files.set(file, (snapshot.files.get(file) || '') + suffix);
   expectViolation(snapshot, property, file);
+});
+
+test('rejects a missing stop check script', () => {
+  const snapshot = clone();
+  snapshot.files.delete('plugins/spk/hooks/stop-check.cjs');
+  expectViolation(snapshot, 'ISOLATION', 'plugins/spk/hooks/stop-check.cjs');
 });
 
 test('rejects orphan empty skill directories and excluded buckets in either locale', () => {

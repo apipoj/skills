@@ -521,7 +521,7 @@
         "docs/agents/domain.md",
         "docs/agents/issue-tracker.md",
         "AGENTS.md or CLAUDE.md policy pointer",
-        "stop-check setting in the Git directory, only when the user asks for it"
+        "stop-check setting in the plugin's data directory, only when the user asks for it"
       ],
       "evidence": [
         "inputs used",

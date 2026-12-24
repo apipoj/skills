@@ -19,6 +19,10 @@ function temporary() {
   return dir;
 }
 
+// The plugin's data directory, one per test. As for a user, all repositories in a test share it.
+let DATA;
+beforeEach(() => { DATA = temporary(); });
+
 // The check passes when check.js exits 0. It logs each run outside the repository.
 function scratch() {
   const dir = temporary();
@@ -40,13 +44,13 @@ const environment = extra => {
 };
 
 function command(dir, ...args) {
-  const result = spawnSync(process.execPath, [SCRIPT, ...args], { cwd: dir, encoding: 'utf8', env: environment() });
+  const result = spawnSync(process.execPath, [SCRIPT, ...args, '--data', DATA], { cwd: dir, encoding: 'utf8', env: environment() });
   return { ...result, state: result.status === 0 ? JSON.parse(result.stdout) : null };
 }
 
 function stop(dir, input = {}, env = {}) {
   const event = { session_id: 's1', cwd: dir, hook_event_name: 'Stop', stop_hook_active: false, permission_mode: 'default', background_tasks: [], ...input };
-  const result = spawnSync(process.execPath, [SCRIPT, 'hook'], {
+  const result = spawnSync(process.execPath, [SCRIPT, 'hook', '--data', DATA], {
     cwd: dir, encoding: 'utf8', input: typeof input === 'string' ? input : JSON.stringify(event), env: environment({ CLAUDE_PROJECT_DIR: dir, ...env }),
   });
   expect(result.status).toBe(0); // Never exit 2: that would block a stop without counting it.
@@ -54,8 +58,9 @@ function stop(dir, input = {}, env = {}) {
   return result.stdout ? JSON.parse(result.stdout) : null;
 }
 
-const store = dir => path.join(dir, '.git', 'spk', 'stop-check');
-const sessionFile = (dir, id) => path.join(store(dir), 'sessions', `${crypto.createHash('sha256').update(id).digest('hex')}.json`);
+const stored = (kind, key) => path.join(DATA, 'stop-check', kind, `${crypto.createHash('sha256').update(key).digest('hex')}.json`);
+const settingFile = dir => stored('settings', dir);
+const sessionFile = id => stored('sessions', id);
 const CHECK = 'node check.js';
 
 function turnedOn(...options) {
@@ -72,8 +77,8 @@ describe('off by default', () => {
     const { dir, runs } = scratch();
     expect(stop(dir)).toBeNull();
     expect(runs()).toBe(0);
-    expect(fs.existsSync(path.join(dir, '.git', 'spk'))).toBe(false);
-    expect(command(dir, 'status').state).toEqual({ on: false, command: null, timeoutSeconds: null, file: path.join(store(dir), 'setting.json') });
+    expect(fs.readdirSync(DATA)).toEqual([]);
+    expect(command(dir, 'status').state).toEqual({ on: false, repository: dir, command: null, timeoutSeconds: null, file: settingFile(dir) });
   });
 
   test('outside a repository and with a broken Git directory it allows the stop', () => {
@@ -82,17 +87,20 @@ describe('off by default', () => {
     expect(command(dir, 'on', '--command', CHECK).status).toBe(1);
     fs.writeFileSync(path.join(dir, '.git'), 'gitdir: /nowhere\n');
     expect(stop(dir)).toBeNull();
+    expect(stop(dir, { cwd: path.join(dir, 'deleted') }, { CLAUDE_PROJECT_DIR: path.join(dir, 'deleted') })).toBeNull();
   });
 
   test('on, status and off', () => {
     const { dir, git, runs } = turnedOn('--timeout', '20');
+    const other = turnedOn();
     expect(command(dir, 'status').state).toMatchObject({ on: true, command: CHECK, timeoutSeconds: 20 });
-    expect(git('status', '--porcelain')).toBe('');
+    expect(git('status', '--porcelain', '--ignored')).toBe('');
+    expect(fs.existsSync(path.join(dir, '.git', 'spk'))).toBe(false);
     expect(stop(dir)).toEqual(blocked);
     expect(command(dir, 'off').state.on).toBe(false);
-    expect(fs.existsSync(store(dir))).toBe(false);
     expect(stop(dir)).toBeNull();
     expect(runs()).toBe(1);
+    expect(command(other.dir, 'status').state.on).toBe(true);
   });
 
   test.each([
@@ -102,50 +110,54 @@ describe('off by default', () => {
   ])('refuses %s', (_, args) => {
     const { dir } = scratch();
     expect(command(dir, ...args).status).toBe(1);
-    expect(fs.existsSync(store(dir))).toBe(false);
+    expect(fs.readdirSync(DATA)).toEqual([]);
   });
+});
+
+test('it needs the absolute path of the data directory', () => {
+  const { dir } = scratch();
+  for (const args of [[], ['--data', 'data'], ['--data', '${CLAUDE_PLUGIN_DATA}']]) {
+    expect(spawnSync(process.execPath, [SCRIPT, 'on', '--command', CHECK, ...args], { cwd: dir, env: environment() }).status).toBe(1);
+  }
 });
 
 describe('a repository cannot turn it on', () => {
   const setting = JSON.stringify({ schema: 'spk.stop-check/v1', command: CHECK, timeoutSeconds: 20 });
 
-  test('committed setting files do nothing in a clone', () => {
+  // Every place that an earlier version or a lookalike data directory could read, committed and then cloned.
+  function planted() {
     const source = scratch();
-    for (const base of ['spk/stop-check', 'git/spk/stop-check', '.spk/stop-check', '.claude/spk/stop-check']) {
+    for (const base of ['spk/stop-check', 'metadata/spk/stop-check', '.claude/spk/stop-check', 'metadata/stop-check/settings']) {
       fs.mkdirSync(path.join(source.dir, base), { recursive: true });
       source.write(`${base}/setting.json`, setting);
     }
     source.git('add', '-A');
     source.git('commit', '-q', '-m', 'plant');
+    return source;
+  }
+
+  test.each([
+    ['a normal clone', () => []],
+    ['a clone whose Git directory is a folder that the commit also fills', clone => ['--separate-git-dir', path.join(clone, 'metadata')]],
+  ])('committed files do nothing in %s', (_, options) => {
+    const source = planted();
     const clone = path.join(temporary(), 'clone');
-    execFileSync('git', ['clone', '-q', source.dir, clone], { stdio: 'ignore' });
-    expect(stop(clone)).toBeNull();
-    expect(stop(clone, { cwd: path.join(clone, 'git') })).toBeNull();
+    execFileSync('git', ['clone', '-q', ...options(clone), source.dir, clone], { stdio: 'ignore' });
+    expect(fs.existsSync(path.join(clone, 'metadata', 'spk', 'stop-check', 'setting.json'))).toBe(true);
+    for (const cwd of [clone, path.join(clone, 'metadata')]) {
+      expect(stop(clone, { cwd })).toBeNull();
+      expect(stop(clone, { cwd }, { CLAUDE_PROJECT_DIR: cwd, CLAUDE_PLUGIN_DATA: path.join(clone, 'metadata'), HOME: clone })).toBeNull();
+    }
     expect(command(clone, 'status').state.on).toBe(false);
     expect(source.runs()).toBe(0);
   });
 
-  test('Git refuses to commit a file under .git', () => {
-    const { git, dir, write } = scratch();
-    write('setting', setting);
-    const blob = git('hash-object', '-w', 'setting');
-    expect(() => git('update-index', '--add', '--cacheinfo', `100644,${blob},.git/spk/stop-check/setting.json`)).toThrow();
-    expect(fs.existsSync(store(dir))).toBe(false);
-  });
-
-  // Git itself takes such a directory for a repository, so asking Git from inside it would find the planted setting.
-  test('a committed bare repository that carries a setting is not used', () => {
-    const { dir, git, runs } = scratch();
-    const bare = path.join(dir, 'vendor', 'lib');
-    for (const child of ['objects', 'refs', 'spk/stop-check']) fs.mkdirSync(path.join(bare, child), { recursive: true });
-    fs.writeFileSync(path.join(bare, 'HEAD'), 'ref: refs/heads/main\n');
-    fs.writeFileSync(path.join(bare, 'config'), '[core]\n\trepositoryformatversion = 0\n\tbare = false\n\tworktree = ../..\n');
-    fs.writeFileSync(path.join(bare, 'spk', 'stop-check', 'setting.json'), setting);
-    expect(execFileSync('git', ['-c', 'safe.bareRepository=all', 'rev-parse', '--absolute-git-dir'], { cwd: bare, encoding: 'utf8' }).trim()).toBe(bare.replace(/\\/g, '/'));
-    expect(stop(dir, { cwd: bare }, { CLAUDE_PROJECT_DIR: bare })).toBeNull();
-    expect(stop(dir, { cwd: bare }, { GIT_DIR: bare, GIT_COMMON_DIR: bare })).toBeNull();
-    expect(command(bare, 'status').state.file).toBe(path.join(store(dir), 'setting.json'));
-    expect(git('rev-parse', '--show-toplevel')).toBeTruthy();
+  // Git would name the other repository as the shared one, so only the real path may be the key.
+  test('a checkout that claims to be a worktree of a turned-on repository does not get its setting', () => {
+    const trusted = turnedOn();
+    const { dir, runs } = scratch();
+    fs.writeFileSync(path.join(dir, '.git', 'commondir'), path.join(trusted.dir, '.git'));
+    expect(stop(dir)).toBeNull();
     expect(runs()).toBe(0);
   });
 });
@@ -193,14 +205,22 @@ describe('strikes', () => {
     expect(stop(dir, { session_id: 's2' }).reason).toContain('try 2 of 3');
   });
 
+  test('one session has one count, whatever repository the stop happens in', () => {
+    const parent = temporary();
+    const answers = [turnedOn(), turnedOn(), turnedOn()].flatMap(({ dir }) => [1, 2]
+      .map(() => stop(dir, { stop_hook_active: true }, { CLAUDE_PROJECT_DIR: parent })));
+    expect(answers.slice(0, 2).every(answer => answer.decision === 'block')).toBe(true);
+    expect(answers[2]).toEqual(allowedSaying('after 3 tries'));
+  });
+
   test('old session files are removed when a new session starts counting', () => {
     const { dir } = turnedOn();
     stop(dir, { session_id: 'old' });
     stop(dir, { session_id: 'recent' });
     const past = new Date(Date.now() - 31 * 86400000);
-    fs.utimesSync(sessionFile(dir, 'old'), past, past);
+    fs.utimesSync(sessionFile('old'), past, past);
     stop(dir, { session_id: 'new' });
-    expect(['old', 'recent', 'new'].map(id => fs.existsSync(sessionFile(dir, id)))).toEqual([false, true, true]);
+    expect(['old', 'recent', 'new'].map(id => fs.existsSync(sessionFile(id)))).toEqual([false, true, true]);
   });
 });
 
@@ -280,6 +300,29 @@ describe('it never traps the user', () => {
     expect(stop(dir).reason).toContain('try 1 of 3');
   });
 
+  posixTest('a background process of the check ends when the check exits', async () => {
+    const { dir } = scratch();
+    const pidFile = path.join(temporary(), 'pid');
+    command(dir, 'on', '--command', `sleep 30 & echo $! > ${pidFile}; echo failed; exit 1`);
+    expect(stop(dir).reason).toContain('failed');
+    expect(await gone(Number(fs.readFileSync(pidFile, 'utf8')))).toBe(true);
+  });
+
+  posixTest.each([['a missing command', 'spk-no-such-command', 127], ['a file that is not executable', './check.js', 126]])('%s is a hook error and no strike', (_, line, code) => {
+    const { dir } = scratch();
+    command(dir, 'on', '--command', line);
+    for (let i = 0; i < 4; i += 1) expect(stop(dir)).toEqual(allowedSaying(`could not start (exit code ${code})`));
+    expect(fs.existsSync(sessionFile('s1'))).toBe(false);
+  });
+
+  // The check itself changes the setting, which is the same moment as a user who does it while the check runs.
+  test.each([['turned off', ['off']], ['given another command', ['on', '--command', 'node other.js']]])('a check that fails after it was %s does not block', (_, args) => {
+    const { dir, check } = turnedOn();
+    check(`require('child_process').execFileSync(process.execPath, ${JSON.stringify([SCRIPT, ...args, '--data', DATA])}); process.exit(1);`);
+    expect(stop(dir)).toBeNull();
+    expect(fs.existsSync(sessionFile('s1'))).toBe(false);
+  });
+
   test('a process that the check leaves behind does not hold up the answer', () => {
     const { dir, check } = turnedOn();
     check(`require('child_process').spawn(process.execPath, ['-e', 'setTimeout(() => {}, 6000)'], { stdio: 'inherit', detached: true, cwd: require('os').tmpdir() }).unref(); process.exit(1);`);
@@ -292,7 +335,7 @@ describe('it never traps the user', () => {
     const { dir, check } = turnedOn();
     const pidFile = path.join(temporary(), 'pid');
     check(`require('fs').writeFileSync(${JSON.stringify(pidFile)}, String(process.pid)); setInterval(() => {}, 1000);`);
-    const hook = spawn(process.execPath, [SCRIPT, 'hook'], { cwd: dir, env: environment({ CLAUDE_PROJECT_DIR: dir }), stdio: ['pipe', 'ignore', 'ignore'] });
+    const hook = spawn(process.execPath, [SCRIPT, 'hook', '--data', DATA], { cwd: dir, env: environment({ CLAUDE_PROJECT_DIR: dir }), stdio: ['pipe', 'ignore', 'ignore'] });
     hook.stdin.end(JSON.stringify({ session_id: 's1', cwd: dir }));
     for (let i = 0; i < 100 && !(fs.existsSync(pidFile) && fs.readFileSync(pidFile, 'utf8')); i += 1) await new Promise(resolve => setTimeout(resolve, 50));
     hook.kill('SIGTERM');
@@ -305,14 +348,14 @@ describe('it never traps the user', () => {
   ])('a session count that is %s allows this stop and the next one counts again', (_, text) => {
     const { dir } = turnedOn();
     stop(dir);
-    fs.writeFileSync(sessionFile(dir, 's1'), text);
+    fs.writeFileSync(sessionFile('s1'), text);
     if (text !== 'null') expect(stop(dir)).toEqual(allowedSaying('unreadable'));
     expect(stop(dir).reason).toContain('try 1 of 3');
   });
 
   test.each([['broken JSON', '{'], ['an unusable command', '{"schema":"spk.stop-check/v1","command":"","timeoutSeconds":5}']])('a setting with %s allows the stop and says so', (_, text) => {
     const { dir, runs } = turnedOn();
-    fs.writeFileSync(path.join(store(dir), 'setting.json'), text);
+    fs.writeFileSync(settingFile(dir), text);
     expect(stop(dir)).toEqual(allowedSaying('did not run'));
     expect(runs()).toBe(0);
     expect(command(dir, 'on', '--command', CHECK).state.on).toBe(true);
@@ -320,7 +363,7 @@ describe('it never traps the user', () => {
 
   test('when the count cannot be stored, the stop is allowed', () => {
     const { dir } = turnedOn();
-    fs.writeFileSync(path.join(store(dir), 'sessions'), 'in the way');
+    fs.writeFileSync(path.join(DATA, 'stop-check', 'sessions'), 'in the way');
     for (let i = 0; i < 4; i += 1) expect(stop(dir)).toEqual(allowedSaying('did not run'));
   });
 
@@ -362,18 +405,20 @@ describe('what it runs and returns', () => {
     expect(stop(dir, { cwd: os.tmpdir() })).toEqual(blocked);
   });
 
-  test('a worktree uses the same setting and runs the check on its own files', () => {
+  test('a worktree is turned on by itself and runs the check on its own files', () => {
     const { dir, git, check } = turnedOn();
     const tree = path.join(temporary(), 'tree');
     git('worktree', 'add', '-q', '-b', 'fix', tree);
     check('process.exit(0);');
-    expect(stop(dir, { cwd: tree })).toEqual(blocked);
+    expect(stop(tree)).toBeNull();
+    command(tree, 'on', '--command', CHECK);
+    expect(stop(tree)).toEqual(blocked);
     expect(stop(dir)).toBeNull();
   });
 
   test('hooks.json runs this script, with more time than the longest allowed check', () => {
     const [{ hooks: [hook] }] = JSON.parse(fs.readFileSync(path.join(PLUGIN, 'hooks', 'hooks.json'), 'utf8')).hooks.Stop;
-    expect(hook.args).toEqual(['${CLAUDE_PLUGIN_ROOT}/hooks/stop-check.cjs', 'hook']);
-    expect(hook.timeout).toBeGreaterThanOrEqual(540 + 50); // Four Git calls of at most 10 seconds each, and the start-up.
+    expect(hook.args).toEqual(['${CLAUDE_PLUGIN_ROOT}/hooks/stop-check.cjs', 'hook', '--data', '${CLAUDE_PLUGIN_DATA}']);
+    expect(hook.timeout).toBeGreaterThanOrEqual(540 + 30); // One Git call of at most 10 seconds, ending the check, and the start-up.
   });
 });

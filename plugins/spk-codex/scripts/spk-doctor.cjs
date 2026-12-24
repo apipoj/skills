@@ -26,7 +26,7 @@ const STOP_CHECK_SCRIPT = 'hooks/stop-check.cjs';
 const CLAUDE_HOOKS = Object.freeze({
   hooks: {
     Stop: [{
-      hooks: [{ type: 'command', command: 'node', args: [`\${CLAUDE_PLUGIN_ROOT}/${STOP_CHECK_SCRIPT}`, 'hook'], timeout: 600 }],
+      hooks: [{ type: 'command', command: 'node', args: [`\${CLAUDE_PLUGIN_ROOT}/${STOP_CHECK_SCRIPT}`, 'hook', '--data', '${CLAUDE_PLUGIN_DATA}'], timeout: 600 }],
     }],
   },
 });
@@ -359,7 +359,10 @@ function inspectHooks(plugin) {
   }
   const claude = fs.existsSync(path.join(plugin, '.claude-plugin', 'plugin.json'));
   const valid = isDeepStrictEqual(parsed.value, claude ? CLAUDE_HOOKS : { hooks: {} }) &&
-    (!claude || isRegularNonSymlinkFile(path.join(plugin, STOP_CHECK_SCRIPT)));
+    (!claude || isRegularNonSymlinkFile(path.join(plugin, STOP_CHECK_SCRIPT))) &&
+    // The host merges hooks that a manifest declares with hooks/hooks.json.
+    ['.claude-plugin', '.codex-plugin'].every(folder =>
+      readJsonFile(path.join(plugin, folder, 'plugin.json')).value?.hooks === undefined);
   const registered = claude
     ? 'Only the stop check hook is registered; it does nothing in a repository until the user turns it on there.'
     : 'No automatic runtime hooks are registered.';

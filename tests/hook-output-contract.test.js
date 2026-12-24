@@ -9,7 +9,7 @@ const ROOT = path.resolve(__dirname, '..');
 describe('runtime hook contract', () => {
   // The stop check is the only automatic runtime event. It is off until the user turns it on
   // (tests/stop-check.test.js), and Codex gets neither the registration nor the script.
-  const STOP_CHECK = { type: 'command', command: 'node', args: ['${CLAUDE_PLUGIN_ROOT}/hooks/stop-check.cjs', 'hook'], timeout: 600 };
+  const STOP_CHECK = { type: 'command', command: 'node', args: ['${CLAUDE_PLUGIN_ROOT}/hooks/stop-check.cjs', 'hook', '--data', '${CLAUDE_PLUGIN_DATA}'], timeout: 600 };
 
   test.each([
     ['spk', { Stop: [{ hooks: [STOP_CHECK] }] }, ['hooks.json', 'stop-check.cjs']],

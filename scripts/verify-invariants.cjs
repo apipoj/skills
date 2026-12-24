@@ -27,7 +27,7 @@ const ROOTS = Object.freeze([
 const CLAUDE_HOOKS = Object.freeze({
   hooks: {
     Stop: [{
-      hooks: [{ type: 'command', command: 'node', args: ['${CLAUDE_PLUGIN_ROOT}/hooks/stop-check.cjs', 'hook'], timeout: 600 }],
+      hooks: [{ type: 'command', command: 'node', args: ['${CLAUDE_PLUGIN_ROOT}/hooks/stop-check.cjs', 'hook', '--data', '${CLAUDE_PLUGIN_DATA}'], timeout: 600 }],
     }],
   },
 });
@@ -366,8 +366,12 @@ function checkSnapshot(snapshot) {
   for (const [root, expected] of [['plugins/spk', CLAUDE_HOOKS], ['plugins/spk-codex', { hooks: {} }]]) {
     assert('ISOLATION', JSON.stringify(json(`${root}/hooks/hooks.json`)) === JSON.stringify(expected), `${root}/hooks/hooks.json`);
   }
+  assert('ISOLATION', files.has('plugins/spk/hooks/stop-check.cjs'), 'plugins/spk/hooks/stop-check.cjs');
   const claudePlugin = json('plugins/spk/.claude-plugin/plugin.json');
   const claudeMarketplace = json('.claude-plugin/marketplace.json');
+  // Claude Code merges hooks that these two files declare with hooks/hooks.json.
+  assert('ISOLATION', claudePlugin?.hooks === undefined, 'plugins/spk/.claude-plugin/plugin.json#/hooks');
+  assert('ISOLATION', !claudeMarketplace?.plugins?.some(plugin => plugin.hooks !== undefined), '.claude-plugin/marketplace.json#/plugins');
   assert('NAMESPACE', manifest.slug === 'spk' && contract.plugin?.name === 'spk' && claudePlugin?.name === 'spk', 'manifest.json#/slug');
   assert('NAMESPACE', claudeMarketplace?.name === 'spk' && claudeMarketplace.plugins?.length === 1 &&
     claudeMarketplace.plugins[0].name === 'spk' && claudeMarketplace.plugins[0].source === './plugins/spk', '.claude-plugin/marketplace.json');

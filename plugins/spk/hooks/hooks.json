@@ -6,7 +6,7 @@
           {
             "type": "command",
             "command": "node",
-            "args": ["${CLAUDE_PLUGIN_ROOT}/hooks/stop-check.cjs", "hook"],
+            "args": ["${CLAUDE_PLUGIN_ROOT}/hooks/stop-check.cjs", "hook", "--data", "${CLAUDE_PLUGIN_DATA}"],
             "timeout": 600
           }
         ]
