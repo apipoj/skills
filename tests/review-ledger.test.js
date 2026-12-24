@@ -306,9 +306,10 @@ describe('skills that run review rounds use the ledger', () => {
 
   test('task-to-pr still needs the required review on the exact head', () => {
     for (const file of ['locales/en/skills/operations/task-to-pr/SKILL.md', 'plugins/spk/skills/task-to-pr/SKILL.md', 'plugins/spk-codex/skills/task-to-pr/SKILL.md']) {
-      expect(read(file)).toMatch(/its ledger, keyed to the PR branch and exact head, narrows later rounds but is never the required review itself/);
+      expect(read(file)).toMatch(/Have a fresh reviewer run the `code-review` skill[^.]*its ledger, keyed to the PR branch and exact head, narrows later rounds but is never the required review itself/);
       expect(read(file)).toMatch(/the review those instructions require has passed on that head/);
     }
+    expect(read('skills/operations/task-to-pr/SKILL.md')).toMatch(/ให้ fresh reviewer ใช้ skill `code-review`/);
     expect(read('skills/operations/task-to-pr/SKILL.md')).toMatch(/บันทึกใน ledger ใช้แทน review ที่ rule กำหนดไม่ได้/);
     expect(byId('task-to-pr').workflow.find(step => step.phase === 'review').instruction).toMatch(/a ledger entry never stands in for the required review on the exact head/);
   });

@@ -2768,7 +2768,7 @@
         },
         {
           "phase": "review",
-          "instruction": "Run independent specification, correctness, security, test, and scope review. Repair valid Critical or Important findings within the local repair budget. Later rounds use the code-review ledger to cover what changed plus open findings; a ledger entry never stands in for the required review on the exact head."
+          "instruction": "Run independent specification, correctness, security, test, and scope review. Repair valid Critical or Important findings within the local repair budget. The reviewer runs code-review, whose ledger narrows later rounds to what changed plus open findings; a ledger entry never stands in for the required review on the exact head."
         },
         {
           "phase": "browser_qa",
