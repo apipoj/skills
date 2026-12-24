@@ -49,13 +49,13 @@ function git(dir, args) {
 // Git never checks out a path named .git, but it does accept a committed bare repository as a Git directory.
 // Starting from the nearest .git entry keeps such a directory from supplying the setting.
 function findRepository(start) {
-  let root = fs.realpathSync(start);
+  let root = fs.realpathSync.native(start);
   while (!fs.existsSync(path.join(root, '.git'))) {
     if (path.dirname(root) === root) return null;
     root = path.dirname(root);
   }
   const common = git(root, ['rev-parse', '--git-common-dir']).replace(/\r?\n$/, '');
-  return { root, store: path.join(fs.realpathSync(path.resolve(root, common)), 'spk', 'stop-check') };
+  return { root, store: path.join(fs.realpathSync.native(path.resolve(root, common)), 'spk', 'stop-check') };
 }
 
 function tryFindRepository(start) {

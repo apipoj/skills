@@ -9,11 +9,12 @@ const PLUGIN = path.join(__dirname, '..', 'plugins', 'spk');
 const SCRIPT = path.join(PLUGIN, 'hooks', 'stop-check.cjs');
 const posixTest = process.platform === 'win32' ? test.skip : test;
 
+jest.setTimeout(30000);
 const dirs = [];
-afterAll(() => dirs.forEach(dir => fs.rmSync(dir, { recursive: true, force: true })));
+afterAll(() => dirs.forEach(dir => fs.rmSync(dir, { recursive: true, force: true, maxRetries: 5 })));
 
 function temporary() {
-  const dir = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'stop-check-')));
+  const dir = fs.realpathSync.native(fs.mkdtempSync(path.join(os.tmpdir(), 'stop-check-')));
   dirs.push(dir);
   return dir;
 }
@@ -227,14 +228,16 @@ describe('unchanged tree', () => {
     ['a commit', ({ git }) => git('commit', '-q', '-am', 'next')],
     ['an edit that keeps the size and the modification time', ({ dir }) => {
       const file = path.join(dir, 'extra.js');
-      const { atime, mtime } = fs.statSync(file);
+      const { mtimeNs, ino, size } = fs.statSync(file, { bigint: true });
       fs.writeFileSync(file, '2\n');
-      fs.utimesSync(file, atime, mtime);
+      fs.utimesSync(file, 1e9, 1e9);
+      expect(fs.statSync(file, { bigint: true })).toMatchObject({ mtimeNs, ino, size });
     }],
   ])('%s counts as a change', (_, change) => {
     const repo = turnedOn();
     repo.check('process.exit(0);');
     repo.write('extra.js', '1\n');
+    fs.utimesSync(path.join(repo.dir, 'extra.js'), 1e9, 1e9);
     stop(repo.dir);
     change(repo);
     expect(stop(repo.dir)).toBeNull();
@@ -275,15 +278,15 @@ describe('it never traps the user', () => {
     expect(await gone(Number(fs.readFileSync(pidFile, 'utf8')))).toBe(true);
     check('process.exit(1);');
     expect(stop(dir).reason).toContain('try 1 of 3');
-  }, 20000);
+  });
 
   test('a process that the check leaves behind does not hold up the answer', () => {
     const { dir, check } = turnedOn();
-    check(`require('child_process').spawn(process.execPath, ['-e', 'setTimeout(() => {}, 6000)'], { stdio: 'inherit', detached: true }).unref(); process.exit(1);`);
+    check(`require('child_process').spawn(process.execPath, ['-e', 'setTimeout(() => {}, 6000)'], { stdio: 'inherit', detached: true, cwd: require('os').tmpdir() }).unref(); process.exit(1);`);
     const started = Date.now();
     expect(stop(dir)).toEqual(blocked);
     expect(Date.now() - started).toBeLessThan(5000);
-  }, 20000);
+  });
 
   posixTest('when Claude Code cancels the hook, the check ends too', async () => {
     const { dir, check } = turnedOn();
@@ -294,7 +297,7 @@ describe('it never traps the user', () => {
     for (let i = 0; i < 100 && !(fs.existsSync(pidFile) && fs.readFileSync(pidFile, 'utf8')); i += 1) await new Promise(resolve => setTimeout(resolve, 50));
     hook.kill('SIGTERM');
     expect(await gone(Number(fs.readFileSync(pidFile, 'utf8')))).toBe(true);
-  }, 20000);
+  });
 
   test.each([
     ['broken JSON', '{'], ['another schema', '{"schema":"x"}'], ['null', 'null'],
