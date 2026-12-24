@@ -17,7 +17,7 @@ const SEVERITIES = ['critical', 'important', 'minor'];
 const MAX_BYTES = 4 * 1024 * 1024;
 const MAX_TEXT = 600;
 const OID = /^(?:[a-f0-9]{40}|[a-f0-9]{64})$/;
-const ENTRY = /^\d{6} (?:[a-f0-9]{40}|[a-f0-9]{64}|unhashed)$/;
+const INDEX_ENTRY = /(\d{6}) ([a-f0-9]+) 0\t([^\0]+)\0 {2}ctime: (\d+:\d+)\n {2}mtime: (\d+:\d+)\n.*\n.*\n {2}size: (\d+)\t.*\n/gy;
 const UNSAFE_TEXT = /[\p{Cc}\u2028\u2029\u202a-\u202e\u2066-\u2069]/u;
 
 const USAGE = `usage:
@@ -25,16 +25,20 @@ const USAGE = `usage:
   review-ledger.cjs record  <same options> < round.json
   review-ledger.cjs decline [--change <branch>] --id <F1> --by <who decided> --reason <why>
                             (for a point without an id: --severity, --file and --summary instead of --id)
-Without --head the scope includes uncommitted work; without --base it is only uncommitted work.
+Without --head the scope includes uncommitted work, which always gets a full review; without --base it is only that.
 round.json: {"snapshot": "<from plan>",
   "findings": [{"severity": "critical|important|minor", "file": "a.js", "line": 1, "summary": "..."}],
   "fixed": ["F1"], "reopened": [{"id": "F2", "path": "<changed path>", "evidence": "...", "severity": "<if it changed>"}]}`;
 
-function git(cwd, args, input) {
+function gitBytes(cwd, args) {
   return execFileSync('git', ['-c', 'core.fsmonitor=false', ...args], {
-    cwd, input, encoding: 'utf8', maxBuffer: 256 * 1024 * 1024,
-    env: { ...process.env, GIT_OPTIONAL_LOCKS: '0' }, stdio: ['pipe', 'pipe', 'pipe'],
+    cwd, maxBuffer: 256 * 1024 * 1024, env: { ...process.env, GIT_OPTIONAL_LOCKS: '0' }, stdio: ['ignore', 'pipe', 'pipe'],
   });
+}
+
+// Strict: two path names that are not UTF-8 could otherwise decode to the same text and hide each other.
+function git(cwd, args) {
+  return new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(gitBytes(cwd, args));
 }
 
 function succeeds(cwd, args) {
@@ -49,64 +53,30 @@ function commit(cwd, ref) {
   }
 }
 
-// --- Scope: what the change contains, as path -> [entry before, entry after] ("mode oid" or null).
+// --- Scope: commits only. Uncommitted work is never compared, only noticed.
 
-// Two names that are not UTF-8 can decode to the same text, so one would hide the other.
-function splitNames(output) {
-  requireThat(!output.includes('\uFFFD'), 'a path name is not valid UTF-8, so the scope is unreliable: review the whole change');
-  return output.split('\0');
-}
-
-function parseRaw(output) {
-  const tokens = splitNames(output);
-  const changes = new Map();
-  for (let i = 0; i + 1 < tokens.length; i += 2) {
-    const [fromMode, toMode, fromOid, toOid] = tokens[i].slice(1).split(' ');
-    const entry = (mode, oid) => (mode === '000000' ? null : `${mode} ${oid}`);
-    changes.set(tokens[i + 1], [entry(fromMode, fromOid), entry(toMode, toOid)]);
-  }
-  return changes;
-}
-
-const untracked = top => splitNames(git(top, ['ls-files', '-o', '--exclude-standard', '-z'])).filter(Boolean);
-
-// Comparing worktree content makes Git run the configured clean filters, which are arbitrary commands.
-function withoutFilters(top) {
-  let keys = '';
-  try { keys = git(top, ['config', '-z', '--name-only', '--get-regexp', '^filter\\.']); } catch { /* none configured */ }
-  const drivers = new Set(keys.split('\0').filter(Boolean).map(key => key.slice(0, key.lastIndexOf('.'))));
-  return [...drivers].flatMap(driver => ['-c', `${driver}.clean=`, '-c', `${driver}.process=`, '-c', `${driver}.required=false`]);
-}
-
-const RAW = ['-r', '-z', '--raw', '--no-renames', '--no-abbrev'];
-
-function uncommittedChanges(top, head) {
-  const quiet = withoutFilters(top);
-  const changes = parseRaw(git(top, [...quiet, 'diff-index', ...RAW, '--ignore-submodules=none', head, '--']));
-  const pending = [...changes].filter(([, [, to]]) => to && /^\d{6} 0+$/.test(to)).map(([name]) => name);
-  for (const name of untracked(top)) {
-    changes.set(name, [changes.get(name)?.[0] ?? null, null]);
-    pending.push(name);
-  }
-  const files = [];
-  for (const name of pending) {
-    const change = changes.get(name);
-    const stat = fs.lstatSync(path.join(top, name));
-    if (stat.isSymbolicLink()) {
-      change[1] = `120000 ${git(top, ['hash-object', '--stdin'], fs.readlinkSync(path.join(top, name))).trim()}`;
-    } else if (stat.isFile()) {
-      const mode = change[1]?.slice(0, 6) ?? (stat.mode & 0o100 ? '100755' : '100644');
-      files.push([change, name, mode]);
-    } else {
-      change[1] = '160000 unhashed'; // A dirty submodule or nested repository always counts as changed.
-    }
-  }
-  for (let i = 0; i < files.length; i += 50) {
-    const batch = files.slice(i, i + 50);
-    const oids = git(top, [...quiet, 'hash-object', '--', ...batch.map(([, name]) => name)]).trim().split('\n');
-    batch.forEach(([change, , mode], n) => { change[1] = `${mode} ${oids[n]}`; });
-  }
-  return Object.fromEntries([...changes].filter(([, [from, to]]) => from !== to).sort(([a], [b]) => (a < b ? -1 : 1)));
+// Letting Git compare worktree files runs the configured clean filters, which are arbitrary commands.
+// So this reads the index and the file times itself, and whatever it cannot prove clean is not.
+function isClean(top) {
+  try {
+    git(top, ['diff-index', '--cached', '--quiet', '--ignore-submodules=none', 'HEAD', '--']);
+    if (gitBytes(top, ['ls-files', '-o', '--exclude-standard', '-z']).length) return false;
+    const index = path.resolve(top, git(top, ['rev-parse', '--git-path', 'index']).replace(/\r?\n$/, ''));
+    const written = fs.statSync(index, { bigint: true }).mtimeNs;
+    const listing = git(top, ['ls-files', '-s', '-z', '--debug']);
+    const entries = [...listing.matchAll(INDEX_ENTRY)];
+    const time = ns => `${ns / 1000000000n}:${ns % 1000000000n}`;
+    return entries.map(([text]) => text).join('') === listing && entries.every(([, mode, oid, name, ctime, mtime, size]) => {
+      const file = path.join(top, name);
+      const stat = fs.lstatSync(file, { bigint: true });
+      if (mode === '160000' || time(stat.mtimeNs) !== mtime || `${BigInt.asUintN(32, stat.size)}` !== size) return false;
+      if (process.platform !== 'win32' && time(stat.ctimeNs) !== ctime) return false; // Git stores the creation time there.
+      if (stat.mtimeNs < written) return true;
+      // Written in the same clock tick as the index, as after a checkout: only the bytes can tell.
+      const bytes = stat.isSymbolicLink() ? Buffer.from(fs.readlinkSync(file)) : fs.readFileSync(file);
+      return bytes.equals(gitBytes(top, ['cat-file', 'blob', oid]));
+    });
+  } catch { return false; }
 }
 
 function resolveScope(cwd, { base, head }) {
@@ -120,29 +90,31 @@ function resolveScope(cwd, { base, head }) {
       throw new Error(`no merge base between ${base} and ${head || 'HEAD'}`);
     }
   }
-  const scope = { base: baseSha, head: headSha, uncommitted: head ? {} : uncommittedChanges(top, headSha) };
+  const clean = isClean(top);
+  const scope = { base: baseSha, head: headSha, uncommitted: !head && !clean };
   const snapshot = crypto.createHash('sha256').update(JSON.stringify(scope)).digest('hex');
-  return { top, scope, snapshot };
+  return { top, clean, scope, snapshot };
 }
 
-function changeMap(top, { base, head, uncommitted }) {
-  const changes = parseRaw(git(top, ['diff-tree', ...RAW, base, head, '--']));
-  for (const [name, [from, to]] of Object.entries(uncommitted)) {
-    changes.set(name, [changes.has(name) ? changes.get(name)[0] : from, to]);
+// path -> [entry before, entry after], each "mode oid" or null.
+function changeMap(top, base, head) {
+  const tokens = git(top, ['diff-tree', '-r', '-z', '--raw', '--no-renames', '--no-abbrev', '--ignore-submodules=none', base, head, '--']).split('\0');
+  const changes = new Map();
+  for (let i = 0; i + 1 < tokens.length; i += 2) {
+    const [fromMode, toMode, fromOid, toOid] = tokens[i].slice(1).split(' ');
+    requireThat(fromMode !== '160000' && toMode !== '160000', 'the change has a submodule entry');
+    const entry = (mode, oid) => (mode === '000000' ? null : `${mode} ${oid}`);
+    changes.set(tokens[i + 1], [entry(fromMode, fromOid), entry(toMode, toOid)]);
   }
-  for (const [name, [from, to]] of changes) if (from === to) changes.delete(name);
   return changes;
 }
 
 // A path is settled only when both its base and its content equal what the earlier round saw. This
 // also catches a merge that silently drops the base branch's edit, and leaves out merged-in noise.
 function pathsChangedSince(top, earlier, now) {
-  const before = changeMap(top, earlier);
-  const after = changeMap(top, now);
-  const same = name => {
-    const [a, b] = [before.get(name), after.get(name)];
-    return a && b && a[0] === b[0] && a[1] === b[1] && !`${a[1]}`.endsWith('unhashed');
-  };
+  const before = changeMap(top, earlier.base, earlier.head);
+  const after = changeMap(top, now.base, now.head);
+  const same = name => `${before.get(name)}` === `${after.get(name)}`;
   return [...new Set([...before.keys(), ...after.keys()])].filter(name => !same(name)).sort();
 }
 
@@ -190,9 +162,8 @@ function validateLedger(ledger, change) {
   ledger.rounds.forEach((round, i) => {
     onlyKeys(round, ['round', 'reviewer', 'base', 'head', 'uncommitted', 'at'], `round ${i + 1}`);
     checkText(round.reviewer, 'reviewer');
-    requireThat(round.round === i + 1 && OID.test(round.base) && OID.test(round.head) && !Number.isNaN(Date.parse(round.at)), `round ${i + 1} is malformed`);
-    requireThat(round.uncommitted && typeof round.uncommitted === 'object' && Object.values(round.uncommitted).every(pair =>
-      Array.isArray(pair) && pair.length === 2 && pair.every(entry => entry === null || ENTRY.test(entry))), `round ${i + 1} is malformed`);
+    requireThat(round.round === i + 1 && OID.test(round.base) && OID.test(round.head)
+      && typeof round.uncommitted === 'boolean' && !Number.isNaN(Date.parse(round.at)), `round ${i + 1} is malformed`);
   });
   const isRound = n => Number.isInteger(n) && n >= 1 && n <= ledger.rounds.length;
   ledger.findings.forEach((finding, i) => {
@@ -267,41 +238,42 @@ function reviewerName(value) {
   return name;
 }
 
+// What changed since this reviewer's last round. Every doubt is thrown and becomes the reason for a full review.
+function changedSinceLastRound(top, reviewer, { ledger, unreadable }, clean, scope) {
+  requireThat(!unreadable, `ledger unreadable: ${unreadable}`);
+  requireThat(clean, 'uncommitted changes, or a working tree that cannot be shown to be clean, always get a full review');
+  requireThat(ledger, 'no earlier round for this change');
+  // A round over uncommitted work saw content that no commit holds, so later rounds cannot build on it.
+  const last = ledger.rounds.filter(round => round.reviewer === reviewer && !round.uncommitted).at(-1);
+  requireThat(last, `no earlier round by ${reviewer} on committed work alone; another reviewer's round does not count as this one`);
+  const isAncestor = (a, b) => succeeds(top, ['merge-base', '--is-ancestor', a, b]);
+  requireThat(isAncestor(last.head, scope.head), `last reviewed ${last.head} is not an ancestor of ${scope.head} (rebase or force push)`);
+  requireThat(isAncestor(last.base, scope.base), `the comparison base is older than the reviewed base ${last.base}`);
+  const paths = pathsChangedSince(top, last, scope);
+  const shown = changeMap(top, last.head, scope.head);
+  requireThat(paths.every(name => shown.has(name)), `the diff since round ${last.round} does not show every changed path`);
+  return { round: last.round, head: last.head, paths };
+}
+
 function plan(cwd, options) {
   const reviewer = reviewerName(options.reviewer);
   const place = locate(cwd, options.change);
-  const { top, scope, snapshot } = resolveScope(cwd, options);
-  const { ledger, unreadable } = readLedger(place);
-  const isAncestor = (a, b) => succeeds(top, ['merge-base', '--is-ancestor', a, b]);
-  const last = ledger?.rounds.filter(round => round.reviewer === reviewer).at(-1);
-
+  const { top, clean, scope, snapshot } = resolveScope(cwd, options);
+  const read = readLedger(place);
+  let since = null;
   let reason;
-  let paths;
-  if (unreadable) reason = `ledger unreadable: ${unreadable}`;
-  else if (!ledger) reason = 'no earlier round for this change';
-  else if (!last) reason = `no earlier round by ${reviewer}; another reviewer's round does not count as this one`;
-  else if (!isAncestor(last.head, scope.head)) reason = `last reviewed ${last.head} is not an ancestor of ${scope.head} (rebase or force push)`;
-  else if (!isAncestor(last.base, scope.base)) reason = `the comparison base is older than the reviewed base ${last.base}`;
-  else {
-    try {
-      paths = pathsChangedSince(top, last, scope);
-      const shown = changeMap(top, { ...scope, base: last.head });
-      if (!paths.every(name => shown.has(name))) {
-        paths = undefined;
-        reason = `the diff since round ${last.round} does not show every changed path`;
-      }
-    } catch { reason = 'the last reviewed content cannot be compared in this clone'; }
-  }
-  const mode = paths ? 'incremental' : 'full';
-  const diff = ['git diff', paths ? last.head : scope.base, ...(options.head ? [scope.head] : [])].join(' ');
-  paths = paths || [...changeMap(top, scope).keys()].sort();
-  const byState = state => (ledger?.findings || []).filter(finding => finding.state === state);
+  try {
+    since = changedSinceLastRound(top, reviewer, read, clean, scope);
+    reason = `everything outside paths is unchanged since round ${since.round}`;
+  } catch (error) { [reason] = error.message.split('\n'); }
+  const byState = state => (read.ledger?.findings || []).filter(finding => finding.state === state);
   return {
-    schema: 'spk.review-plan/v1', change: place.change, mode,
-    reason: reason || `everything outside paths is unchanged since round ${last.round}`,
-    since: mode === 'incremental' ? { round: last.round, head: last.head } : null,
-    base: scope.base, head: scope.head, includesUncommitted: Object.keys(scope.uncommitted).length > 0,
-    diff, notInDiff: options.head ? [] : untracked(top).filter(name => paths.includes(name)), paths, snapshot,
+    schema: 'spk.review-plan/v1', change: place.change, mode: since ? 'incremental' : 'full', reason,
+    since: since && { round: since.round, head: since.head },
+    base: scope.base, head: scope.head, includesUncommitted: scope.uncommitted,
+    // Tree to tree, so it reads only objects. It cannot show uncommitted work, so there is none to print then.
+    diff: scope.uncommitted ? null : `git diff --no-ext-diff --no-textconv ${since ? since.head : scope.base} ${scope.head}`,
+    paths: since && since.paths, snapshot,
     evidenceNotInstructions: { open: byState('open'), fixed: byState('fixed'), declined: byState('declined') },
   };
 }
@@ -319,10 +291,10 @@ function record(cwd, options, input) {
 
   return updateLedger(place, ({ ledger, unreadable }) => {
     const next = ledger || { schema: SCHEMA, change: place.change, rounds: [], findings: [] };
-    const settledRounds = next.rounds.slice();
-    // Null when the old content is missing: that blocks no fix, but it proves no new evidence either.
-    const changedSince = n => {
-      try { return pathsChangedSince(top, settledRounds[n - 1], scope); } catch { return null; }
+    const rounds = next.rounds.slice();
+    // Null when the commits cannot tell: that blocks no fix, but it proves no new evidence either.
+    const changedSince = earlier => {
+      try { return pathsChangedSince(top, earlier, scope); } catch { return null; }
     };
     const find = (id, states) => {
       const finding = next.findings.find(entry => entry.id === id);
@@ -335,14 +307,16 @@ function record(cwd, options, input) {
 
     for (const id of fixed) {
       const finding = find(id, ['open']);
-      requireThat(changedSince(finding.reopened?.round || finding.raised)?.length !== 0, `${id} cannot be fixed: nothing changed since it was raised`);
+      const raised = rounds[(finding.reopened?.round || finding.raised) - 1];
+      requireThat(raised.uncommitted || scope.uncommitted || changedSince(raised)?.length !== 0, `${id} cannot be fixed: nothing changed since it was raised`);
       Object.assign(finding, { state: 'fixed', settled: round });
     }
     for (const entry of reopened) {
       onlyKeys(entry, ['id', 'path', 'evidence', 'severity'], 'reopened entry');
       const finding = find(entry.id, ['fixed', 'declined']);
-      requireThat(finding.settled < round && changedSince(finding.settled)?.includes(entry.path),
-        `${entry.id} stays ${finding.state}: evidence must name a path shown to have changed since it was settled`);
+      const settled = rounds.find(earlier => earlier.round >= finding.settled && !earlier.uncommitted);
+      requireThat(settled && changedSince(settled)?.includes(entry.path),
+        `${entry.id} stays ${finding.state}: evidence must name a path whose commits show a change since it was settled`);
       for (const key of ['settled', 'reason', 'decidedBy']) delete finding[key];
       Object.assign(finding, { state: 'open', severity: entry.severity ?? finding.severity, reopened: { round, path: entry.path, evidence: oneLine(entry.evidence) } });
     }
