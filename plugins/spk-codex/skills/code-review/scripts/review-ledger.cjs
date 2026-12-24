@@ -51,8 +51,14 @@ function commit(cwd, ref) {
 
 // --- Scope: what the change contains, as path -> [entry before, entry after] ("mode oid" or null).
 
+// Two names that are not UTF-8 can decode to the same text, so one would hide the other.
+function splitNames(output) {
+  requireThat(!output.includes('\uFFFD'), 'a path name is not valid UTF-8, so the scope is unreliable: review the whole change');
+  return output.split('\0');
+}
+
 function parseRaw(output) {
-  const tokens = output.split('\0');
+  const tokens = splitNames(output);
   const changes = new Map();
   for (let i = 0; i + 1 < tokens.length; i += 2) {
     const [fromMode, toMode, fromOid, toOid] = tokens[i].slice(1).split(' ');
@@ -62,12 +68,21 @@ function parseRaw(output) {
   return changes;
 }
 
-const untracked = top => git(top, ['ls-files', '-o', '--exclude-standard', '-z']).split('\0').filter(Boolean);
+const untracked = top => splitNames(git(top, ['ls-files', '-o', '--exclude-standard', '-z'])).filter(Boolean);
+
+// Comparing worktree content makes Git run the configured clean filters, which are arbitrary commands.
+function withoutFilters(top) {
+  let keys = '';
+  try { keys = git(top, ['config', '-z', '--name-only', '--get-regexp', '^filter\\.']); } catch { /* none configured */ }
+  const drivers = new Set(keys.split('\0').filter(Boolean).map(key => key.slice(0, key.lastIndexOf('.'))));
+  return [...drivers].flatMap(driver => ['-c', `${driver}.clean=`, '-c', `${driver}.process=`, '-c', `${driver}.required=false`]);
+}
 
 const RAW = ['-r', '-z', '--raw', '--no-renames', '--no-abbrev'];
 
 function uncommittedChanges(top, head) {
-  const changes = parseRaw(git(top, ['diff-index', ...RAW, '--ignore-submodules=none', head, '--']));
+  const quiet = withoutFilters(top);
+  const changes = parseRaw(git(top, [...quiet, 'diff-index', ...RAW, '--ignore-submodules=none', head, '--']));
   const pending = [...changes].filter(([, [, to]]) => to && /^\d{6} 0+$/.test(to)).map(([name]) => name);
   for (const name of untracked(top)) {
     changes.set(name, [changes.get(name)?.[0] ?? null, null]);
@@ -88,7 +103,7 @@ function uncommittedChanges(top, head) {
   }
   for (let i = 0; i < files.length; i += 50) {
     const batch = files.slice(i, i + 50);
-    const oids = git(top, ['hash-object', '--', ...batch.map(([, name]) => name)]).trim().split('\n');
+    const oids = git(top, [...quiet, 'hash-object', '--', ...batch.map(([, name]) => name)]).trim().split('\n');
     batch.forEach(([change, , mode], n) => { change[1] = `${mode} ${oids[n]}`; });
   }
   return Object.fromEntries([...changes].filter(([, [from, to]]) => from !== to).sort(([a], [b]) => (a < b ? -1 : 1)));
@@ -223,7 +238,9 @@ function updateLedger(place, update) {
     if (error.code !== 'EEXIST') throw error;
     throw new Error(`another run is writing this ledger; if none is active, delete ${lock}`);
   }
+  let lockIsOurs = true;
   try {
+    assertPlainDirectories(place, false);
     const read = readLedger(place);
     const { ledger, result } = update(read);
     const text = `${JSON.stringify(validateLedger(ledger, place.change), null, 1)}\n`;
@@ -233,10 +250,11 @@ function updateLedger(place, update) {
     fd = undefined;
     if (read.unreadable) fs.renameSync(place.file, `${place.file}.unreadable-${Date.now()}`);
     fs.renameSync(lock, place.file);
+    lockIsOurs = false;
     return result;
   } finally {
     if (fd !== undefined) fs.closeSync(fd);
-    fs.rmSync(lock, { force: true });
+    if (lockIsOurs) fs.rmSync(lock, { force: true });
   }
 }
 
@@ -265,7 +283,14 @@ function plan(cwd, options) {
   else if (!isAncestor(last.head, scope.head)) reason = `last reviewed ${last.head} is not an ancestor of ${scope.head} (rebase or force push)`;
   else if (!isAncestor(last.base, scope.base)) reason = `the comparison base is older than the reviewed base ${last.base}`;
   else {
-    try { paths = pathsChangedSince(top, last, scope); } catch { reason = 'the last reviewed content is no longer in this clone'; }
+    try {
+      paths = pathsChangedSince(top, last, scope);
+      const shown = changeMap(top, { ...scope, base: last.head });
+      if (!paths.every(name => shown.has(name))) {
+        paths = undefined;
+        reason = `the diff since round ${last.round} does not show every changed path`;
+      }
+    } catch { reason = 'the last reviewed content cannot be compared in this clone'; }
   }
   const mode = paths ? 'incremental' : 'full';
   const diff = ['git diff', paths ? last.head : scope.base, ...(options.head ? [scope.head] : [])].join(' ');
@@ -295,8 +320,9 @@ function record(cwd, options, input) {
   return updateLedger(place, ({ ledger, unreadable }) => {
     const next = ledger || { schema: SCHEMA, change: place.change, rounds: [], findings: [] };
     const settledRounds = next.rounds.slice();
+    // Null when the old content is missing: that blocks no fix, but it proves no new evidence either.
     const changedSince = n => {
-      try { return pathsChangedSince(top, settledRounds[n - 1], scope); } catch { return [...changeMap(top, scope).keys()]; }
+      try { return pathsChangedSince(top, settledRounds[n - 1], scope); } catch { return null; }
     };
     const find = (id, states) => {
       const finding = next.findings.find(entry => entry.id === id);
@@ -309,14 +335,14 @@ function record(cwd, options, input) {
 
     for (const id of fixed) {
       const finding = find(id, ['open']);
-      requireThat(changedSince(finding.reopened?.round || finding.raised).length, `${id} cannot be fixed: nothing changed since it was raised`);
+      requireThat(changedSince(finding.reopened?.round || finding.raised)?.length !== 0, `${id} cannot be fixed: nothing changed since it was raised`);
       Object.assign(finding, { state: 'fixed', settled: round });
     }
     for (const entry of reopened) {
       onlyKeys(entry, ['id', 'path', 'evidence', 'severity'], 'reopened entry');
       const finding = find(entry.id, ['fixed', 'declined']);
-      requireThat(finding.settled < round && changedSince(finding.settled).includes(entry.path),
-        `${entry.id} stays ${finding.state}: evidence must name a path changed since it was settled`);
+      requireThat(finding.settled < round && changedSince(finding.settled)?.includes(entry.path),
+        `${entry.id} stays ${finding.state}: evidence must name a path shown to have changed since it was settled`);
       for (const key of ['settled', 'reason', 'decidedBy']) delete finding[key];
       Object.assign(finding, { state: 'open', severity: entry.severity ?? finding.severity, reopened: { round, path: entry.path, evidence: oneLine(entry.evidence) } });
     }

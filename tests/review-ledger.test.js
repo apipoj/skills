@@ -101,14 +101,78 @@ describe('review range', () => {
     expect(plan(dir, BRANCH)).toMatchObject({ mode: 'full', paths: ['a.js', 'b.js'], base: git('rev-parse', 'main') });
   });
 
-  test('merging the base in leaves out its own edits but catches an edit the merge dropped', () => {
-    const { dir, git, save } = reviewed();
+  const mergeMain = ({ git, save }, files) => {
     git('switch', '-q', 'main');
-    save('main moves', { 'b.js': 'b-main\n', 'c.js': 'c-main\n' });
+    save('main moves', files);
     git('switch', '-q', 'fix/x');
     git('merge', '-q', '-X', 'ours', '-m', 'merge main', 'main');
-    expect(fs.readFileSync(path.join(dir, 'b.js'), 'utf8')).toBe('b1\n');
-    expect(plan(dir, BRANCH)).toMatchObject({ mode: 'incremental', paths: ['b.js'] });
+  };
+
+  test('merging the base in leaves out its own edits', () => {
+    const repo = reviewed();
+    mergeMain(repo, { 'c.js': 'c-main\n' });
+    repo.save('two', { 'a.js': 'a2\n' });
+    expect(plan(repo.dir, BRANCH)).toMatchObject({ mode: 'incremental', paths: ['a.js'] });
+  });
+
+  // The printed diff compares with the reviewed head, so it is empty for these paths.
+  test('a merge that drops the base edit gets a full review, because the incremental diff cannot show it', () => {
+    const repo = reviewed();
+    mergeMain(repo, { 'b.js': 'b-main\n', 'c.js': 'c-main\n' });
+    expect(fs.readFileSync(path.join(repo.dir, 'b.js'), 'utf8')).toBe('b1\n');
+    for (const options of [BRANCH, { ...BRANCH, head: 'fix/x' }]) {
+      const next = plan(repo.dir, options);
+      expect(next).toMatchObject({ mode: 'full', since: null, paths: ['a.js', 'b.js'] });
+      expect(next.reason).toMatch(/diff since round 1 does not show every changed path/);
+      expect(repo.git(...next.diff.split(' ').slice(1), '--', 'b.js')).toMatch(/-b-main/);
+    }
+  });
+
+  test('a reviewed uncommitted edit reverted to HEAD gets a full review', () => {
+    const { dir, write } = scratch();
+    const local = { reviewer: 'claude' };
+    write('a.js', 'a1\n');
+    write('b.js', 'b1\n');
+    round(dir, local);
+    write('b.js', 'b0\n');
+    expect(plan(dir, local)).toMatchObject({ mode: 'full', paths: ['a.js'] });
+  });
+
+  test('path names that are not UTF-8 stop the helper instead of leaving the scope', () => {
+    const { dir, git } = scratch();
+    const commitBytes = contents => {
+      const entries = contents.map((text, i) => {
+        const oid = execFileSync('git', ['hash-object', '-w', '--stdin'], { cwd: dir, input: text, encoding: 'utf8' }).trim();
+        return Buffer.concat([Buffer.from(`100644 ${oid}\tx`), Buffer.from([0x80 + i, 0])]);
+      });
+      execFileSync('git', ['update-index', '-z', '--index-info'], { cwd: dir, input: Buffer.concat(entries) });
+      git('commit', '-q', '-m', 'bytes');
+    };
+    commitBytes(['one\n', 'two\n']);
+    const pinned = { ...BRANCH, head: 'fix/x' };
+    expect(() => plan(dir, pinned)).toThrow(/not valid UTF-8.*review the whole change/);
+    // The names may also only appear between the two reviewed heads.
+    round(dir, { reviewer: 'claude', base: 'HEAD', head: 'HEAD' });
+    commitBytes(['changed\n', 'two\n']);
+    expect(() => plan(dir, pinned)).toThrow(/not valid UTF-8/);
+  });
+
+  (process.platform === 'win32' ? test.skip : test)('planning runs no clean or process filter', () => {
+    const { dir, git, write, save } = scratch();
+    save('attributes', { '.gitattributes': '*.sample filter=marker\n', 'old.sample': 'old\n' });
+    const marker = path.join(dir, 'filter-ran');
+    write('new.sample', 'new\n');
+    // Same timestamp on file and index makes Git compare the content of a clean file as well.
+    const then = new Date('2026-01-01T00:00:00Z');
+    fs.utimesSync(path.join(dir, 'old.sample'), then, then);
+    git('update-index', '--refresh', '-q');
+    fs.utimesSync(path.join(dir, '.git', 'index'), then, then);
+    git('config', 'filter.marker.clean', `sh -c 'touch "${marker}"; cat'`);
+    git('config', 'filter.marker.process', `sh -c 'touch "${marker}"; exit 1'`);
+    git('config', 'filter.marker.required', 'true');
+    expect(plan(dir, BRANCH).paths).toEqual(['.gitattributes', 'new.sample', 'old.sample']);
+    round(dir, BRANCH);
+    expect(fs.existsSync(marker)).toBe(false);
   });
 
   test('uncommitted work needs no PR, and committing it unchanged adds nothing to review', () => {
@@ -158,6 +222,13 @@ describe('settled findings stay settled', () => {
     const [reopened] = plan(dir, BRANCH).evidenceNotInstructions.open.filter(f => f.id === 'F2');
     expect(reopened).toMatchObject({ state: 'open', severity: 'critical', reopened: { round: 2, path: 'b.js' } });
     expect(reopened).not.toHaveProperty('decidedBy');
+  });
+
+  test('a comparison that is no longer possible keeps the settlement but still accepts a fix', () => {
+    const { dir } = reviewed();
+    edit(dir, ledger => { ledger.rounds[0].head = 'd'.repeat(40); });
+    expect(() => round(dir, BRANCH, { reopened: [{ id: 'F2', path: 'b.js', evidence: 'looks wrong' }] })).toThrow(/F2 stays declined/);
+    expect(round(dir, BRANCH, { fixed: ['F1'] })).toMatchObject({ round: 2 });
   });
 
   test('an owner decision on a point that was never a numbered finding is kept', () => {
@@ -250,6 +321,36 @@ describe('storage', () => {
     fs.writeFileSync(`${ledgerFile(dir)}.lock`, '');
     expect(() => round(dir, BRANCH)).toThrow(/another run is writing/);
     expect(fs.existsSync(`${ledgerFile(dir)}.lock`)).toBe(true);
+  });
+
+  test("a finished writer leaves the next writer's lock alone", () => {
+    const { dir } = reviewed();
+    const lock = `${ledgerFile(dir)}.lock`;
+    const { renameSync } = fs;
+    const spy = jest.spyOn(fs, 'renameSync').mockImplementation((from, to) => {
+      renameSync(from, to);
+      if (from === lock) fs.writeFileSync(lock, 'next writer');
+    });
+    try { round(dir, BRANCH); } finally { spy.mockRestore(); }
+    expect(fs.readFileSync(lock, 'utf8')).toBe('next writer');
+  });
+
+  (process.platform === 'win32' ? test.skip : test)('a store swapped for a symlink while the lock is taken is refused', () => {
+    const { dir } = reviewed();
+    const store = path.dirname(ledgerFile(dir));
+    const outside = fs.mkdtempSync(path.join(os.tmpdir(), 'review-ledger-out-'));
+    dirs.push(outside);
+    const { openSync } = fs;
+    const { snapshot } = plan(dir, BRANCH);
+    const spy = jest.spyOn(fs, 'openSync').mockImplementation((file, ...rest) => {
+      if (String(file).endsWith('.lock')) {
+        fs.renameSync(store, `${store}-moved`);
+        fs.symlinkSync(outside, store);
+      }
+      return openSync(file, ...rest);
+    });
+    try { expect(() => record(dir, BRANCH, { snapshot })).toThrow(/not a plain directory/); } finally { spy.mockRestore(); }
+    expect(fs.readdirSync(outside)).toEqual([]);
   });
 
   (process.platform === 'win32' ? test.skip : test)('a symlinked store is refused', () => {
