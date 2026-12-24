@@ -2,7 +2,7 @@
 
 Thai-first, ready-to-use engineering skills for Claude Code, Codex, and Agent Skills-compatible tools.
 
-Apipoj Skills builds on the small, composable workflows from `mattpocock/skills` and adds SPK's stronger approval gates, evidence receipts, project memory, security hooks, Claude/Codex generation, and natural Thai defaults.
+Apipoj Skills builds on the small, composable workflows from `mattpocock/skills` and adds SPK's stronger approval gates, evidence receipts, project memory, an optional stop check, Claude/Codex generation, and natural Thai defaults.
 
 For step-by-step onboarding, read the **[English user guide](USER_GUIDE-EN.md)** or the canonical [Thai guide](USER_GUIDE.md).
 

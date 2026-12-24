@@ -21,7 +21,7 @@ UTF-8 input, including checker, schemas, generator and lockfile in a dirty workt
 | ACTIVATION | Claude/native manual-only frontmatter; generated and optional English OpenAI metadata agree with the contract |
 | RESPONSE, AUTONOMY | Runtime, English mirror and Codex prompts carry canonical response/autonomy text; reviewed budgets and continuation/checkpoint clauses match |
 | DEPENDENCY, GENERATED | English helpers match both payloads; no stale Claude helpers; generator render functions map skills/policies/marketplace; runtime copies and Codex inventory match |
-| ISOLATION | No Codex metadata in Claude skills, no legacy Codex plugin registration, empty hooks and provider-neutral runtime skills |
+| ISOLATION | No Codex metadata in Claude skills, no legacy Codex plugin registration, the stop check as the only Claude hook, no Codex hook and provider-neutral runtime skills |
 | NAMESPACE | Fixed public `spk` identity and isolated Claude marketplace target |
 | ROUTER | Boundary-delimited router mentions, except the existing explicit exclusions `start`, `bala`, `sunzi`; a textual coverage floor |
 | UPSTREAM_PIN, UPSTREAM_HASH | Reviewed base/selective pins, origin edges, promoted roster, excluded buckets, reference-index coverage and normalized SHA-256 hashes |

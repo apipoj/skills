@@ -5,6 +5,7 @@ const fs = require('fs');
 const os = require('os');
 const path = require('path');
 const { spawnSync } = require('child_process');
+const { isDeepStrictEqual } = require('util');
 const runtime = require('./runtime-core.cjs');
 const {
   gitCheckIgnored,
@@ -20,7 +21,15 @@ const {
 } = require('./session-reflect-run.cjs');
 
 const CANONICAL_SOURCE_IGNORE_RULES = Object.freeze(['*', '!.gitignore']);
-const EXPECTED_HOOK_SCRIPTS = Object.freeze([]);
+const STOP_CHECK_SCRIPT = 'hooks/stop-check.cjs';
+// The stop check is the only runtime hook, and only the Claude Code package registers it.
+const CLAUDE_HOOKS = Object.freeze({
+  hooks: {
+    Stop: [{
+      hooks: [{ type: 'command', command: 'node', args: [`\${CLAUDE_PLUGIN_ROOT}/${STOP_CHECK_SCRIPT}`, 'hook', '--data', '${CLAUDE_PLUGIN_DATA}'], timeout: 600 }],
+    }],
+  },
+});
 
 function check(id, status, message, remediation) {
   const value = { id, status, message };
@@ -345,17 +354,23 @@ function inspectHooks(plugin) {
       'plugin.hooks',
       'fail',
       `Hook configuration is ${parsed.error}.`,
-      'Reinstall the hook-free SPK package to restore an empty hooks/hooks.json.'
+      'Reinstall the host-specific SPK package to restore hooks/hooks.json.'
     );
   }
-  const hooks = parsed.value && parsed.value.hooks;
-  const valid = hooks && typeof hooks === 'object' && !Array.isArray(hooks) &&
-    Object.keys(hooks).length === 0 && Object.keys(parsed.value).length === 1;
+  const claude = fs.existsSync(path.join(plugin, '.claude-plugin', 'plugin.json'));
+  const valid = isDeepStrictEqual(parsed.value, claude ? CLAUDE_HOOKS : { hooks: {} }) &&
+    (!claude || isRegularNonSymlinkFile(path.join(plugin, STOP_CHECK_SCRIPT))) &&
+    // The host merges hooks that a manifest declares with hooks/hooks.json.
+    ['.claude-plugin', '.codex-plugin'].every(folder =>
+      readJsonFile(path.join(plugin, folder, 'plugin.json')).value?.hooks === undefined);
+  const registered = claude
+    ? 'Only the stop check hook is registered; it does nothing in a repository until the user turns it on there.'
+    : 'No automatic runtime hooks are registered.';
   return check(
     'plugin.hooks',
     valid ? 'pass' : 'fail',
-    valid ? 'No automatic runtime hooks are registered.' : 'Unexpected runtime hook configuration.',
-    valid ? null : 'Reinstall the hook-free SPK package; do not restore legacy runtime hooks.'
+    valid ? registered : 'Unexpected runtime hook configuration.',
+    valid ? null : 'Reinstall the host-specific SPK package; do not restore legacy runtime hooks.'
   );
 }
 
@@ -488,7 +503,8 @@ if (require.main === module) process.exitCode = main();
 
 module.exports = {
   CANONICAL_SOURCE_IGNORE_RULES,
-  EXPECTED_HOOK_SCRIPTS,
+  CLAUDE_HOOKS,
+  STOP_CHECK_SCRIPT,
   commandVersion,
   countClaudeAgents,
   countSkillFolders,

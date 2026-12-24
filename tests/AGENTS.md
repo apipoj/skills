@@ -22,7 +22,8 @@
 - `pipeline.test.js` — end-to-end skill dispatch shape
 - `smoke-test.test.js` — plugin install smoke (CLI integration)
 - `secret-scanner.test.js` / `wiki-secret-scan.test.js` — secret detection logic
-- `hook-output-contract.test.js` — hook output JSON contract
+- `hook-output-contract.test.js` — which runtime hooks each payload registers, and the explicit secret check
+- `stop-check.test.js` — the stop check hook, run as a child process on scratch repositories
 - `gh-target-hook.test.js` — repo dev hooks in `.claude/hooks/` (gh-target PreToolUse guard and gh-default-repo SessionStart), run as child processes with hook stdin
 
 ## Commands

@@ -155,8 +155,9 @@ Version และ roster ใช้ `manifest.json` เป็น source of truth 
 
 ฐาน upstream คือ `mattpocock/skills@6654f6b60cd9d5be8b54c6fafe44346dabeb3b76` ภายใต้ MIT License การ sync รอบถัดไปต้อง review และ localize ก่อนเสมอ ดู `NOTICE` และ `docs/upstream/`
 
-## Hook-free runtime
+## Runtime hooks
 
-SPK ไม่ลงทะเบียน runtime hooks บน Claude Code หรือ Codex จึงไม่สร้าง wiki, แก้ Git exclude, cache เว็บ หรือเรียก reflection อัตโนมัติ
+บน Claude Code SPK ลงทะเบียน hook เดียวคือ stop check ซึ่งปิดอยู่จนกว่าคุณจะเปิดเองในแต่ละ repository ([วิธีใช้](USER_GUIDE.md)) ส่วน Codex ไม่มี hook เลย
+SPK จึงไม่สร้าง wiki, แก้ Git exclude, cache เว็บ หรือเรียก reflection อัตโนมัติ
 ใช้ `ask-project` อ่านเอกสารโปรเจกต์, CONTEXT.md, ADR และ code โดยตรง ส่วน `add-knowledge` อัปเดตเอกสารหลักเมื่อผู้ใช้สั่ง และ `check-wiki` ตรวจเอกสารโปรเจกต์โดยคงชื่อเดิมเพื่อความเข้ากันได้
 ข้อมูล wiki เดิมยังอยู่และไม่ถูกลบ การตรวจ secret ทำใน workflow ที่เรียกใช้หรือ release gate ไม่ใช่ทุก tool call

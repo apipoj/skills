@@ -120,6 +120,17 @@ Each step is an option based on the current state, not permission for the agent 
 3. Request implementation separately, then invoke `/spk:poteto-mode` or `/spk:tdd`.
 4. Run `/spk:test-changes` and the relevant regression tests.
 
+### Let the agent finish only when the check passes
+
+Claude Code only, and off by default. Type, for example, `/spk:setup turn on the stop check with npm test`. When the agent then tries to finish and that command fails, it gets the end of the output back and has to keep repairing. After three failures in a row it may stop, and you see that the check still fails.
+
+- It applies to this folder on this machine; turn it on again for another clone or worktree. The setting lives in the plugin's data directory in your home, so a repository you clone cannot turn it on or choose the command.
+- Turning it on means trusting the repository's code to run on your machine, now and after later changes. Turn it off before you put another repository in the same folder.
+- The command runs without asking at the end of a turn, so name one that is quick. It runs from the repository root with a limit of 300 seconds unless you give another (at most 540). A timeout, or a command that cannot start, counts as no result: the agent may stop and you are told. Background processes that the command leaves behind are ended.
+- It does not run again while nothing has changed since the last pass in that session. Changes to files that Git ignores do not count.
+- It does not run in plan mode or while subagents still work.
+- To see the state or turn it off: `/spk:setup stop check status` or `/spk:setup turn off the stop check`.
+
 ### Learn an existing project
 
 1. Use `/spk:load-project` to inspect the structure and important context.

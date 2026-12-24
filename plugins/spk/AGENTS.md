@@ -5,7 +5,8 @@
 - Contains Claude agent prompts, Claude skill frontmatter, explicit utility scripts, an unregistered optional code-search server, and the wiki scaffold. The Codex payload is generated at `../spk-codex/`.
 
 ## Entry Points
-- `hooks/hooks.json` — empty by design. Both platforms must register no runtime hooks.
+- `hooks/hooks.json` — registers one runtime hook, the stop check. The generator writes an empty file for Codex.
+- `hooks/stop-check.cjs` — the Stop hook and its `on`, `off` and `status` commands. Off until the user turns it on for a repository; its setting is read only from the plugin's data directory, never from a checkout.
 - `agents/*.md` — one file per subagent; each file is the system prompt for that agent role.
 - `skills/<name>/SKILL.md` — portable Claude runtime workflow; invoked as `/spk:<name>` in Claude Code.
 - `scripts/` — Node.js utilities; run only as part of explicitly requested workflows.
@@ -33,7 +34,7 @@
 
 ## Guardrails
 - Do not add executable scripts to `scripts/` without a corresponding Jest test in `tests/`.
-- Keep `hooks/hooks.json` empty; `tests/hook-output-contract.test.js` prevents automatic runtime registration.
+- Register no other runtime hook, and keep every doubt in the stop check allowing the stop; `tests/hook-output-contract.test.js`, `tests/stop-check.test.js` and the ISOLATION invariant pin this.
 - Preserve secret-scanning utilities for explicit workflow checks and release gates. They are not automatically enforced on tool calls.
 - `templates/ai_context/sources/` is excluded from scanning — never write private data there.
 

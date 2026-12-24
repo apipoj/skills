@@ -38,24 +38,12 @@ function writePluginFixture(plugin, version = '3.5.0') {
     fs.writeFileSync(path.join(plugin, 'agents', `agent-${index}.md`), `# Agent ${index}\n`);
   }
 
-  const hookEntries = doctor.EXPECTED_HOOK_SCRIPTS.map((relative, index) => ({
-    matcher: `Fixture${index}`,
-    hooks: [{
-      type: 'command',
-      command: 'node',
-      args: [`\${CLAUDE_PLUGIN_ROOT}/${relative}`],
-    }],
-  }));
   fs.mkdirSync(path.join(plugin, 'hooks'), { recursive: true });
   fs.writeFileSync(
     path.join(plugin, 'hooks', 'hooks.json'),
-    JSON.stringify({ hooks: {} })
+    JSON.stringify(doctor.CLAUDE_HOOKS)
   );
-  for (const relative of new Set(doctor.EXPECTED_HOOK_SCRIPTS)) {
-    const file = path.join(plugin, relative);
-    fs.mkdirSync(path.dirname(file), { recursive: true });
-    fs.writeFileSync(file, '');
-  }
+  fs.writeFileSync(path.join(plugin, doctor.STOP_CHECK_SCRIPT), '');
   fs.mkdirSync(path.join(plugin, 'scripts'), { recursive: true });
   fs.writeFileSync(path.join(plugin, 'scripts', 'session-reflect-consent.cjs'), '');
 }
@@ -337,6 +325,32 @@ describe('SPK doctor', () => {
         status: 'fail',
         message: expect.stringContaining('Unexpected runtime hook'),
       }));
+    } finally {
+      cleanup(root, plugin);
+    }
+  });
+
+  test('only the stop check may be registered, with its script, and nothing on Codex', () => {
+    const { root, plugin } = fixture();
+    const hooksFile = path.join(plugin, 'hooks', 'hooks.json');
+    const hooks = () => checkOf(doctor.diagnose({ cwd: root, pluginRoot: plugin, env: {} }), 'plugin.hooks');
+    try {
+      expect(hooks()).toEqual(expect.objectContaining({ status: 'pass', message: expect.stringContaining('stop check') }));
+      fs.rmSync(path.join(plugin, doctor.STOP_CHECK_SCRIPT));
+      expect(hooks().status).toBe('fail');
+      fs.writeFileSync(path.join(plugin, doctor.STOP_CHECK_SCRIPT), '');
+      const manifest = path.join(plugin, '.claude-plugin', 'plugin.json');
+      const original = fs.readFileSync(manifest, 'utf8');
+      fs.writeFileSync(manifest, JSON.stringify({ ...JSON.parse(original), hooks: { SessionStart: [] } }));
+      expect(hooks().status).toBe('fail');
+      fs.writeFileSync(manifest, original);
+      expect(hooks().status).toBe('pass');
+      fs.writeFileSync(hooksFile, JSON.stringify({ hooks: {} }));
+      expect(hooks().status).toBe('fail');
+      fs.rmSync(path.join(plugin, '.claude-plugin'), { recursive: true });
+      expect(hooks()).toEqual(expect.objectContaining({ status: 'pass', message: 'No automatic runtime hooks are registered.' }));
+      fs.writeFileSync(hooksFile, JSON.stringify(doctor.CLAUDE_HOOKS));
+      expect(hooks().status).toBe('fail');
     } finally {
       cleanup(root, plugin);
     }
