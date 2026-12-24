@@ -46,6 +46,13 @@ function findRoot(start) {
   return dir;
 }
 
+// A data directory inside the checkout could hold committed files, so it is never used.
+function isInside(data, root) {
+  if (!fs.existsSync(data)) return false;
+  const relative = path.relative(root, fs.realpathSync.native(data));
+  return relative !== '..' && !relative.startsWith(`..${path.sep}`) && !path.isAbsolute(relative);
+}
+
 // --- Files in the plugin's data directory: one setting per repository, one count per session.
 
 const settingFile = (data, root) => path.join(data, 'stop-check', 'settings', `${sha256(root)}.json`);
@@ -199,9 +206,9 @@ const tellUser = text => ({ systemMessage: `SPK stop check: ${text}` });
 
 async function onStop(data, input) {
   if (process.env[RUNNING]) return null; // The check itself started this Claude Code session.
-  // The repository that the session started in, else the one that the agent is in now.
-  const root = findRoot(process.env.CLAUDE_PROJECT_DIR) ?? findRoot(input.cwd);
-  const setting = root && readSetting(data, root);
+  // The repository or worktree that the agent is in now, else the one that the session started in.
+  const root = findRoot(input.cwd) ?? findRoot(process.env.CLAUDE_PROJECT_DIR);
+  const setting = root && !isInside(data, root) && readSetting(data, root);
   if (!setting) return null;
   // Nothing is finished while subagents still work, and in plan mode the agent may not repair anything.
   const working = Array.isArray(input.background_tasks) && input.background_tasks.some(task => ['subagent', 'workflow'].includes(task?.type));
@@ -247,7 +254,10 @@ function runCommand(name, data, { command, timeout = String(DEFAULT_SECONDS) }) 
   requireThat(['on', 'off', 'status'].includes(name) && (name === 'on') === (command !== undefined), USAGE);
   const root = findRoot(process.cwd());
   requireThat(root, 'not inside a Git repository');
+  requireThat(!isInside(data, root), 'the data directory is inside this repository');
   const file = settingFile(data, root);
+  // Tries belong to the setting they were made under. Not to the command: one session can visit repositories with different ones.
+  if (name !== 'status') fs.rmSync(path.join(data, 'stop-check', 'sessions'), { recursive: true, force: true });
   if (name === 'on') writeJson(file, validateSetting({ schema: SETTING, command, timeoutSeconds: /^\d+$/.test(timeout) ? Number(timeout) : NaN }));
   if (name === 'off') fs.rmSync(file, { force: true });
   const setting = readSetting(data, root);

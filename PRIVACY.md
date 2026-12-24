@@ -47,8 +47,9 @@ with the clone, or when you delete that folder.
 The stop check keeps its command and timeout per repository, and a failure count per
 session, in the plugin's data directory on your machine (`~/.claude/plugins/data/`, folder
 `stop-check/` of this plugin). It does not store the command's output. Turning it off
-deletes that repository's setting. Counts are deleted after 30 days, and Claude Code
-deletes the whole directory by default when you uninstall the plugin.
+deletes that repository's setting. Counts are deleted when you turn a check on or off,
+or after 30 days, and Claude Code deletes the whole directory by default when you
+uninstall the plugin.
 
 New document updates follow project conventions and the user's requested scope.
 Users should review files before committing or sending them to external services.

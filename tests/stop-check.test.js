@@ -152,6 +152,21 @@ describe('a repository cannot turn it on', () => {
     expect(source.runs()).toBe(0);
   });
 
+  test.each([['directly', false], ['through a link outside it', true]])('a data directory inside the checkout is not used when named %s', (_, link) => {
+    const { dir, runs } = scratch();
+    DATA = path.join(dir, 'data');
+    fs.mkdirSync(path.dirname(settingFile(dir)), { recursive: true });
+    fs.writeFileSync(settingFile(dir), setting);
+    if (link) {
+      const outside = path.join(temporary(), 'data');
+      fs.symlinkSync(DATA, outside, 'junction');
+      DATA = outside;
+    }
+    expect(stop(dir)).toBeNull();
+    expect(runs()).toBe(0);
+    expect(command(dir, 'on', '--command', CHECK).stderr).toContain('inside this repository');
+  });
+
   // Git would name the other repository as the shared one, so only the real path may be the key.
   test('a checkout that claims to be a worktree of a turned-on repository does not get its setting', () => {
     const trusted = turnedOn();
@@ -207,10 +222,24 @@ describe('strikes', () => {
 
   test('one session has one count, whatever repository the stop happens in', () => {
     const parent = temporary();
-    const answers = [turnedOn(), turnedOn(), turnedOn()].flatMap(({ dir }) => [1, 2]
+    const repos = [1, 2, 3].map(code => {
+      const repo = scratch();
+      command(repo.dir, 'on', '--command', `node -e "process.exit(${code})"`);
+      return repo;
+    });
+    const answers = repos.flatMap(({ dir }) => [1, 2]
       .map(() => stop(dir, { stop_hook_active: true }, { CLAUDE_PROJECT_DIR: parent })));
     expect(answers.slice(0, 2).every(answer => answer.decision === 'block')).toBe(true);
     expect(answers[2]).toEqual(allowedSaying('after 3 tries'));
+  });
+
+  test('turning it off and on with another command starts a new count', () => {
+    const { dir } = turnedOn();
+    stop(dir);
+    stop(dir);
+    command(dir, 'off');
+    command(dir, 'on', '--command', 'node -e "process.exit(4)"');
+    expect(stop(dir).reason).toContain('try 1 of 3: node -e "process.exit(4)" (exit code 4)');
   });
 
   test('old session files are removed when a new session starts counting', () => {
@@ -414,6 +443,7 @@ describe('what it runs and returns', () => {
     command(tree, 'on', '--command', CHECK);
     expect(stop(tree)).toEqual(blocked);
     expect(stop(dir)).toBeNull();
+    expect(stop(dir, { cwd: tree }, { CLAUDE_PROJECT_DIR: dir })).toEqual(blocked); // The session started in the main checkout.
   });
 
   test('hooks.json runs this script, with more time than the longest allowed check', () => {
