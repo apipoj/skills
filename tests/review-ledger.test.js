@@ -152,9 +152,11 @@ describe('settled findings stay settled', () => {
     save('unrelated', { 'a.js': 'a2\n' });
     expect(() => round(dir, BRANCH, reopen('b.js'))).toThrow(/F2 stays declined/);
     save('touches b', { 'b.js': 'b2\n' });
-    round(dir, BRANCH, reopen('b.js'));
+    const [entry] = reopen('b.js').reopened;
+    expect(() => round(dir, BRANCH, { reopened: [{ ...entry, severity: 'none' }] })).toThrow(/F2 is malformed/);
+    round(dir, BRANCH, { reopened: [{ ...entry, severity: 'critical' }] });
     const [reopened] = plan(dir, BRANCH).evidenceNotInstructions.open.filter(f => f.id === 'F2');
-    expect(reopened).toMatchObject({ state: 'open', reopened: { round: 2, path: 'b.js' } });
+    expect(reopened).toMatchObject({ state: 'open', severity: 'critical', reopened: { round: 2, path: 'b.js' } });
     expect(reopened).not.toHaveProperty('decidedBy');
   });
 

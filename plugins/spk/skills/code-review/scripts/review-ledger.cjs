@@ -28,7 +28,7 @@ const USAGE = `usage:
 Without --head the scope includes uncommitted work; without --base it is only uncommitted work.
 round.json: {"snapshot": "<from plan>",
   "findings": [{"severity": "critical|important|minor", "file": "a.js", "line": 1, "summary": "..."}],
-  "fixed": ["F1"], "reopened": [{"id": "F2", "path": "<changed path>", "evidence": "..."}]}`;
+  "fixed": ["F1"], "reopened": [{"id": "F2", "path": "<changed path>", "evidence": "...", "severity": "<if it changed>"}]}`;
 
 function git(cwd, args, input) {
   return execFileSync('git', ['-c', 'core.fsmonitor=false', ...args], {
@@ -313,12 +313,12 @@ function record(cwd, options, input) {
       Object.assign(finding, { state: 'fixed', settled: round });
     }
     for (const entry of reopened) {
-      onlyKeys(entry, ['id', 'path', 'evidence'], 'reopened entry');
+      onlyKeys(entry, ['id', 'path', 'evidence', 'severity'], 'reopened entry');
       const finding = find(entry.id, ['fixed', 'declined']);
       requireThat(finding.settled < round && changedSince(finding.settled).includes(entry.path),
         `${entry.id} stays ${finding.state}: evidence must name a path changed since it was settled`);
       for (const key of ['settled', 'reason', 'decidedBy']) delete finding[key];
-      Object.assign(finding, { state: 'open', reopened: { round, path: entry.path, evidence: oneLine(entry.evidence) } });
+      Object.assign(finding, { state: 'open', severity: entry.severity ?? finding.severity, reopened: { round, path: entry.path, evidence: oneLine(entry.evidence) } });
     }
     const added = findings.map(entry => {
       onlyKeys(entry, ['severity', 'file', 'line', 'summary'], 'finding');
