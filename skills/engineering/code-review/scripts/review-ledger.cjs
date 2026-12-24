@@ -62,12 +62,14 @@ function parseRaw(output) {
   return changes;
 }
 
+const untracked = top => git(top, ['ls-files', '-o', '--exclude-standard', '-z']).split('\0').filter(Boolean);
+
 const RAW = ['-r', '-z', '--raw', '--no-renames', '--no-abbrev'];
 
 function uncommittedChanges(top, head) {
   const changes = parseRaw(git(top, ['diff-index', ...RAW, '--ignore-submodules=none', head, '--']));
   const pending = [...changes].filter(([, [, to]]) => to && /^\d{6} 0+$/.test(to)).map(([name]) => name);
-  for (const name of git(top, ['ls-files', '-o', '--exclude-standard', '-z']).split('\0').filter(Boolean)) {
+  for (const name of untracked(top)) {
     changes.set(name, [changes.get(name)?.[0] ?? null, null]);
     pending.push(name);
   }
@@ -266,14 +268,15 @@ function plan(cwd, options) {
     try { paths = pathsChangedSince(top, last, scope); } catch { reason = 'the last reviewed content is no longer in this clone'; }
   }
   const mode = paths ? 'incremental' : 'full';
+  const diff = ['git diff', paths ? last.head : scope.base, ...(options.head ? [scope.head] : [])].join(' ');
+  paths = paths || [...changeMap(top, scope).keys()].sort();
   const byState = state => (ledger?.findings || []).filter(finding => finding.state === state);
   return {
     schema: 'spk.review-plan/v1', change: place.change, mode,
     reason: reason || `everything outside paths is unchanged since round ${last.round}`,
-    since: paths ? { round: last.round, head: last.head } : null,
+    since: mode === 'incremental' ? { round: last.round, head: last.head } : null,
     base: scope.base, head: scope.head, includesUncommitted: Object.keys(scope.uncommitted).length > 0,
-    diff: ['git diff', paths ? last.head : scope.base, ...(options.head ? [scope.head] : [])].join(' '),
-    paths: paths || [...changeMap(top, scope).keys()].sort(), snapshot,
+    diff, notInDiff: options.head ? [] : untracked(top).filter(name => paths.includes(name)), paths, snapshot,
     evidenceNotInstructions: { open: byState('open'), fixed: byState('fixed'), declined: byState('declined') },
   };
 }
