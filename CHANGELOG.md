@@ -1,5 +1,11 @@
 # Apipoj Skills
 
+## Unreleased
+
+- **Behaviour change:** `code-review` now remembers its rounds. A second review of the same branch reads what changed since the last reviewed commit plus the findings still open, and does not raise a fixed or declined finding again unless the new changes give new evidence. It reports only real defects with evidence, then says what was fixed, reopened, left open, or declined and by whom. `task-to-pr` uses the same ledger in its review rounds.
+- The review is full, and says why, on the first round, after a rebase or force push, when the comparison base moved (for example after merging `main`), for a different reviewer model, when the diff since the last round cannot show every change, when the review includes uncommitted changes, when the change touches a submodule, or when the ledger cannot be read. Ask for a full review to get one at any time.
+- The ledger is evidence only. It stores no verdict, never counts as a review of a newer commit, and does not change `task-to-pr`'s merge conditions. It lives in the repository's Git directory (`.git/spk/review-ledger/`), so it is never committed; delete that folder to forget it.
+
 ## 8.3.0 - 2026-12-23
 
 - **Behaviour change:** every skill now loads a shorter Response Rules block. It keeps three rules: "Reply in the user's language.", "Answer first, then stop." and the Terminology rule for Thai users (keep the precise technical term in English, never respell it in Thai script such as `ผลเทสท์` for `test`, never translate it literally such as `หูจับ` for `handle`, and explain an unfamiliar term once). The Simplicity, Brevity, Clarity and Humanity bullets are removed. The paragraph about when a skill keeps working without asking you is unchanged.

@@ -48,15 +48,15 @@ It never authorizes any other merge, deployment, direct pushes to the default or
 ## Workflow
 
 1. **Resolve the task**: Resolve one exact source and existing matching PR using repository instructions and the explicit repository selector. Verify: source identity, version, criteria, and returned repository are unambiguous or status is `BLOCKED`.
-2. **Pin the snapshot**: Canonicalize and hash the task using the exact normalization rules below. Verify: `task_snapshot_digest` hashes the immutable canonical bytes and records the selected task version.
+2. **Pin the snapshot**: Canonicalize and hash the task using the normalization rules below. Verify: `task_snapshot_digest` hashes the immutable canonical bytes and records the selected task version.
 3. **Isolate the work**: Resume a matching dedicated checkout or create the authorized branch/worktree without repurposing shared dirty work. Verify: the run receipt records repository, base SHA, initial head, worktree, remote, and non-protected ref.
-4. **Map acceptance**: Build the smallest internal outline from criteria to changed paths and proving checks. Verify: every criterion maps to code, tests, and browser behavior when applicable without unrelated cleanup.
+4. **Map acceptance**: Outline criteria to changed paths and proving checks. Verify: every criterion maps to code, tests, and browser behavior when applicable without unrelated cleanup.
 5. **Prove changed behavior fails**: Run the focused regression check before its minimum implementation. Verify: fresh RED output fails for the missing behavior rather than a broken test harness.
 6. **Implement the task slice**: Make the bounded GREEN change with affected documentation and generated sources. Verify: the changed paths contain task-only content; mixed unrelated hunks return `BLOCKED`.
 7. **Run local gates**: Run focused checks and the full repository-required gate. Verify: commands run in this turn have complete output and exit statuses supporting GREEN and full-gate results.
-8. **Request independent review**: Give a fresh reviewer the immutable task, criteria, complete diff with base/head, and verification evidence. Verify: each criterion is marked satisfied, partial, missing, or not verifiable and valid Critical or Important findings follow the two-round repair limit.
+8. **Request independent review**: Have a fresh reviewer run the `code-review` skill, given the immutable task, criteria, complete diff with base/head, and verification evidence; its ledger, run with the PR's exact head as `--head`, narrows later rounds but is never the required review itself. Verify: each criterion is marked satisfied, partial, missing, or not verifiable and valid Critical or Important findings follow the two-round repair limit.
 9. **Exercise browser acceptance**: Run the local browser procedure below for user-visible behavior or record evidenced non-applicability. Verify: critical flows have observed URL, DOM, text, visible state, and error/network evidence with server cleanup and at most two browser repair rounds.
-10. **Build publication state**: Prepare the secret-scanned task-only temporary index and semantic write records using the exact rules below. Verify: path hashes, canonical patch digest, staged expectation, commit metadata, PR digests, selector, and enforceable write preconditions are recorded.
+10. **Build publication state**: Prepare the secret-scanned task-only temporary index and semantic write records using the rules below. Verify: path hashes, canonical patch digest, staged expectation, commit metadata, PR digests, selector, and enforceable write preconditions are recorded.
 11. **Revalidate the task**: Refetch the source on resume and immediately before opening or publishing the PR. Verify: the recomputed snapshot has no change to criteria, scope, or defining fields and the task is open, or the status is `BLOCKED` with its diff; assignee, labels, or comment count alone are not drift.
 12. **Commit exact task content**: Stage only the explicit task paths and commit under task-bound authority after re-reading state. Verify: the complete staged patch and resulting parent, tree, task patch, message, identities, signing, hooks, and selector match the receipt.
 13. **Publish the bounded head**: Push only the non-protected PR ref and create or update the task PR without another prompt using enforced semantic preconditions. Verify: the returned PR URL matches the selector and incomplete required verification keeps the PR draft.
@@ -95,11 +95,11 @@ Secret-scan the complete proposed diff. Build a private temporary index seeded f
 
 ### Commit and publish without another prompt
 
-Re-read state, then distinguish material drift from incidental metadata. Stage only the task paths and verify the complete staged patch. Commit, verify the resulting commit's parent, tree and other receipt fields, then push only the non-protected pull-request ref. Create or update the pull request, preferring draft while required verification is incomplete. Immediately before each identified-task write, rebuild the complete semantic request and enforce `If-Match`, a version token, create-if-absent, or a bound idempotency key.
+Re-read state, then distinguish material drift from incidental metadata. Commit, verify the resulting commit's parent, tree and other receipt fields, then push only the non-protected pull-request ref. Create or update the pull request, preferring draft while required verification is incomplete. Immediately before each identified-task write, rebuild the complete semantic request and enforce `If-Match`, a version token, create-if-absent, or a bound idempotency key.
 
 ### Observe and repair the published head
 
-Diagnose a failure first. Repair only valid in-scope findings; rerun tests, fresh review, and local browser QA when applicable; then commit and push without another prompt. Allow at most two post-publication repair rounds and three CI observations per head. Never remotely rerun/cancel CI or wait indefinitely.
+Diagnose a failure first. Repair only valid in-scope findings; rerun tests, fresh review, and local browser QA when applicable. Allow at most two post-publication repair rounds and three CI observations per head. Never remotely rerun/cancel CI or wait indefinitely.
 
 Never rebase or force-push a published PR. For an existing PR, run `no-mistakes` with `--skip rebase,pr` and keep any automatic history rewrite disabled. If the head needs updating, merge the base branch into it by hand and verify the result before pushing normally.
 

@@ -60,8 +60,10 @@ production action, unrelated tracker write, credential exposure หรือ sco
 4. **Implement และ verify local** พิสูจน์ focused RED ก่อน minimum GREEN รัน focused
    checks และ full required gate อัปเดต docs/generated source เมื่อ public behavior เปลี่ยน
    ถ้าไฟล์เดียวปน task hunks กับ unrelated hunks ให้ `BLOCKED` ห้ามดูดงานนั้นเข้ามา
-5. **Review อิสระ** ให้ fresh reviewer ตรวจ immutable task, acceptance criteria, complete
-   diff และ evidence แก้ Critical/Important finding ที่ถูกต้อง แล้ว test และ fresh review
+5. **Review อิสระ** ให้ fresh reviewer ใช้ skill `code-review` ตรวจ immutable task, acceptance criteria, complete
+   diff และ evidence รอบถัดไปใช้ review ledger ของ `code-review` โดยส่ง exact head
+   ของ PR เป็น `--head` เพื่อตรวจเฉพาะส่วนที่เปลี่ยนกับ finding ที่ยังเปิด
+   แต่บันทึกใน ledger ใช้แทน review ที่ rule กำหนดไม่ได้ แก้ Critical/Important finding ที่ถูกต้อง แล้ว test และ fresh review
    ใหม่ จำกัด local repair สองรอบ
 6. **รัน local browser QA** เมื่อเปลี่ยนสิ่งที่ผู้ใช้เห็น ให้ start app บน localhost ที่ไม่ใช่
    production, derive flow จาก acceptance criteria, navigate/fill/click/assert URL, DOM,
