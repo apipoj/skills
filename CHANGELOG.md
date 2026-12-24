@@ -3,7 +3,7 @@
 ## Unreleased
 
 - **Behaviour change:** `code-review` now remembers its rounds. A second review of the same branch reads what changed since the last reviewed commit plus the findings still open, and does not raise a fixed or declined finding again unless the new changes give new evidence. It reports only real defects with evidence, then says what was fixed, reopened, left open, or declined and by whom. `task-to-pr` uses the same ledger in its review rounds.
-- The review is full, and says why, on the first round, after a rebase or force push, when the comparison base moves back, for a different reviewer model, when the diff since the last round cannot show every change, when there are uncommitted changes or a submodule, or when the ledger cannot be read. Ask for a full review to get one at any time.
+- The review is full, and says why, on the first round, after a rebase or force push, when the comparison base moves back, for a different reviewer model, when the diff since the last round cannot show every change, when the review includes uncommitted changes, when the change touches a submodule, or when the ledger cannot be read. Ask for a full review to get one at any time.
 - The ledger is evidence only. It stores no verdict, never counts as a review of a newer commit, and does not change `task-to-pr`'s merge conditions. It lives in the repository's Git directory (`.git/spk/review-ledger/`), so it is never committed; delete that folder to forget it.
 
 ## 8.3.0 - 2026-12-23
