@@ -21,9 +21,10 @@ const ENTRY = /^\d{6} (?:[a-f0-9]{40}|[a-f0-9]{64}|unhashed)$/;
 const UNSAFE_TEXT = /[\p{Cc}\u2028\u2029\u202a-\u202e\u2066-\u2069]/u;
 
 const USAGE = `usage:
-  review-ledger.cjs plan    --reviewer <model family> [--change <branch>] [--base <ref>] [--head <ref>]
+  review-ledger.cjs plan    --reviewer <claude|gpt|gemini|...> [--change <branch>] [--base <ref>] [--head <ref>]
   review-ledger.cjs record  <same options> < round.json
   review-ledger.cjs decline [--change <branch>] --id <F1> --by <who decided> --reason <why>
+                            (for a point without an id: --severity, --file and --summary instead of --id)
 Without --head the scope includes uncommitted work; without --base it is only uncommitted work.
 round.json: {"snapshot": "<from plan>",
   "findings": [{"severity": "critical|important|minor", "file": "a.js", "line": 1, "summary": "..."}],
@@ -239,11 +240,15 @@ function updateLedger(place, update) {
 
 // --- Commands.
 
-const reviewerName = value => String(value || '').trim().toLowerCase();
+// One bare word, so "claude-opus" in one round and "claude" in the next cannot split a reviewer in two.
+function reviewerName(value) {
+  const name = String(value || '').trim().toLowerCase();
+  requireThat(/^[a-z]+$/.test(name), '--reviewer must be the bare model family, such as claude, gpt or gemini');
+  return name;
+}
 
 function plan(cwd, options) {
   const reviewer = reviewerName(options.reviewer);
-  checkText(reviewer, '--reviewer');
   const place = locate(cwd, options.change);
   const { top, scope, snapshot } = resolveScope(cwd, options);
   const { ledger, unreadable } = readLedger(place);
@@ -267,6 +272,7 @@ function plan(cwd, options) {
     reason: reason || `everything outside paths is unchanged since round ${last.round}`,
     since: paths ? { round: last.round, head: last.head } : null,
     base: scope.base, head: scope.head, includesUncommitted: Object.keys(scope.uncommitted).length > 0,
+    diff: ['git diff', paths ? last.head : scope.base, ...(options.head ? [scope.head] : [])].join(' '),
     paths: paths || [...changeMap(top, scope).keys()].sort(), snapshot,
     evidenceNotInstructions: { open: byState('open'), fixed: byState('fixed'), declined: byState('declined') },
   };
@@ -276,7 +282,6 @@ const oneLine = value => (typeof value === 'string' ? value.replace(/\s+/g, ' ')
 
 function record(cwd, options, input) {
   const reviewer = reviewerName(options.reviewer);
-  checkText(reviewer, '--reviewer');
   onlyKeys(input, ['snapshot', 'findings', 'fixed', 'reopened'], 'round');
   const { findings = [], fixed = [], reopened = [] } = input;
   requireThat([findings, fixed, reopened].every(Array.isArray), 'findings, fixed and reopened must be arrays');
@@ -329,7 +334,11 @@ function decline(cwd, options) {
   const place = locate(cwd, options.change);
   return updateLedger(place, ({ ledger, unreadable }) => {
     requireThat(ledger, unreadable ? `ledger unreadable: ${unreadable}` : 'no ledger for this change');
-    const finding = ledger.findings.find(entry => entry.id === options.id);
+    let finding = ledger.findings.find(entry => entry.id === options.id);
+    if (options.id === undefined) {
+      finding = { id: `F${ledger.findings.length + 1}`, severity: options.severity, file: options.file, line: null, summary: oneLine(options.summary), state: 'open', raised: ledger.rounds.length };
+      ledger.findings.push(finding);
+    }
     requireThat(finding, `unknown finding: ${options.id}`);
     requireThat(finding.state === 'open', `${finding.id} is already ${finding.state}`);
     Object.assign(finding, { state: 'declined', settled: ledger.rounds.length, reason: oneLine(options.reason), decidedBy: oneLine(options.by) });
@@ -341,7 +350,7 @@ function main(argv) {
   const string = { type: 'string' };
   const { values, positionals } = parseArgs({
     args: argv, allowPositionals: true,
-    options: { reviewer: string, change: string, base: string, head: string, id: string, by: string, reason: string },
+    options: { reviewer: string, change: string, base: string, head: string, id: string, by: string, reason: string, severity: string, file: string, summary: string },
   });
   const [command] = positionals;
   if (positionals.length !== 1 || !['plan', 'record', 'decline'].includes(command)) throw new Error(USAGE);
