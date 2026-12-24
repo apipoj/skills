@@ -102,7 +102,7 @@ describe('review range', () => {
     save('one', { 'a.js': 'a1\n' });
     save('two', { 'b.js': 'b1\n' });
     round(dir, { ...BRANCH, base: 'HEAD~1' });
-    expect(plan(dir, BRANCH)).toMatchObject({ mode: 'full', reason: expect.stringMatching(/base is older/), base: git('rev-parse', 'main') });
+    expect(plan(dir, BRANCH)).toMatchObject({ mode: 'full', reason: expect.stringMatching(/comparison base moved/), base: git('rev-parse', 'main') });
   });
 
   const mergeMain = ({ git, save }, files) => {
@@ -112,21 +112,38 @@ describe('review range', () => {
     git('merge', '-q', '-X', 'ours', '-m', 'merge main', 'main');
   };
 
-  test('merging the base in leaves out its own edits', () => {
+  test('merging the base in gets one full review, then rounds are incremental again', () => {
     const repo = reviewed();
     mergeMain(repo, { 'c.js': 'c-main\n' });
     repo.save('two', { 'a.js': 'a2\n' });
-    expect(plan(repo.dir, BRANCH)).toMatchObject({ mode: 'incremental', paths: ['a.js'] });
+    expect(plan(repo.dir, BRANCH)).toMatchObject({ mode: 'full', since: null, reason: expect.stringMatching(/comparison base moved/) });
+    round(repo.dir, BRANCH);
+    repo.save('three', { 'a.js': 'a3\n' });
+    expect(plan(repo.dir, BRANCH)).toMatchObject({ mode: 'incremental', since: { round: 2 }, paths: ['a.js'] });
   });
 
-  // The printed diff compares with the reviewed head, so it is empty for these paths.
-  test('a merge that drops the base edit gets a full review, because the incremental diff cannot show it', () => {
+  test('a merge of main that changes a dependency of this branch gets a full review', () => {
+    const repo = scratch();
+    const run = () => execFileSync(process.execPath, ['feature.cjs'], { cwd: repo.dir, encoding: 'utf8', stdio: 'pipe' }).trim();
+    repo.git('switch', '-q', 'main');
+    repo.save('shared code', { 'shared.cjs': 'exports.total = () => 1;\n' });
+    repo.git('switch', '-q', 'fix/x');
+    repo.git('merge', '-q', '--ff-only', 'main');
+    repo.save('feature', { 'feature.cjs': "console.log(require('./shared.cjs').total().toFixed(2));\n" });
+    expect(run()).toBe('1.00');
+    round(repo.dir, BRANCH);
+    mergeMain(repo, { 'shared.cjs': 'exports.total = () => undefined;\n' });
+    expect(run).toThrow(/TypeError/);
+    expect(plan(repo.dir, BRANCH)).toMatchObject({ mode: 'full', since: null, reason: expect.stringMatching(/comparison base moved/) });
+  });
+
+  test('a merge that drops the base edit gets a full review, and its diff shows the drop', () => {
     const repo = reviewed();
     mergeMain(repo, { 'b.js': 'b-main\n', 'c.js': 'c-main\n' });
     expect(fs.readFileSync(path.join(repo.dir, 'b.js'), 'utf8')).toBe('b1\n');
     const next = plan(repo.dir, BRANCH);
     expect(next).toMatchObject({ mode: 'full', since: null });
-    expect(next.reason).toMatch(/diff since round 1 does not show every changed path/);
+    expect(next.reason).toMatch(/comparison base moved/);
     expect(show(repo, next)).toMatch(/-b-main/);
   });
 

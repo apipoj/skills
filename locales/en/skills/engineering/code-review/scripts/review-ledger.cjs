@@ -223,13 +223,12 @@ function changedSinceLastRound(cwd, reviewer, { ledger, unreadable }, scope) {
   requireThat(last, `no earlier round by ${reviewer} on a commit; another reviewer's round does not count as this one`);
   const isAncestor = (a, b) => succeeds(cwd, ['merge-base', '--is-ancestor', a, b]);
   requireThat(isAncestor(last.head, scope.head), `last reviewed ${last.head} is not an ancestor of ${scope.head} (rebase or force push)`);
-  requireThat(isAncestor(last.base, scope.base), `the comparison base is older than the reviewed base ${last.base}`);
-  const paths = pathsChangedSince(cwd, last, scope);
+  // A merge of the base branch can break this change through a file that the change itself never touched.
+  requireThat(last.base === scope.base, `the comparison base moved from ${last.base} to ${scope.base} since round ${last.round}`);
   const shown = changeMap(cwd, last.head, scope.head);
-  requireThat(paths.every(name => shown.has(name)), `the diff since round ${last.round} does not show every changed path`);
   const blobs = [...shown.values()].flat().filter(Boolean).map(entry => entry.slice(7));
   requireThat(!/ missing$/m.test(git(cwd, ['cat-file', '--batch-check'], blobs.join('\n'))), 'this clone lacks content that the diff shows');
-  return { round: last.round, head: last.head, paths };
+  return { round: last.round, head: last.head, paths: [...shown.keys()].sort() };
 }
 
 function plan(cwd, options) {
