@@ -47,8 +47,9 @@ function findRoot(start) {
 }
 
 // A data directory inside the checkout could hold committed files, so it is never used.
+// One that does not exist yet is judged by its nearest existing parent.
 function isInside(data, root) {
-  if (!fs.existsSync(data)) return false;
+  if (!fs.existsSync(data)) return path.dirname(data) !== data && isInside(path.dirname(data), root);
   const relative = path.relative(root, fs.realpathSync.native(data));
   return relative !== '..' && !relative.startsWith(`..${path.sep}`) && !path.isAbsolute(relative);
 }
@@ -256,9 +257,11 @@ function runCommand(name, data, { command, timeout = String(DEFAULT_SECONDS) }) 
   requireThat(root, 'not inside a Git repository');
   requireThat(!isInside(data, root), 'the data directory is inside this repository');
   const file = settingFile(data, root);
+  // Validated before anything changes, so a rejected command leaves the counts and the setting alone.
+  const next = name === 'on' && validateSetting({ schema: SETTING, command, timeoutSeconds: /^\d+$/.test(timeout) ? Number(timeout) : NaN });
   // Tries belong to the setting they were made under. Not to the command: one session can visit repositories with different ones.
   if (name !== 'status') fs.rmSync(path.join(data, 'stop-check', 'sessions'), { recursive: true, force: true });
-  if (name === 'on') writeJson(file, validateSetting({ schema: SETTING, command, timeoutSeconds: /^\d+$/.test(timeout) ? Number(timeout) : NaN }));
+  if (next) writeJson(file, next);
   if (name === 'off') fs.rmSync(file, { force: true });
   const setting = readSetting(data, root);
   return { on: Boolean(setting), repository: root, command: setting?.command ?? null, timeoutSeconds: setting?.timeoutSeconds ?? null, file };

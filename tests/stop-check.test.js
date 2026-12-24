@@ -167,6 +167,15 @@ describe('a repository cannot turn it on', () => {
     expect(command(dir, 'on', '--command', CHECK).stderr).toContain('inside this repository');
   });
 
+  test('a data directory inside the checkout is rejected before it is created', () => {
+    const { dir } = scratch();
+    DATA = path.join(dir, 'new', 'data');
+    const result = command(dir, 'on', '--command', CHECK);
+    expect(result.status).toBe(1);
+    expect(result.stderr).toContain('inside this repository');
+    expect(fs.existsSync(path.join(dir, 'new'))).toBe(false);
+  });
+
   // Git would name the other repository as the shared one, so only the real path may be the key.
   test('a checkout that claims to be a worktree of a turned-on repository does not get its setting', () => {
     const trusted = turnedOn();
@@ -240,6 +249,16 @@ describe('strikes', () => {
     command(dir, 'off');
     command(dir, 'on', '--command', 'node -e "process.exit(4)"');
     expect(stop(dir).reason).toContain('try 1 of 3: node -e "process.exit(4)" (exit code 4)');
+  });
+
+  test.each([['timeout', ['--command', CHECK, '--timeout', '0']], ['command', ['--command', ' ']]])('turning it on with an invalid %s keeps the count and the setting', (_, args) => {
+    const { dir } = turnedOn();
+    stop(dir);
+    stop(dir);
+    const before = fs.readFileSync(settingFile(dir), 'utf8');
+    expect(command(dir, 'on', ...args).status).toBe(1);
+    expect(fs.readFileSync(settingFile(dir), 'utf8')).toBe(before);
+    expect(stop(dir)).toEqual(allowedSaying('after 3 tries'));
   });
 
   test('old session files are removed when a new session starts counting', () => {
