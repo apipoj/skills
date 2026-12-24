@@ -6,11 +6,18 @@ const { spawnSync } = require('child_process');
 
 const ROOT = path.resolve(__dirname, '..');
 
-describe('hook-free plugin contract', () => {
-  test.each(['spk', 'spk-codex'])('%s registers no automatic runtime events', plugin => {
+describe('runtime hook contract', () => {
+  // The stop check is the only automatic runtime event. It is off until the user turns it on
+  // (tests/stop-check.test.js), and Codex gets neither the registration nor the script.
+  const STOP_CHECK = { type: 'command', command: 'node', args: ['${CLAUDE_PLUGIN_ROOT}/hooks/stop-check.cjs', 'hook'], timeout: 600 };
+
+  test.each([
+    ['spk', { Stop: [{ hooks: [STOP_CHECK] }] }, ['hooks.json', 'stop-check.cjs']],
+    ['spk-codex', {}, ['hooks.json']],
+  ])('%s registers exactly the reviewed runtime events', (plugin, hooks, files) => {
     const root = path.join(ROOT, 'plugins', plugin);
-    expect(JSON.parse(fs.readFileSync(path.join(root, 'hooks/hooks.json'), 'utf8')))
-      .toEqual({ hooks: {} });
+    expect(JSON.parse(fs.readFileSync(path.join(root, 'hooks/hooks.json'), 'utf8'))).toEqual({ hooks });
+    expect(fs.readdirSync(path.join(root, 'hooks')).sort()).toEqual(files);
     const manifest = JSON.parse(fs.readFileSync(path.join(root,
       plugin === 'spk' ? '.claude-plugin/plugin.json' : '.codex-plugin/plugin.json'), 'utf8'));
     expect(manifest.hooks).toBeUndefined();

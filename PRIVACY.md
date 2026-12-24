@@ -7,7 +7,12 @@ environment. SPK operates no hosted backend, analytics service, or telemetry col
 
 ## Data processing
 
-SPK registers no runtime hooks. Starting or ending a session does not automatically
+SPK registers one runtime hook, on Claude Code only: the stop check. It is off until
+you turn it on for a repository and name a command. Until then it only looks for its
+setting when a turn ends. While it is on, it runs your command on your machine at the
+end of a turn that changed something, and gives the end of a failing command's output
+to the agent, so that text reaches your model provider like other tool output. Codex
+gets no hook. Starting or ending a session does not automatically
 create project files, modify Git exclusions, cache WebFetch responses, inject
 orientation or ingestion reminders, or launch background reflection.
 
@@ -38,6 +43,10 @@ remove recognized legacy runtime state while preserving user-owned wiki and sour
 Git directory (`spk/review-ledger/`): commit hashes, findings with their file paths,
 and who declined them. Git does not commit it and SPK does not send it anywhere. It goes away
 with the clone, or when you delete that folder.
+
+The stop check keeps its command, its timeout, and a failure count per session in the
+same Git directory (`spk/stop-check/`). It does not store the command's output. Turning
+it off deletes that folder.
 
 New document updates follow project conventions and the user's requested scope.
 Users should review files before committing or sending them to external services.

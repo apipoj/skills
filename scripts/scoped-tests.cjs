@@ -18,8 +18,6 @@ function testExists(rel) {
   return fs.existsSync(path.join(REPO_ROOT, rel));
 }
 
-// Runtime hooks are intentionally absent; script tests remain scoped by filename.
-
 // Suites that guard the command/skill/manifest surface.
 const MANIFEST_SUITES = [
   'tests/manifest-version-sync.test.js',
@@ -61,8 +59,8 @@ function suitesForPath(file) {
   }
 
   // Hook wiring config.
-  if (f === 'plugins/spk/hooks/hooks.json') {
-    return testExists('tests/hook-output-contract.test.js') ? ['tests/hook-output-contract.test.js'] : [];
+  if (/^plugins\/spk\/hooks\/(?:hooks\.json|stop-check\.cjs)$/.test(f)) {
+    return ['tests/hook-output-contract.test.js', 'tests/stop-check.test.js'].filter(testExists);
   }
 
   // Manifest is the source of truth for many gates.

@@ -269,7 +269,7 @@ describe('platform artifact compiler', () => {
     );
     const first = generatePlatformArtifacts({ repoRoot: fixture.root });
     expect(first.ok).toBe(true);
-    expect(first.written).toHaveLength(fixture.contract.skills.length * 3 + 6);
+    expect(first.written).toHaveLength(fixture.contract.skills.length * 3 + 7);
 
     expect(fs.readFileSync(
       path.join(fixture.root, 'plugins/spk/skills/start/UPSTREAM.md'),

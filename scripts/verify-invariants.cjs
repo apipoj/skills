@@ -24,6 +24,13 @@ const ROOTS = Object.freeze([
   'extras/skills/verify-release-invariants',
   'AGENTS.md', 'CLAUDE.md', 'tests/verify-invariants.test.js', 'tests/workflow-authority.test.js',
 ]);
+const CLAUDE_HOOKS = Object.freeze({
+  hooks: {
+    Stop: [{
+      hooks: [{ type: 'command', command: 'node', args: ['${CLAUDE_PLUGIN_ROOT}/hooks/stop-check.cjs', 'hook'], timeout: 600 }],
+    }],
+  },
+});
 const VERSION_SLOTS = Object.freeze([
   ['package.json', ['version']],
   ['package-lock.json', ['version']],
@@ -319,6 +326,7 @@ function checkSnapshot(snapshot) {
   assert('RELEASE_DATE', !!release && release[1] === manifest.version && release[2] === manifest.released &&
     /^\d{4}-\d{2}-\d{2}$/.test(manifest.released) && new Date(manifest.released).toISOString().slice(0, 10) === manifest.released, 'CHANGELOG.md');
   const expectedGenerated = new Map([
+    ['plugins/spk-codex/hooks/hooks.json', platform.CODEX_HOOKS],
     ['.agents/plugins/marketplace.json', platform.renderMarketplace(contract)],
     ['plugins/spk-codex/.codex-plugin/plugin.json', platform.renderPluginManifest(contract, manifest)],
   ]);
@@ -354,9 +362,9 @@ function checkSnapshot(snapshot) {
   for (const file of files.keys()) {
     if (file.startsWith('plugins/spk-codex/')) assert('GENERATED', expectedCodex.has(file), file);
   }
-  for (const root of ['plugins/spk', 'plugins/spk-codex']) {
-    const hooks = json(`${root}/hooks/hooks.json`);
-    assert('ISOLATION', !!hooks && !!hooks.hooks && typeof hooks.hooks === 'object' && !Array.isArray(hooks.hooks) && Object.keys(hooks.hooks).length === 0, `${root}/hooks/hooks.json`);
+  // The stop check is the only runtime hook, and only Claude Code gets it. Any other registration is a violation.
+  for (const [root, expected] of [['plugins/spk', CLAUDE_HOOKS], ['plugins/spk-codex', { hooks: {} }]]) {
+    assert('ISOLATION', JSON.stringify(json(`${root}/hooks/hooks.json`)) === JSON.stringify(expected), `${root}/hooks/hooks.json`);
   }
   const claudePlugin = json('plugins/spk/.claude-plugin/plugin.json');
   const claudeMarketplace = json('.claude-plugin/marketplace.json');
