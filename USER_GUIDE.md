@@ -108,7 +108,7 @@ npx skills@latest add apipoj/skills
 2. `/spk:to-spec` เพื่อทำ scope และ acceptance criteria ให้ชัด
 3. `/spk:plan` หรือ `/spk:to-tickets` เพื่อวางลำดับ implementation
 4. อนุมัติแผนที่เห็นแล้ว จากนั้นจึงใช้ `/spk:poteto-mode` หรือ `/spk:tdd`
-5. `/spk:test-changes` เพื่อ feedback เร็ว และ `/spk:code-review` เพื่อตรวจ diff
+5. `/spk:test-changes` เพื่อ feedback เร็ว และ `/spk:code-review` เพื่อตรวจ diff รอบถัดไปจะอ่านเฉพาะส่วนที่เปลี่ยนจากรอบก่อน ถ้าอยากให้อ่านใหม่ทั้งหมดให้สั่ง full review
 6. `/spk:check-release` ก่อนเลือกว่าจะ commit, เปิด PR หรือ deploy
 
 ### แก้บั๊กโดยไม่เดา

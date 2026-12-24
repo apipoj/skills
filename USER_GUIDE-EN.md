@@ -110,7 +110,7 @@ Each step is an option based on the current state, not permission for the agent 
 2. Use `/spk:to-spec` to clarify scope and acceptance criteria.
 3. Use `/spk:plan` or `/spk:to-tickets` to sequence implementation.
 4. Approve the plan you have actually reviewed, then invoke `/spk:poteto-mode` or `/spk:tdd`.
-5. Use `/spk:test-changes` for fast feedback and `/spk:code-review` for the diff.
+5. Use `/spk:test-changes` for fast feedback and `/spk:code-review` for the diff. A repeat review reads only what changed since the last one; ask for a full review to read everything again.
 6. Run `/spk:check-release` before deciding whether to commit, open a PR, or deploy.
 
 ### Diagnose a bug without guessing

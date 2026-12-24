@@ -34,6 +34,11 @@ earlier installations are preserved. Removing hook registrations does not delete
 user data or revoke existing manual reflection consent. The uninstall workflow can
 remove recognized legacy runtime state while preserving user-owned wiki and sources.
 
+`code-review` keeps a review ledger for each reviewed branch in the repository's own
+Git directory (`spk/review-ledger/`): commit and file hashes, changed paths, findings and
+who declined them. Git does not commit it and SPK does not send it anywhere. It goes away
+with the clone, or when you delete that folder.
+
 New document updates follow project conventions and the user's requested scope.
 Users should review files before committing or sending them to external services.
 SPK does not receive or retain copies of local project files.
