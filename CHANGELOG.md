@@ -1,6 +1,6 @@
 # Apipoj Skills
 
-## Unreleased
+## 8.5.0 - 2026-12-30
 
 - Add `/spk:reframe` (`$spk:reframe` in Codex): learn the terms experts use for what you are building, with a source opened for each one, see which neighboring fields solved the same problem, and get your description rewritten in those terms. Without web access the result is labeled partial: terms it could not confirm are listed separately and stay out of the rewrite. It changes no files.
 - Add `/spk:maintain-verification-skill` (`$spk:maintain-verification-skill` in Codex): bring an existing project verifier back in line with what it checks. It reads the source behind every page in the check map, exercises each page by its type (app feature, test script, spec review or skill validation), and corrects only what it can prove. Real faults are reported, not edited out of the map. New check pages from `create-verification-skill` record their check type.
