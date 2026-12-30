@@ -35,7 +35,7 @@ Resolve facts from the repo before asking one material user-owned question. Reus
 
 For a new verifier, use `.agents/skills/verify-<project>/` for Codex or a neutral Agent Skills layout, `.claude/skills/verify-<project>/` for Claude Code, or `.cursor/skills/verify-<project>/` for Cursor. Pick the active host's layout and report it; avoid duplicate installations. Add executable helpers only when they make a check repeatable, document each invocation, and keep nonzero failure exits. Test script correctness includes a failing control, not just a successful run.
 
-Never alter production or the user's source just to make a negative test. Repair failures in generated instructions/helpers and rerun within the repair budget. If required tools or authority are missing, keep a useful draft and label the blocked checks `NOT_RUN`; an unexecuted verifier is not validated. Exercising one mapped feature does not prove every feature. Do not invent a maintenance command that is absent from the available roster.
+Never alter production or the user's source just to make a negative test. Repair failures in generated instructions/helpers and rerun within the repair budget. If required tools or authority are missing, keep a useful draft and label the blocked checks `NOT_RUN`; an unexecuted verifier is not validated. Exercising one mapped feature does not prove every feature. Point the user to `maintain-verification-skill` for keeping the check map in line with later changes.
 
 ## Evidence standard
 

@@ -136,7 +136,7 @@ describe('platform artifact compiler', () => {
         contract.skills.filter((skill) => skill.autonomyProfile === profile).length,
       ]),
     )).toEqual({
-      afk_local: 39,
+      afk_local: 42,
       afk_to_pr: 1,
       boundary_gated: 2,
       decision_aware: 10,
@@ -197,6 +197,13 @@ describe('platform artifact compiler', () => {
     expect(byId['be-delusional'].effectLevel).toBe('read_only');
     expect(byId.correct.effectLevel).toBe('workspace_write');
     expect(byId['no-prose'].effectLevel).toBe('workspace_write');
+    expect(byId.reframe.effectLevel).toBe('read_only');
+    for (const id of ['maintain-verification-skill', 'maintain-formal-verification-skill']) {
+      expect(byId[id].effectLevel).toBe('workspace_write');
+      expect(byId[id].approvalMode).toBeUndefined();
+      expect(byId[id].guardrails.join('\n'))
+        .toMatch(/never open a pull request, push, merge or deploy without it/);
+    }
     expect(byId['be-delusional'].activation.allowImplicitInvocation).toBe(true);
     expect(byId['deepen-task'].effectLevel).toBe('workspace_write');
     expect(byId['deepen-task'].activation.allowImplicitInvocation).toBe(true);

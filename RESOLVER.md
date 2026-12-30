@@ -66,4 +66,7 @@ Rules:
 | `/spk:deepen-task` | direct main-thread workflow | model or typed |
 | `/spk:correct` | direct main-thread workflow | model or typed |
 | `/spk:no-prose` | direct main-thread workflow | model or typed |
+| `/spk:reframe` | direct main-thread workflow | model or typed |
+| `/spk:maintain-verification-skill` | direct main-thread workflow | model or typed |
+| `/spk:maintain-formal-verification-skill` | direct main-thread workflow | model or typed |
 <!-- SPK-COMMANDS:end -->

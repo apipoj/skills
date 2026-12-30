@@ -52,12 +52,14 @@ Before describing a workflow's behavior or recommending that a step be skipped, 
 - unsure what to do next before implementation → read-only `guide-me`; give one evidence-backed next action
 - sharpen an idea or decision → `ask-me`, `asking`, or `ask-with-docs`; turn a decision only an absent expert can answer into a questionnaire for them → `to-questionnaire`
 - escalate a tame task or improvement prompt by 10x–100x with a hard invariant and proof bar → `be-delusional`; deepen a task or prompt with primary sources, expert methods, and independent verification without widening scope → `deepen-task`
+- learn what experts call the thing being built, then restate it in those terms → `reframe`
 - the last reply didn't land, or the user says "wait, what?" (or "งง") → `wait-what`
 - explain relationships visually → `show-me`; teach one difficult idea to a beginner with a visual lesson → `eli5`
 - create an engineering plan → `plan`; publish an existing discussion as a spec → `to-spec`
 - split work → `to-tickets`; map a large foggy effort → `wayfinder`; the user asks to build a named spec through its existing tickets → `implement-spec`
 - implement, fix, refactor, or plan-and-implement → adaptive `poteto-mode`; use strict red-green or risk-driven orchestration → `tdd`
 - create reusable acceptance, test, spec or skill checks → `create-verification-skill`; prove a code invariant → `create-formal-verification-skill`
+- bring an existing verifier back in line with the app, test scripts, specs or skills it checks → `maintain-verification-skill`; bring a model or proof back in line with changed code → `maintain-formal-verification-skill`
 - review and clean up comments or suppressions → `no-comments`; review only → `code-review`
 - make a mistake agents keep repeating impossible → `correct`; replace agent-facing prose with checks and prune the rest → `no-prose`
 - investigate a failure → `debug`; review a diff → `code-review`; get fast test feedback → `test-changes`

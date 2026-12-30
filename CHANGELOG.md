@@ -1,5 +1,14 @@
 # Apipoj Skills
 
+## Unreleased
+
+- Add `/spk:reframe` (`$spk:reframe` in Codex): learn the terms experts use for what you are building, with a source opened for each one, see which neighboring fields solved the same problem, and get your description rewritten in those terms. Without web access the result is labeled partial: terms it could not confirm are listed separately and stay out of the rewrite. It changes no files.
+- Add `/spk:maintain-verification-skill` (`$spk:maintain-verification-skill` in Codex): bring an existing project verifier back in line with what it checks. It reads the source behind every page in the check map, exercises each page by its type (app feature, test script, spec review or skill validation), and corrects only what it can prove. Real faults are reported, not edited out of the map. New check pages from `create-verification-skill` record their check type.
+- Add `/spk:maintain-formal-verification-skill` (`$spk:maintain-formal-verification-skill` in Codex): bring a model, proof or invariant check back in line after the code it covers changes, and say whether each failure is a stale check or a bug in the code.
+- Both upkeep skills leave their corrections in the working tree. Commit, push, pull request, merge and deploy still wait for your approval. The two `create-*` verification skills now point to them.
+- Ship all three across the Thai and English sources, the Claude Code and Codex payloads, the `start` router, user guides and SkillLab corpus (now 55 public commands).
+- Review Cursor pstack again at `aa9d1df` (0.15.51), the snapshot reviewed on 2026-12-06. See `docs/upstream/reviews/2026-12-30.md` for the decision on every pstack skill.
+
 ## 8.4.0 - 2026-12-24
 
 - **New, off by default, Claude Code only:** a stop check. Turn it on for a repository with, for example, `/spk:setup turn on the stop check with npm test`. When the agent then tries to finish while that command fails, it gets the end of the output back and must keep repairing. After three failures in a row it may stop, and you see that the check still fails.

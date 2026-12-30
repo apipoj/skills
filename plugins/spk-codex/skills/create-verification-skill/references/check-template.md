@@ -6,6 +6,7 @@ other work, group by requirement or behavior. Avoid an unmaintained duplicate re
 
 Each page records:
 
+- Check type: task acceptance, test script, spec review or skill validation.
 - Criterion ID and exact authoritative source path/line or task reference.
 - User entry point or artifact and required fixtures/preconditions.
 - Exact command/argv or review steps grounded in the project.
