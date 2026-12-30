@@ -60,6 +60,7 @@ Before describing a workflow's behavior or recommending that a step be skipped, 
 - bring an existing verifier back in line with the app, test scripts, specs or skills it checks → `maintain-verification-skill`; bring a model or proof back in line with changed code → `maintain-formal-verification-skill`
 - review and clean up comments or suppressions → `no-comments`; review only → `code-review`
 - make a mistake agents keep repeating impossible → `correct`; replace agent-facing prose with checks and prune the rest → `no-prose`
+- write the principles that let agents settle this project's decisions → `design-principles`; set measurable project and subsystem goals with real baselines → `project-goals`; test an idea with a local experiment before deciding → `empirical-research`
 - investigate a failure → `debug`; review a diff → `code-review`; get fast test feedback → `test-changes`
 - answer a code-shape question → `prototype`; compare UI directions → `design-options`
 - improve module shape → `codebase-design` or `improve-codebase`

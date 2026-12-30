@@ -136,10 +136,10 @@ describe('platform artifact compiler', () => {
         contract.skills.filter((skill) => skill.autonomyProfile === profile).length,
       ]),
     )).toEqual({
-      afk_local: 42,
+      afk_local: 43,
       afk_to_pr: 1,
       boundary_gated: 2,
-      decision_aware: 10,
+      decision_aware: 12,
     });
   });
 
@@ -204,6 +204,9 @@ describe('platform artifact compiler', () => {
       expect(byId[id].guardrails.join('\n'))
         .toMatch(/never open a pull request, push, merge or deploy without it/);
     }
+    expect(byId['design-principles'].effectLevel).toBe('workspace_write');
+    expect(byId['project-goals'].effectLevel).toBe('workspace_write');
+    expect(byId['empirical-research'].effectLevel).toBe('workspace_write');
     expect(byId['be-delusional'].activation.allowImplicitInvocation).toBe(true);
     expect(byId['deepen-task'].effectLevel).toBe('workspace_write');
     expect(byId['deepen-task'].activation.allowImplicitInvocation).toBe(true);

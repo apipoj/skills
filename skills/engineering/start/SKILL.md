@@ -45,6 +45,7 @@ read its actual `SKILL.md`. Router summaries are orientation, not execution cont
    - ปรับ verifier ที่มีอยู่ให้ตรงกับแอป, test script, spec หรือ skill ที่มันตรวจ → `maintain-verification-skill`; ปรับแบบจำลองหรือ proof ให้ตรงกับโค้ดที่เปลี่ยนไป → `maintain-formal-verification-skill`
    - ตรวจและแก้ comment หรือ suppression → `no-comments`; รีวิวอย่างเดียว → `code-review`
    - ทำให้ความผิดพลาดที่ agent ทำซ้ำเกิดไม่ได้ → `correct`; เปลี่ยน prose ที่เขียนให้ agent อ่านเป็น check แล้วตัดส่วนที่เหลือ → `no-prose`
+   - เขียนหลักการให้ agent ใช้ตัดสินใจแทนในโปรเจกต์นี้ → `design-principles`; ตั้งเป้าหมายที่วัดได้พร้อม baseline จริง → `project-goals`; ทดลองไอเดียในเครื่องก่อนตัดสินใจ → `empirical-research`
    - ทำ engineering plan → `plan`; สรุป discussion เป็น spec → `to-spec`
    - แตกงาน → `to-tickets`; งานใหญ่ที่ยังมีหมอก → `wayfinder`; ผู้ใช้สั่งให้สร้างสเปกที่ระบุตาม ticket ที่มีอยู่ → `implement-spec`
    - implement, fix, refactor หรือ plan-and-implement → adaptive `poteto-mode`; ต้องการ strict RED-GREEN หรือ orchestration ตามความเสี่ยง → `tdd`

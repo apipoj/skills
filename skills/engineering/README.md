@@ -34,3 +34,6 @@
 - [maintain-verification-skill](maintain-verification-skill/SKILL.md): ปรับ verifier ที่มีอยู่ให้ตรงกับแอป, test script, spec หรือ skill ที่มันตรวจ โดยอ่าน source และลองตรวจจริงทุกหน้าใน check map
 - [maintain-formal-verification-skill](maintain-formal-verification-skill/SKILL.md): ปรับแบบจำลองหรือ proof ให้ตรงกับโค้ดที่เปลี่ยนไป แล้วแยกตัวตรวจล้าสมัยออกจากบั๊กจริง
 - [no-prose](no-prose/SKILL.md) — เปลี่ยนกฎใน AGENTS.md, rules และ skill เป็น check แล้วตัด prose ที่เหลือด้วย blinded ablation
+- [design-principles](design-principles/SKILL.md): เขียนหลักการตัดสินใจของโปรเจกต์ แล้วให้คะแนนเทียบกับ decision ในอดีต
+- [project-goals](project-goals/SKILL.md): ตั้งเป้าหมายที่วัดได้ของโปรเจกต์และแต่ละ subsystem พร้อม baseline จากการรันจริง
+- [empirical-research](empirical-research/SKILL.md): ทดสอบไอเดียใหม่ในเครื่องเทียบกับหลักการและเป้าหมายของโปรเจกต์ก่อนตัดสินใจ

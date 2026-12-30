@@ -61,7 +61,7 @@ npx skills@latest add apipoj/skills
 ## ภาพรวม
 
 <!-- SPK-COUNTS:start -->
-**1 subagent** (0 orchestrators + 1 specialist) · **55 skills**
+**1 subagent** (0 orchestrators + 1 specialist) · **58 skills**
 <!-- SPK-COUNTS:end -->
 
 ### Agents
@@ -134,6 +134,9 @@ npx skills@latest add apipoj/skills
 | `/spk:reframe` | direct main-thread workflow | agent เรียกเองได้ |
 | `/spk:maintain-verification-skill` | direct main-thread workflow | agent เรียกเองได้ |
 | `/spk:maintain-formal-verification-skill` | direct main-thread workflow | agent เรียกเองได้ |
+| `/spk:design-principles` | direct main-thread workflow | agent เรียกเองได้ |
+| `/spk:project-goals` | direct main-thread workflow | agent เรียกเองได้ |
+| `/spk:empirical-research` | direct main-thread workflow | agent เรียกเองได้ |
 <!-- SPK-COMMANDS:end -->
 
 ## โครงสร้าง source

@@ -69,4 +69,7 @@ Rules:
 | `/spk:reframe` | direct main-thread workflow | model or typed |
 | `/spk:maintain-verification-skill` | direct main-thread workflow | model or typed |
 | `/spk:maintain-formal-verification-skill` | direct main-thread workflow | model or typed |
+| `/spk:design-principles` | direct main-thread workflow | model or typed |
+| `/spk:project-goals` | direct main-thread workflow | model or typed |
+| `/spk:empirical-research` | direct main-thread workflow | model or typed |
 <!-- SPK-COMMANDS:end -->

@@ -235,6 +235,18 @@
     {
       "name": "/maintain-formal-verification-skill",
       "direct": true
+    },
+    {
+      "name": "/design-principles",
+      "direct": true
+    },
+    {
+      "name": "/project-goals",
+      "direct": true
+    },
+    {
+      "name": "/empirical-research",
+      "direct": true
     }
   ]
 }
