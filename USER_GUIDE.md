@@ -12,7 +12,7 @@ Apipoj Skills คือชุด workflow สำหรับทำงาน soft
 - งานสำคัญต้องมีหลักฐาน เช่น test result, diff scope, risk และ next action
 - การแก้ไฟล์ไม่ได้แปลว่าอนุญาตให้ commit, push, deploy หรือ publish
 
-source tree นี้มี **52 skills** และเรียกใช้เป็น command ได้ทุกตัว
+source tree นี้มี **55 skills** และเรียกใช้เป็น command ได้ทุกตัว
 
 ## เริ่มใน 2 นาที
 
@@ -86,7 +86,7 @@ npx skills@latest add apipoj/skills
 | เป้าหมาย | Skills ที่เกี่ยวข้อง |
 |---|---|
 | เริ่มงานและทำ decision ให้ชัด | `/spk:start`, `/spk:ask-me`, `/spk:asking`, `/spk:ask-with-docs`, `/spk:be-delusional`, `/spk:deepen-task`, `/spk:wait-what`, `/spk:teach`, `/spk:handoff`, `/spk:to-questionnaire` |
-| วางทิศทางและออกแบบงาน | `/spk:to-spec`, `/spk:plan`, `/spk:to-tickets`, `/spk:wayfinder`, `/spk:domain-modeling`, `/spk:codebase-design`, `/spk:prototype`, `/spk:design-options`, `/spk:bala`, `/spk:sunzi` |
+| วางทิศทางและออกแบบงาน | `/spk:design-principles`, `/spk:project-goals`, `/spk:empirical-research`, `/spk:to-spec`, `/spk:plan`, `/spk:to-tickets`, `/spk:wayfinder`, `/spk:domain-modeling`, `/spk:codebase-design`, `/spk:prototype`, `/spk:design-options`, `/spk:bala`, `/spk:sunzi` |
 | พัฒนา แก้ปัญหา และตรวจงาน | `/spk:poteto-mode`, `/spk:tdd`, `/spk:debug`, `/spk:triage`, `/spk:improve-codebase`, `/spk:code-review`, `/spk:correct`, `/spk:no-prose`, `/spk:test-changes`, `/spk:fix-conflicts`, `/spk:implement-spec`, `/spk:retro` |
 | เข้าใจและดูแลความรู้ project | `/spk:setup`, `/spk:load-project`, `/spk:ask-project`, `/spk:research`, `/spk:add-knowledge`, `/spk:check-wiki`, `/spk:write-skills` |
 | ตรวจระบบและเตรียมส่งงาน | `/spk:doctor`, `/spk:check-release`, `/spk:pr`, `/spk:task-to-pr`, `/spk:deploy`, `/spk:wizard`, `/spk:uninstall` |
@@ -135,6 +135,14 @@ npx skills@latest add apipoj/skills
 2. `/spk:ask-project` สำหรับคำถามที่ตอบจาก repo ได้
 3. `/spk:research` เมื่อต้องอ่าน primary sources ภายนอก
 4. `/spk:add-knowledge` เมื่อต้องเก็บสิ่งที่ยืนยันแล้วกลับเข้า project memory
+
+### ให้ agent ตัดสินใจแทนได้มากขึ้น
+
+1. `/spk:design-principles` เขียนว่าโปรเจกต์เลือกอะไรก่อนอะไร แล้วเทียบกับ decision ที่ผ่านมา ช่วงแรกคุณต้องตอบและรับแต่ละข้อเอง ข้อที่ยังไม่รับจะเป็น `proposed` และ agent ยังใช้ตัดสินใจแทนไม่ได้ ถ้ามีการเสนอแก้ข้อที่รับไปแล้ว ข้อความเดิมยังมีผลจนกว่าคุณจะรับฉบับใหม่
+2. `/spk:project-goals` ตั้งเป้าหมายที่วัดซ้ำได้ baseline มาจากการรันจริงเท่านั้น ถ้าวัดไม่ได้จะเขียนว่า `unmeasured` พร้อมสิ่งที่ติด เมื่อวัดรอบใหม่ baseline เดิมยังอยู่ให้เทียบ
+3. `/spk:empirical-research` ทดสอบไอเดียใหม่ในเครื่องเทียบกับหลักการและเป้าหมายของโปรเจกต์ก่อนตัดสินใจ โดยทำในพื้นที่แยก แล้วแนะนำว่าทำหรือไม่ทำพร้อมหลักฐาน ถ้าต้องการข้อมูลจากแหล่งภายนอกให้ใช้ `/spk:research`
+
+เรื่อง scope, security, ข้อมูล และสิ่งที่ย้อนกลับยาก agent ยังต้องถามคุณเสมอ
 
 ### สำรวจ UI ก่อนแตะ production
 
@@ -274,6 +282,9 @@ approval_required: <true|false>
 - `/spk:create-formal-verification-skill สร้างตัวตรวจว่า retry งานเดียวกันแล้วออกใบเสร็จได้อย่างมากหนึ่งใบ ลองทุกลำดับภายใต้ขอบเขต worker สองตัว พร้อมแสดงลำดับที่ทำให้พังเมื่อเอา guard ออก`
 - `/spk:correct agent ชอบแก้ไฟล์ Codex payload ที่ generate แล้วด้วยมือ ทำให้ทำแบบนี้แล้ว check fail`
 - `/spk:no-prose ตรวจ AGENTS.md กับ rules ใน .claude เปลี่ยนส่วนที่ check บังคับได้เป็น check แล้วรายงานสิ่งที่เหลือ`
+- `/spk:design-principles ร่างหลักการตัดสินใจจาก PR ที่ merge ล่าสุด 10 รายการ แล้วบอกว่าข้อไหนทำนายไม่ตรง`
+- `/spk:project-goals ตั้งเป้าหมายของ API กับ worker แล้ววัด baseline ตอนนี้`
+- `/spk:empirical-research ลองว่าถ้า cache config ที่ parse แล้ว cold start จะเร็วขึ้นถึง 20% ไหม`
 - `/spk:be-delusional เร่ง CI test suite ของเราให้เร็วขึ้น ตอนนี้รันประมาณ 12 นาที`
 - `/spk:deepen-task ทำให้โจทย์วิเคราะห์ churn ลูกค้านี้ลึกขึ้นแบบมืออาชีพ โดยเริ่มจากข้อมูลดิบและมีตัวตรวจอิสระ`
 

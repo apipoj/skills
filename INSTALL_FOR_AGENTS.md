@@ -97,4 +97,7 @@ Select skills from the Thai-first `skills/` tree. Do not combine this with a nat
 | `/spk:deepen-task` | direct main-thread workflow | model or typed |
 | `/spk:correct` | direct main-thread workflow | model or typed |
 | `/spk:no-prose` | direct main-thread workflow | model or typed |
+| `/spk:design-principles` | direct main-thread workflow | model or typed |
+| `/spk:project-goals` | direct main-thread workflow | model or typed |
+| `/spk:empirical-research` | direct main-thread workflow | model or typed |
 <!-- SPK-COMMANDS:end -->

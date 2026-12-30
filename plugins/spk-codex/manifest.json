@@ -223,6 +223,18 @@
     {
       "name": "/no-prose",
       "direct": true
+    },
+    {
+      "name": "/design-principles",
+      "direct": true
+    },
+    {
+      "name": "/project-goals",
+      "direct": true
+    },
+    {
+      "name": "/empirical-research",
+      "direct": true
     }
   ]
 }

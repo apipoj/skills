@@ -32,3 +32,7 @@
 - [create-formal-verification-skill](create-formal-verification-skill/SKILL.md) — สร้างตัวพิสูจน์ invariant ที่รันซ้ำได้ในโปรเจกต์
 - [correct](correct/SKILL.md) — ทำให้ความผิดพลาดที่ agent ทำซ้ำใน repo เกิดซ้ำไม่ได้ด้วย architecture, type, lint หรือ test
 - [no-prose](no-prose/SKILL.md) — เปลี่ยนกฎใน AGENTS.md, rules และ skill เป็น check แล้วตัด prose ที่เหลือด้วย blinded ablation
+
+- [design-principles](design-principles/SKILL.md): เขียนหลักการตัดสินใจของโปรเจกต์ แล้วให้คะแนนเทียบกับ decision ในอดีต
+- [project-goals](project-goals/SKILL.md): ตั้งเป้าหมายที่วัดได้ของโปรเจกต์และแต่ละ subsystem พร้อม baseline จากการรันจริง
+- [empirical-research](empirical-research/SKILL.md): ทดสอบไอเดียใหม่ในเครื่องเทียบกับหลักการและเป้าหมายของโปรเจกต์ก่อนตัดสินใจ

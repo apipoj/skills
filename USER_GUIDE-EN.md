@@ -12,7 +12,7 @@ Apipoj Skills is a Thai-first set of software workflows for working with AI from
 - Important work must return evidence such as test results, diff scope, risks, and a verifiable next action.
 - Editing files never silently authorizes a commit, push, deployment, or publication.
 
-This source tree contains **52 skills**, each available as a command.
+This source tree contains **55 skills**, each available as a command.
 
 ## Start in two minutes
 
@@ -86,7 +86,7 @@ When uncertain, always begin with `/spk:start`. Use this table when you want to 
 | Goal | Relevant skills |
 |---|---|
 | Start work and clarify decisions | `/spk:start`, `/spk:ask-me`, `/spk:asking`, `/spk:ask-with-docs`, `/spk:be-delusional`, `/spk:deepen-task`, `/spk:wait-what`, `/spk:teach`, `/spk:handoff`, `/spk:to-questionnaire` |
-| Set direction and design the work | `/spk:to-spec`, `/spk:plan`, `/spk:to-tickets`, `/spk:wayfinder`, `/spk:domain-modeling`, `/spk:codebase-design`, `/spk:prototype`, `/spk:design-options`, `/spk:bala`, `/spk:sunzi` |
+| Set direction and design the work | `/spk:design-principles`, `/spk:project-goals`, `/spk:empirical-research`, `/spk:to-spec`, `/spk:plan`, `/spk:to-tickets`, `/spk:wayfinder`, `/spk:domain-modeling`, `/spk:codebase-design`, `/spk:prototype`, `/spk:design-options`, `/spk:bala`, `/spk:sunzi` |
 | Build, diagnose, and review | `/spk:poteto-mode`, `/spk:tdd`, `/spk:debug`, `/spk:triage`, `/spk:improve-codebase`, `/spk:code-review`, `/spk:correct`, `/spk:no-prose`, `/spk:test-changes`, `/spk:fix-conflicts`, `/spk:implement-spec`, `/spk:retro` |
 | Understand and maintain project knowledge | `/spk:setup`, `/spk:load-project`, `/spk:ask-project`, `/spk:research`, `/spk:add-knowledge`, `/spk:check-wiki`, `/spk:write-skills` |
 | Check the system and prepare delivery | `/spk:doctor`, `/spk:check-release`, `/spk:pr`, `/spk:task-to-pr`, `/spk:deploy`, `/spk:wizard`, `/spk:uninstall` |
@@ -137,6 +137,14 @@ Claude Code only, and off by default. Type, for example, `/spk:setup turn on the
 2. Use `/spk:ask-project` for questions answerable from the repository.
 3. Use `/spk:research` when primary external sources are needed.
 4. Use `/spk:add-knowledge` to store verified findings in project memory.
+
+### Let agents make more decisions for you
+
+1. `/spk:design-principles` writes down what this project puts first, then checks it against past decisions. Expect to answer questions and accept each principle at the start. Until you accept one it stays `proposed`, and agents may not decide with it. If someone proposes a change to a principle you accepted, the old text applies until you accept the new one.
+2. `/spk:project-goals` sets goals you can measure again. Baselines come only from real runs; a goal that cannot be measured says `unmeasured` and names the blocker. A later measurement sits beside the old baseline, so you can compare them.
+3. `/spk:empirical-research` tests a new idea against your principles and goals in an isolated copy and recommends go or no-go with evidence. For external sources, use `/spk:research`.
+
+Agents still ask you about scope, security, data and anything hard to undo.
 
 ### Explore UI before touching production
 
@@ -275,6 +283,9 @@ Example requests
 - `/spk:no-comments Review and clean up comments and suppressions in this diff, preserve the vendor constraint, and run the affected checks.`
 - `/spk:correct You keep editing the generated Codex payload by hand. Make that mistake fail a check.`
 - `/spk:no-prose Audit AGENTS.md and the .claude rules, turn what a check can enforce into checks, and report what survives.`
+- `/spk:design-principles Draft our decision principles from the last 10 merged pull requests and show which ones they fail to predict.`
+- `/spk:project-goals Set goals for the API and the worker, and measure the baselines now.`
+- `/spk:empirical-research Test whether caching the parsed config makes cold start at least 20% faster.`
 - `/spk:create-formal-verification-skill Build a reusable check that retrying one job issues at most one receipt. Explore every ordering for two workers and show a counterexample with the guard removed.`
 - `/spk:be-delusional Speed up our CI test suite—it takes about 12 minutes right now.`
 - `/spk:deepen-task Deepen this customer churn analysis prompt like a top specialist using raw primary data and an independent check.`
