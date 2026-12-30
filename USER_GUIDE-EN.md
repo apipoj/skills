@@ -12,7 +12,7 @@ Apipoj Skills is a Thai-first set of software workflows for working with AI from
 - Important work must return evidence such as test results, diff scope, risks, and a verifiable next action.
 - Editing files never silently authorizes a commit, push, deployment, or publication.
 
-This source tree contains **55 skills**, each available as a command.
+This source tree contains **58 skills**, each available as a command.
 
 ## Start in two minutes
 
@@ -85,9 +85,9 @@ When uncertain, always begin with `/spk:start`. Use this table when you want to 
 
 | Goal | Relevant skills |
 |---|---|
-| Start work and clarify decisions | `/spk:start`, `/spk:ask-me`, `/spk:asking`, `/spk:ask-with-docs`, `/spk:be-delusional`, `/spk:deepen-task`, `/spk:wait-what`, `/spk:teach`, `/spk:handoff`, `/spk:to-questionnaire` |
+| Start work and clarify decisions | `/spk:start`, `/spk:ask-me`, `/spk:asking`, `/spk:ask-with-docs`, `/spk:be-delusional`, `/spk:deepen-task`, `/spk:reframe`, `/spk:wait-what`, `/spk:teach`, `/spk:handoff`, `/spk:to-questionnaire` |
 | Set direction and design the work | `/spk:design-principles`, `/spk:project-goals`, `/spk:empirical-research`, `/spk:to-spec`, `/spk:plan`, `/spk:to-tickets`, `/spk:wayfinder`, `/spk:domain-modeling`, `/spk:codebase-design`, `/spk:prototype`, `/spk:design-options`, `/spk:bala`, `/spk:sunzi` |
-| Build, diagnose, and review | `/spk:poteto-mode`, `/spk:tdd`, `/spk:debug`, `/spk:triage`, `/spk:improve-codebase`, `/spk:code-review`, `/spk:correct`, `/spk:no-prose`, `/spk:test-changes`, `/spk:fix-conflicts`, `/spk:implement-spec`, `/spk:retro` |
+| Build, diagnose, and review | `/spk:poteto-mode`, `/spk:tdd`, `/spk:debug`, `/spk:triage`, `/spk:improve-codebase`, `/spk:code-review`, `/spk:correct`, `/spk:no-prose`, `/spk:create-verification-skill`, `/spk:maintain-verification-skill`, `/spk:create-formal-verification-skill`, `/spk:maintain-formal-verification-skill`, `/spk:test-changes`, `/spk:fix-conflicts`, `/spk:implement-spec`, `/spk:retro` |
 | Understand and maintain project knowledge | `/spk:setup`, `/spk:load-project`, `/spk:ask-project`, `/spk:research`, `/spk:add-knowledge`, `/spk:check-wiki`, `/spk:write-skills` |
 | Check the system and prepare delivery | `/spk:doctor`, `/spk:check-release`, `/spk:pr`, `/spk:task-to-pr`, `/spk:deploy`, `/spk:wizard`, `/spk:uninstall` |
 
@@ -276,6 +276,8 @@ Use `/spk:uninstall` to preview exact removal targets and preserved project know
 
 Use `/spk:create-verification-skill` (Codex: `$spk:create-verification-skill`) to create a project verifier for requested tasks, test scripts, specs, or skills. It maps acceptance criteria to evidence, exercises the generated instructions and a failure control, and preserves proof after cleanup. Unexecuted checks remain `NOT_RUN`; proving a subset never means full task coverage.
 
+When the app, test script, spec or skill has moved on and the verifier no longer matches it, use `/spk:maintain-verification-skill`. It reads the source, exercises every page in the check map by its type, and corrects only what it can prove. For a model or proof, use `/spk:maintain-formal-verification-skill`, which also says whether a failure is a stale check or a bug in the code. Both leave their corrections in the working tree; commit, push and pull request wait for your approval. In Codex, use `$spk:` instead of `/spk:`.
+
 Example requests
 
 - `/spk:poteto-mode Fix the CLI total. Two padding changes failed the same snapshot. Check what the renderer actually receives.`
@@ -287,6 +289,9 @@ Example requests
 - `/spk:project-goals Set goals for the API and the worker, and measure the baselines now.`
 - `/spk:empirical-research Test whether caching the parsed config makes cold start at least 20% faster.`
 - `/spk:create-formal-verification-skill Build a reusable check that retrying one job issues at most one receipt. Explore every ordering for two workers and show a counterexample with the guard removed.`
+- `/spk:maintain-verification-skill Check verify-shop against the current app, correct the check map, and list the app bugs separately.`
+- `/spk:maintain-formal-verification-skill Is the retry model still true to the code after the last refactor? Update it and rerun it.`
+- `/spk:reframe I'm building a service that resends failed webhooks without the receiver getting them twice. What do experts call this?`
 - `/spk:be-delusional Speed up our CI test suite—it takes about 12 minutes right now.`
 - `/spk:deepen-task Deepen this customer churn analysis prompt like a top specialist using raw primary data and an independent check.`
 

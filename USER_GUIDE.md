@@ -12,7 +12,7 @@ Apipoj Skills คือชุด workflow สำหรับทำงาน soft
 - งานสำคัญต้องมีหลักฐาน เช่น test result, diff scope, risk และ next action
 - การแก้ไฟล์ไม่ได้แปลว่าอนุญาตให้ commit, push, deploy หรือ publish
 
-source tree นี้มี **55 skills** และเรียกใช้เป็น command ได้ทุกตัว
+source tree นี้มี **58 skills** และเรียกใช้เป็น command ได้ทุกตัว
 
 ## เริ่มใน 2 นาที
 
@@ -85,9 +85,9 @@ npx skills@latest add apipoj/skills
 
 | เป้าหมาย | Skills ที่เกี่ยวข้อง |
 |---|---|
-| เริ่มงานและทำ decision ให้ชัด | `/spk:start`, `/spk:ask-me`, `/spk:asking`, `/spk:ask-with-docs`, `/spk:be-delusional`, `/spk:deepen-task`, `/spk:wait-what`, `/spk:teach`, `/spk:handoff`, `/spk:to-questionnaire` |
+| เริ่มงานและทำ decision ให้ชัด | `/spk:start`, `/spk:ask-me`, `/spk:asking`, `/spk:ask-with-docs`, `/spk:be-delusional`, `/spk:deepen-task`, `/spk:reframe`, `/spk:wait-what`, `/spk:teach`, `/spk:handoff`, `/spk:to-questionnaire` |
 | วางทิศทางและออกแบบงาน | `/spk:design-principles`, `/spk:project-goals`, `/spk:empirical-research`, `/spk:to-spec`, `/spk:plan`, `/spk:to-tickets`, `/spk:wayfinder`, `/spk:domain-modeling`, `/spk:codebase-design`, `/spk:prototype`, `/spk:design-options`, `/spk:bala`, `/spk:sunzi` |
-| พัฒนา แก้ปัญหา และตรวจงาน | `/spk:poteto-mode`, `/spk:tdd`, `/spk:debug`, `/spk:triage`, `/spk:improve-codebase`, `/spk:code-review`, `/spk:correct`, `/spk:no-prose`, `/spk:test-changes`, `/spk:fix-conflicts`, `/spk:implement-spec`, `/spk:retro` |
+| พัฒนา แก้ปัญหา และตรวจงาน | `/spk:poteto-mode`, `/spk:tdd`, `/spk:debug`, `/spk:triage`, `/spk:improve-codebase`, `/spk:code-review`, `/spk:correct`, `/spk:no-prose`, `/spk:create-verification-skill`, `/spk:maintain-verification-skill`, `/spk:create-formal-verification-skill`, `/spk:maintain-formal-verification-skill`, `/spk:test-changes`, `/spk:fix-conflicts`, `/spk:implement-spec`, `/spk:retro` |
 | เข้าใจและดูแลความรู้ project | `/spk:setup`, `/spk:load-project`, `/spk:ask-project`, `/spk:research`, `/spk:add-knowledge`, `/spk:check-wiki`, `/spk:write-skills` |
 | ตรวจระบบและเตรียมส่งงาน | `/spk:doctor`, `/spk:check-release`, `/spk:pr`, `/spk:task-to-pr`, `/spk:deploy`, `/spk:wizard`, `/spk:uninstall` |
 
@@ -274,6 +274,8 @@ approval_required: <true|false>
 
 ใช้ `/spk:create-verification-skill` หรือ `$spk:create-verification-skill` ใน Codex เพื่อสร้าง verifier ในโปรเจกต์สำหรับ task, test script, spec และ skill ตาม scope ที่ต้องการ ผูก acceptance criteria กับ checks และหลักฐาน ลองใช้ verifier พร้อม failing control และเก็บหลักฐานหลัง cleanup สิ่งที่ยังไม่ได้รันต้องรายงานเป็น `NOT_RUN` การลองบาง checks ไม่ได้แปลว่าตรวจงานครบทุกข้อ
 
+เมื่อแอป, test script, spec หรือ skill เปลี่ยนไปจนตัวตรวจเดิมไม่ตรง ใช้ `/spk:maintain-verification-skill` เพื่ออ่าน source และลองตรวจจริงทุกหน้าใน check map ด้วยวิธีที่ตรงกับประเภทของหน้านั้น แล้วแก้เฉพาะจุดที่พิสูจน์ได้ ถ้าเป็นแบบจำลองหรือ proof ใช้ `/spk:maintain-formal-verification-skill` ซึ่งจะบอกด้วยว่าจุดที่ fail มาจากตัวตรวจล้าสมัยหรือเป็นบั๊กในโค้ด ทั้งสองตัวแก้ไว้ใน working tree เท่านั้น จะ commit, push หรือเปิด PR เมื่อคุณอนุมัติ ใน Codex ให้ใช้ `$spk:` แทน `/spk:`
+
 ลองกับงานจริงด้วยคำขอเหล่านี้
 
 - `/spk:poteto-mode แก้ CLI แสดงยอดเงิน ลองแก้ padding สองครั้งแล้วยังพัง ช่วยตรวจว่า renderer ได้ค่าอะไรจริง`
@@ -282,6 +284,9 @@ approval_required: <true|false>
 - `/spk:create-formal-verification-skill สร้างตัวตรวจว่า retry งานเดียวกันแล้วออกใบเสร็จได้อย่างมากหนึ่งใบ ลองทุกลำดับภายใต้ขอบเขต worker สองตัว พร้อมแสดงลำดับที่ทำให้พังเมื่อเอา guard ออก`
 - `/spk:correct agent ชอบแก้ไฟล์ Codex payload ที่ generate แล้วด้วยมือ ทำให้ทำแบบนี้แล้ว check fail`
 - `/spk:no-prose ตรวจ AGENTS.md กับ rules ใน .claude เปลี่ยนส่วนที่ check บังคับได้เป็น check แล้วรายงานสิ่งที่เหลือ`
+- `/spk:maintain-verification-skill ตรวจ skill verify-shop เทียบกับแอปปัจจุบัน แก้ check map ที่ไม่ตรง แล้วแยกบั๊กของแอปออกมาให้เห็น`
+- `/spk:maintain-formal-verification-skill หลัง refactor รอบล่าสุด แบบจำลองของ retry ยังตรงกับโค้ดไหม ปรับให้ตรงแล้วรันใหม่`
+- `/spk:reframe กำลังทำระบบส่ง webhook ที่ fail ซ้ำโดยไม่ให้ปลายทางได้รับสองครั้ง ในวงการเรียกว่าอะไร`
 - `/spk:design-principles ร่างหลักการตัดสินใจจาก PR ที่ merge ล่าสุด 10 รายการ แล้วบอกว่าข้อไหนทำนายไม่ตรง`
 - `/spk:project-goals ตั้งเป้าหมายของ API กับ worker แล้ววัด baseline ตอนนี้`
 - `/spk:empirical-research ลองว่าถ้า cache config ที่ parse แล้ว cold start จะเร็วขึ้นถึง 20% ไหม`

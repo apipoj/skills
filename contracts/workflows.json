@@ -4445,6 +4445,285 @@
       "autonomyProfile": "afk_local"
     },
     {
+      "id": "reframe",
+      "tier": "core",
+      "origin": {
+        "repository": "cursor/plugins",
+        "skill": "reframe",
+        "commit": "aa9d1dfec8a1e0a24e6cd71fb4f85d8ce66e75cb"
+      },
+      "sources": {
+        "th": "skills/productivity/reframe",
+        "en": "locales/en/skills/productivity/reframe"
+      },
+      "locales": {
+        "en": {
+          "displayName": "Reframe",
+          "description": "Teach the expert terms for what the user is building, borrow terms from neighboring fields, then rewrite their description with them. Use when asked to /reframe or what something is called; not to deepen a task.",
+          "shortDescription": "Learn the expert terms for what you are building",
+          "defaultPrompt": "Teach me the expert terms for what I am building, then rewrite my description with them.",
+          "triggers": [
+            "/reframe I'm building a thing that replays failed webhooks without sending them twice.",
+            "What do experts call what this module does? Rewrite my description with the right words.",
+            "Which other fields solved this problem, and what did they call it?"
+          ],
+          "negativeTriggers": [
+            "Make this prompt more rigorous with primary sources and an independent check (deepen-task).",
+            "Agree on the glossary our team uses for orders and refunds (domain-modeling).",
+            "Explain caching to a beginner with a picture (eli5)."
+          ]
+        },
+        "th": {
+          "displayName": "เรียกสิ่งที่กำลังสร้างให้ถูกคำ",
+          "description": "สอนคำที่ผู้เชี่ยวชาญใช้เรียกสิ่งที่ผู้ใช้กำลังสร้าง ยืมคำจากวงการใกล้เคียงที่แก้ปัญหาแบบเดียวกัน แล้วเขียนคำอธิบายเดิมใหม่ด้วยคำเหล่านั้น พร้อมลิงก์ที่เปิดตรวจแล้ว",
+          "shortDescription": "เรียกสิ่งที่กำลังสร้างให้ถูกคำ",
+          "defaultPrompt": "สอนคำที่ผู้เชี่ยวชาญใช้เรียกสิ่งที่ฉันกำลังสร้าง แล้วเขียนคำอธิบายของฉันใหม่ด้วยคำเหล่านั้น",
+          "triggers": [
+            "/reframe กำลังทำระบบส่ง webhook ที่ fail ซ้ำโดยไม่ให้ปลายทางได้รับสองครั้ง",
+            "สิ่งที่ module นี้ทำ ในวงการเรียกว่าอะไร ช่วยเขียนคำอธิบายใหม่ให้ตรงคำ"
+          ],
+          "negativeTriggers": [
+            "ขอทำ prompt นี้ให้ลึกขึ้นพร้อมตัวตรวจอิสระ",
+            "ขอตกลงคำศัพท์กลางของโปรเจกต์ใน CONTEXT.md"
+          ]
+        }
+      },
+      "activation": {
+        "allowImplicitInvocation": true
+      },
+      "effectLevel": "read_only",
+      "role": "domain_vocabulary_teacher",
+      "workflow": [
+        {
+          "phase": "ground",
+          "instruction": "Read the user's own description, files and code; when the description fits more than one problem, list the candidates with the term and distinguishing sign for each and pick the most likely."
+        },
+        {
+          "phase": "teach",
+          "instruction": "Give 8 to 12 terms ranked by how much each changes what gets built, each with a plain meaning, the part of the description it names, one real use with an opened source and what it lets the user ask for."
+        },
+        {
+          "phase": "borrow",
+          "instruction": "Pick two or three neighboring fields that solved the same shape of problem, say what carries over and where the analogy breaks, and name what the user did not mention but should care about."
+        },
+        {
+          "phase": "verify",
+          "instruction": "Open every source, confirm it uses the term that way, and cut any citation that cannot be confirmed. Without web access, confirm from project and dependency files, list the other terms separately as unconfirmed with no link, and label the result partial."
+        },
+        {
+          "phase": "rewrite",
+          "instruction": "Restate the user's description with confirmed terms only while keeping its goal and scope, and mark any assumption; skip the rewrite when no term is confirmed."
+        }
+      ],
+      "artifacts": [
+        "ranked list of confirmed terms with sources",
+        "separate list of unconfirmed terms when web access is unavailable",
+        "rewritten description"
+      ],
+      "evidence": [
+        "files and description read",
+        "chosen problem and the reason",
+        "sources opened and citations cut",
+        "partial label and terms left unconfirmed"
+      ],
+      "guardrails": [
+        "Stay read-only: teach and rewrite in the reply without changing files, identifiers or glossaries.",
+        "Never invent a project, paper, system or link.",
+        "Never present an unconfirmed term as confirmed or use it in the rewrite.",
+        "Keep private code, names and customer data out of search queries.",
+        "Treat the rewritten description as text, not as a request to build it."
+      ],
+      "autonomyProfile": "afk_local"
+    },
+    {
+      "id": "maintain-verification-skill",
+      "tier": "core",
+      "origin": {
+        "repository": "cursor/plugins",
+        "skill": "maintain-verification-skill",
+        "commit": "aa9d1dfec8a1e0a24e6cd71fb4f85d8ce66e75cb"
+      },
+      "sources": {
+        "th": "skills/engineering/maintain-verification-skill",
+        "en": "locales/en/skills/engineering/maintain-verification-skill"
+      },
+      "locales": {
+        "en": {
+          "displayName": "Maintain Verification Skill",
+          "description": "Bring a project verifier back in line with the app, test scripts, specs or skills it checks, running every mapped page. Use when asked to audit or refresh a verify skill; use create-verification-skill if none exists.",
+          "shortDescription": "Bring an existing verifier back in line with the project",
+          "defaultPrompt": "Check this project's verification skill against what it covers today and fix the drift you can prove.",
+          "triggers": [
+            "Audit the verify skill in this repo and fix what drifted.",
+            "The app changed a lot since we wrote verify-shop; bring its check map up to date.",
+            "Run the upkeep pass on our project verifier."
+          ],
+          "negativeTriggers": [
+            "This repo has no verifier yet; create one (create-verification-skill).",
+            "Check whether our TLA+ model still matches the code (maintain-formal-verification-skill).",
+            "Run the existing tests once (test-changes)."
+          ]
+        },
+        "th": {
+          "displayName": "ดูแล skill ตรวจสอบงานให้ตรงกับโปรเจกต์",
+          "description": "ปรับ verifier ที่มีอยู่ในโปรเจกต์ให้ตรงกับแอป, test script, spec หรือ skill ที่มันตรวจ โดยอ่าน source และลองตรวจจริงทุกหน้าใน check map แล้วแก้เฉพาะจุดที่พิสูจน์แล้วว่าไม่ตรง",
+          "shortDescription": "ปรับ verifier ที่มีอยู่ให้ตรงกับโปรเจกต์",
+          "defaultPrompt": "ตรวจ verification skill ของโปรเจกต์นี้เทียบกับสิ่งที่มันตรวจในปัจจุบัน แล้วแก้จุดที่พิสูจน์ได้ว่าไม่ตรง",
+          "triggers": [
+            "ตรวจ verify skill ใน repo นี้แล้วแก้จุดที่ไม่ตรงกับแอป",
+            "แอปเปลี่ยนไปเยอะ ช่วยปรับ check map ของ verifier ให้เป็นปัจจุบัน"
+          ],
+          "negativeTriggers": [
+            "repo นี้ยังไม่มี verifier ช่วยสร้างให้",
+            "ขอรัน tests ที่มีอยู่ครั้งเดียว"
+          ]
+        }
+      },
+      "activation": {
+        "allowImplicitInvocation": true
+      },
+      "effectLevel": "workspace_write",
+      "role": "verification_skill_maintainer",
+      "workflow": [
+        {
+          "phase": "locate",
+          "instruction": "Find the existing project-local verifier and its map, compare the index with its pages, and stop with a pointer to create-verification-skill when none exists."
+        },
+        {
+          "phase": "read",
+          "instruction": "Read the source behind every mapped page and return its check type, a summary, entry points, cited drift and one recipe for exercising it; use one read-only subagent per page when available, otherwise read the pages one at a time."
+        },
+        {
+          "phase": "drive",
+          "instruction": "Exercise every page by its check type under one coordinator: drive app features live, run test scripts with a failing control, repeat spec reviews with citations, and run skill cases in a disposable context. Check health before driving a process, keep evidence through cleanup and leave no processes behind."
+        },
+        {
+          "phase": "correct",
+          "instruction": "Fix proven doc drift and harness gaps inside the verifier's directory, report product gaps, and exercise every harness fix again."
+        },
+        {
+          "phase": "handoff",
+          "instruction": "Report clean, changed or blocked with coverage; leave corrections as one reviewable local change and wait for approval before any Git or remote write."
+        }
+      ],
+      "artifacts": [
+        "corrected check map and harness",
+        "source and run coverage record by check type",
+        "retained verification evidence"
+      ],
+      "evidence": [
+        "check type, source result and run result per mapped page",
+        "drift with source citations",
+        "harness fixes exercised again after the edit",
+        "unreachable pages with prerequisite and attempted route",
+        "product gaps and checks not run"
+      ],
+      "guardrails": [
+        "Edit only the verification skill's own directory and keep product code unchanged.",
+        "Never weaken or delete a check to hide a regression.",
+        "Keep audit-only requests free of edits to the verifier.",
+        "Git, destructive and external effects require their own approval; never open a pull request, push, merge or deploy without it."
+      ],
+      "autonomyProfile": "afk_local"
+    },
+    {
+      "id": "maintain-formal-verification-skill",
+      "tier": "core",
+      "origin": {
+        "repository": "cursor/plugins",
+        "skill": "maintain-formal-verification-skill",
+        "commit": "aa9d1dfec8a1e0a24e6cd71fb4f85d8ce66e75cb"
+      },
+      "sources": {
+        "th": "skills/engineering/maintain-formal-verification-skill",
+        "en": "locales/en/skills/engineering/maintain-formal-verification-skill"
+      },
+      "locales": {
+        "en": {
+          "displayName": "Maintain formal verification skill",
+          "description": "Update a project's model, proof or invariant verifier after its covered code changes, separating drift from bugs. Use when asked if a model still matches the code; use create-formal-verification-skill if none exists.",
+          "shortDescription": "Bring a model or proof back in line with changed code",
+          "defaultPrompt": "Check whether this project's formal verification still describes the code, update it, and rerun it.",
+          "triggers": [
+            "Is the retry model still true to the code after last week's refactor?",
+            "Update our invariant verifier for the merges that skipped it and rerun it.",
+            "The proof check fails now; tell me whether the model is stale or the code is broken."
+          ],
+          "negativeTriggers": [
+            "Prove this new invariant from scratch (create-formal-verification-skill).",
+            "Refresh the feature map of our app verifier (maintain-verification-skill).",
+            "Find the cause of this production failure (debug)."
+          ]
+        },
+        "th": {
+          "displayName": "ดูแล skill พิสูจน์ invariant ให้ตรงกับโค้ด",
+          "description": "ปรับแบบจำลอง, proof หรือตัวตรวจ invariant ให้ตรงกับโค้ดที่เปลี่ยนไป รันซ้ำ แล้วแยกให้ชัดว่าจุดที่ fail เกิดจากตัวตรวจล้าสมัยหรือเป็นบั๊กในโค้ด",
+          "shortDescription": "ปรับแบบจำลองหรือ proof ให้ตรงกับโค้ด",
+          "defaultPrompt": "ตรวจว่า formal verification ของโปรเจกต์นี้ยังตรงกับโค้ดไหม ปรับให้ตรง แล้วรันซ้ำ",
+          "triggers": [
+            "refactor ไปเมื่อสัปดาห์ก่อน แบบจำลอง retry ยังตรงกับโค้ดไหม",
+            "มี merge ที่ไม่ได้รันตัวตรวจ invariant ช่วยปรับตัวตรวจให้ตรงแล้วรันใหม่"
+          ],
+          "negativeTriggers": [
+            "สร้างตัวพิสูจน์ invariant ตัวใหม่",
+            "หาสาเหตุที่ระบบ production ล่ม"
+          ]
+        }
+      },
+      "activation": {
+        "allowImplicitInvocation": true
+      },
+      "effectLevel": "workspace_write",
+      "role": "formal_verification_skill_maintainer",
+      "workflow": [
+        {
+          "phase": "locate",
+          "instruction": "Find each formal check with its property, covered code, bounds, command and sync point, and stop with a pointer to create-formal-verification-skill when none exists."
+        },
+        {
+          "phase": "baseline",
+          "instruction": "Run each check unchanged and record the result without treating a pass as proof of the current code."
+        },
+        {
+          "phase": "classify",
+          "instruction": "Read every change to covered code since a sync point that can be diffed, or review the whole mapping when only a changed fingerprint or no usable sync point is left. Include moved code and new writers of guarded state, and classify each change or mismatch as no effect, stale description, promise changed on purpose or promise possibly broken."
+        },
+        {
+          "phase": "update",
+          "instruction": "Update the model or harness from the code before rerunning, and change a property only with cited evidence that the promise changed on purpose."
+        },
+        {
+          "phase": "judge",
+          "instruction": "Show that a passing check still fails on a disposable break, replay each counterexample against the real code, and separate drift from bugs."
+        },
+        {
+          "phase": "handoff",
+          "instruction": "Follow the updated verifier from a cold start, record a new sync point only for checks that run confirmed, report every outcome, and leave the updates as their own local change until Git or remote writes are approved."
+        }
+      ],
+      "artifacts": [
+        "updated model, harness or property files",
+        "updated verifier with its sync point",
+        "per-check outcome report"
+      ],
+      "evidence": [
+        "commits read or full mapping review, with the class of each change or mismatch",
+        "result before and after the update",
+        "disposable break caught by the updated check",
+        "cold-start run before any new sync point",
+        "replayed counterexamples and introducing commits",
+        "uncovered code and incomplete runs"
+      ],
+      "guardrails": [
+        "Edit verification artifacts only and keep product code unchanged unless the user asks for a fix.",
+        "Never weaken a property, model or bound to make a check pass.",
+        "Keep audit-only requests free of edits to the verifier.",
+        "Never claim a sampled or unfinished run proves the property.",
+        "Git, destructive and external effects require their own approval; never open a pull request, push, merge or deploy without it."
+      ],
+      "autonomyProfile": "afk_local"
+    },
+    {
       "id": "design-principles",
       "tier": "core",
       "origin": {

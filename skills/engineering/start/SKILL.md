@@ -38,9 +38,11 @@ read its actual `SKILL.md`. Router summaries are orientation, not execution cont
    - ยังไม่รู้ว่าควรทำอะไรต่อก่อนเริ่มลงมือ → `guide-me` แบบ read-only เพื่อเลือก next action หนึ่งอย่างจากหลักฐาน
    - ทำ idea หรือเรื่องที่ต้องตัดสินใจให้ชัด → `ask-me`, `asking`, `ask-with-docs`; เรื่องที่ตอบเองไม่ได้ต้องส่งให้ผู้เชี่ยวชาญที่ไม่อยู่ตรงหน้าตอบ → `to-questionnaire`
    - ยกระดับโจทย์หรือ prompt จากงานแก้เล็กน้อยเป็นเป้าหมายระดับ 10x–100x พร้อม invariant และเกณฑ์พิสูจน์ → `be-delusional`; ทำให้โจทย์หรืองานที่ทำอยู่ลึกขึ้นด้วยข้อมูลต้นทาง วิธีเฉพาะทาง และตัวตรวจอิสระโดยไม่ขยาย scope → `deepen-task`
+   - อยากรู้ว่าสิ่งที่กำลังสร้างเรียกว่าอะไรในวงการ แล้วเขียนคำอธิบายใหม่ด้วยคำที่ตรงกว่า → `reframe`
    - คำตอบก่อนหน้ายังไม่โดน หรือผู้ใช้บอกว่า "งง" → `wait-what`
    - อธิบายความสัมพันธ์ด้วยภาพ → `show-me`; สอนแนวคิดยากให้มือใหม่ด้วยบทเรียนภาพ → `eli5`
    - สร้างตัวตรวจ acceptance, test, spec หรือ skill → `create-verification-skill`; พิสูจน์ invariant ของโค้ด → `create-formal-verification-skill`
+   - ปรับ verifier ที่มีอยู่ให้ตรงกับแอป, test script, spec หรือ skill ที่มันตรวจ → `maintain-verification-skill`; ปรับแบบจำลองหรือ proof ให้ตรงกับโค้ดที่เปลี่ยนไป → `maintain-formal-verification-skill`
    - ตรวจและแก้ comment หรือ suppression → `no-comments`; รีวิวอย่างเดียว → `code-review`
    - ทำให้ความผิดพลาดที่ agent ทำซ้ำเกิดไม่ได้ → `correct`; เปลี่ยน prose ที่เขียนให้ agent อ่านเป็น check แล้วตัดส่วนที่เหลือ → `no-prose`
    - เขียนหลักการให้ agent ใช้ตัดสินใจแทนในโปรเจกต์นี้ → `design-principles`; ตั้งเป้าหมายที่วัดได้พร้อม baseline จริง → `project-goals`; ทดลองไอเดียในเครื่องก่อนตัดสินใจ → `empirical-research`

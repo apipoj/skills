@@ -225,6 +225,18 @@
       "direct": true
     },
     {
+      "name": "/reframe",
+      "direct": true
+    },
+    {
+      "name": "/maintain-verification-skill",
+      "direct": true
+    },
+    {
+      "name": "/maintain-formal-verification-skill",
+      "direct": true
+    },
+    {
       "name": "/design-principles",
       "direct": true
     },
