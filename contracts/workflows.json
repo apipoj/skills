@@ -4443,6 +4443,261 @@
         "Git, destructive and external effects require their own approval."
       ],
       "autonomyProfile": "afk_local"
+    },
+    {
+      "id": "design-principles",
+      "tier": "core",
+      "origin": {
+        "repository": "apipoj/skills",
+        "skill": "design-principles"
+      },
+      "sources": {
+        "th": "skills/engineering/design-principles",
+        "en": "locales/en/skills/engineering/design-principles"
+      },
+      "locales": {
+        "en": {
+          "displayName": "Write design principles",
+          "description": "Write and maintain a project's durable decision principles, then score them against past decisions. Use when asked to /design-principles or to let agents decide alone; use project-goals for metrics.",
+          "shortDescription": "Write decision principles and score them on past decisions",
+          "defaultPrompt": "Draft this project's decision principles from its history and score them against past decisions.",
+          "triggers": [
+            "/design-principles for this repo.",
+            "Write down how we make tradeoffs here so agents can decide without asking me every time.",
+            "Would our principles have predicted the last ten merged pull requests?"
+          ],
+          "negativeTriggers": [
+            "Define the metrics that show this project is succeeding: project-goals.",
+            "Compare three layouts for the settings page: design-options.",
+            "Fix this bug using good engineering practice: poteto-mode."
+          ]
+        },
+        "th": {
+          "displayName": "เขียนหลักการตัดสินใจของโปรเจกต์",
+          "description": "เขียนและดูแลหลักการตัดสินใจระยะยาวของโปรเจกต์ แล้วให้คะแนนว่าหลักการเหล่านั้นทำนาย decision ในอดีตได้ตรงแค่ไหน เพื่อให้ agent รู้ว่าเรื่องไหนตัดสินเองได้และเรื่องไหนต้องถาม",
+          "shortDescription": "เขียนหลักการตัดสินใจและเทียบกับ decision ในอดีต",
+          "defaultPrompt": "ร่างหลักการตัดสินใจของโปรเจกต์นี้จากประวัติจริง แล้วให้คะแนนเทียบกับ decision ในอดีต",
+          "triggers": [
+            "/design-principles สำหรับ repo นี้",
+            "ช่วยเขียนว่าโปรเจกต์นี้เลือกอะไรก่อนอะไร agent จะได้ตัดสินใจเองโดยไม่ต้องถามทุกครั้ง"
+          ],
+          "negativeTriggers": [
+            "ขอตั้งตัวเลขวัดความสำเร็จของโปรเจกต์",
+            "ขอเทียบหน้าตา UI สามแบบ"
+          ]
+        }
+      },
+      "activation": {
+        "allowImplicitInvocation": true
+      },
+      "effectLevel": "workspace_write",
+      "role": "decision_principles_author",
+      "workflow": [
+        {
+          "phase": "collect",
+          "instruction": "Find the canonical principles file and list recent past decisions by ID, date and link only. Split the last 5 to 10 into a drafting set and a held-out set before reading any held-out outcome; a decision whose outcome this session has already seen goes into the drafting set."
+        },
+        {
+          "phase": "draft",
+          "instruction": "Open only the drafting set and collect choices that traded one thing for another. Write three to seven project-specific principles, each with a statement, a reason, one decision it settles and what it trades away; mark them proposed until the owner accepts them. Treat a wording or scope change to an accepted principle as proposed too, and keep the accepted text in force until the owner accepts the revision."
+        },
+        {
+          "phase": "evaluate",
+          "instruction": "Predict each past decision from the principles without seeing the outcome, and score it predicted, contradicted or silent. A held-out score requires a fresh blind scorer that has not seen the held-out outcomes and records its predictions before they are revealed; if the drafting session or the scorer already read them, label the score an in-sample check, not held-out. Record the held-out first pass before refining from the misses; label any rescore of decisions already seen an in-sample recheck, and use fresh decisions with a blind scorer for a new held-out score."
+        },
+        {
+          "phase": "bound",
+          "instruction": "Record which decisions an agent settles alone and which go to the human: scope, security, auth and data boundaries, irreversible external effects, and conflicting, silent or proposed principles."
+        }
+      ],
+      "artifacts": [
+        "docs/PRINCIPLES.md or the project's existing principles section",
+        "principle eval table"
+      ],
+      "evidence": [
+        "source decision or owner statement per principle",
+        "held-out first-pass counts of predicted, contradicted and silent decisions with links and the blind scorer used",
+        "in-sample check or recheck counts under their own label, when one ran",
+        "questions and proposed revisions waiting for the owner"
+      ],
+      "guardrails": [
+        "Never mark a principle accepted, or change the wording or scope of an accepted one, without the owner's answer.",
+        "Never invent a past decision or its reason.",
+        "Never call a score held-out when its decisions were used to draft or edit the principles, or when the drafting session or the scorer saw the outcomes before the predictions were recorded.",
+        "Keep one canonical file and link to it instead of copying it.",
+        "Never use a principle to skip a security rule, a gate or an approval.",
+        "Git, destructive and external effects require their own approval."
+      ],
+      "autonomyProfile": "decision_aware"
+    },
+    {
+      "id": "project-goals",
+      "tier": "core",
+      "origin": {
+        "repository": "apipoj/skills",
+        "skill": "project-goals"
+      },
+      "sources": {
+        "th": "skills/engineering/project-goals",
+        "en": "locales/en/skills/engineering/project-goals"
+      },
+      "locales": {
+        "en": {
+          "displayName": "Set project goals",
+          "description": "Define measurable goals for a project and each subsystem, with runnable measurements and real baselines. Use when asked to /project-goals or to define success metrics; use design-principles for decision rules.",
+          "shortDescription": "Set measurable goals with real baselines",
+          "defaultPrompt": "Define measurable goals for this project and its subsystems, and measure each baseline now.",
+          "triggers": [
+            "/project-goals for this repo.",
+            "How do we know this project and each subsystem are succeeding? Give me numbers we can measure again.",
+            "Measure our goals again after the refactor and flag what regressed."
+          ],
+          "negativeTriggers": [
+            "Write down which tradeoffs we prefer: design-principles.",
+            "Build a reusable acceptance check for this feature: create-verification-skill.",
+            "Would switching the parser make cold start faster? empirical-research."
+          ]
+        },
+        "th": {
+          "displayName": "ตั้งเป้าหมายที่วัดได้ของโปรเจกต์",
+          "description": "กำหนดและดูแลเป้าหมายที่วัดผลได้ของโปรเจกต์และแต่ละ subsystem พร้อมคำสั่งวัดที่รันซ้ำได้ และ baseline ที่มาจากการรันจริงเท่านั้น",
+          "shortDescription": "ตั้งเป้าหมายที่วัดได้พร้อม baseline จริง",
+          "defaultPrompt": "กำหนดเป้าหมายที่วัดได้ของโปรเจกต์นี้และแต่ละ subsystem แล้ววัด baseline ตอนนี้",
+          "triggers": [
+            "/project-goals สำหรับ repo นี้",
+            "จะรู้ได้อย่างไรว่าโปรเจกต์นี้กับแต่ละ subsystem ไปได้ดี ขอเป็นตัวเลขที่กลับมาวัดซ้ำได้"
+          ],
+          "negativeTriggers": [
+            "ขอเขียนหลักการว่าจะเลือกอะไรก่อนอะไร",
+            "ขอทดลองว่าเปลี่ยน parser แล้วเร็วขึ้นไหม"
+          ]
+        }
+      },
+      "activation": {
+        "allowImplicitInvocation": true
+      },
+      "effectLevel": "workspace_write",
+      "role": "project_goals_author",
+      "workflow": [
+        {
+          "phase": "map",
+          "instruction": "Read existing goals, product docs, CI and benchmarks, then name a few goals for the whole project and at most two per subsystem."
+        },
+        {
+          "phase": "instrument",
+          "instruction": "Record the exact runnable command or query for each goal, reusing create-verification-skill harnesses, and check that it is safe before running it. Without approval, run only commands that are both local and read-only; destructive local effects, such as resetting a local database or overwriting local data, also require approval."
+        },
+        {
+          "phase": "baseline",
+          "instruction": "For each goal without a measured baseline, run the measurement now and record the observed value with date and commit SHA, or mark the goal unmeasured with the exact blocker; propose targets for the owner to accept. When rerunning commands to prove the file, skip unmeasured or blocked goals and check again that each command is safe and still approved for the current target and environment."
+        },
+        {
+          "phase": "update",
+          "instruction": "After major changes, skip blocked commands, check safety and approval again, and measure the rest. Compare with the historical baseline only when the command, dataset and environment are unchanged and that baseline has a recorded date and commit SHA; then keep it beside the new measurement and flag every regression. Otherwise start a fresh baseline, keep the old one as a dated or unknown-date line, and do not report the difference as a regression. Always compare the new measurement with the target and guardrail."
+        }
+      ],
+      "artifacts": [
+        "docs/GOALS.md or the Goals section of the project's existing PRODUCT.md"
+      ],
+      "evidence": [
+        "measurement command, output, date and commit SHA per goal",
+        "unmeasured goals with their blockers",
+        "historical baseline beside each comparable new measurement, or a fresh baseline with the reason the old one is not comparable",
+        "regressions against a comparable historical baseline, and results against the target and guardrail",
+        "targets waiting for the owner"
+      ],
+      "guardrails": [
+        "Never write a new baseline or measurement that did not come from a command run in this session, and never erase a historical baseline.",
+        "Never rerun a blocked command, or one whose approval does not cover the current target and environment.",
+        "Never invent a command; record only what ran or the blocker that stopped it.",
+        "Keep one canonical file and link to it instead of copying it.",
+        "Production writes, load on shared systems, paid runs, destructive local effects such as resetting a local database or overwriting local data, Git and external effects require their own approval."
+      ],
+      "autonomyProfile": "decision_aware"
+    },
+    {
+      "id": "empirical-research",
+      "tier": "core",
+      "origin": {
+        "repository": "apipoj/skills",
+        "skill": "empirical-research"
+      },
+      "sources": {
+        "th": "skills/engineering/empirical-research",
+        "en": "locales/en/skills/engineering/empirical-research"
+      },
+      "locales": {
+        "en": {
+          "displayName": "Test an idea with an experiment",
+          "description": "Test an idea or technical decision against a project's principles, goals and skills with the smallest local experiment. Use when asked to /empirical-research; use research for cited external sources.",
+          "shortDescription": "Test an idea with the smallest real experiment",
+          "defaultPrompt": "Test this idea against the project's principles and goals with the smallest experiment that could change the decision.",
+          "triggers": [
+            "/empirical-research should we replace the JSON parser?",
+            "Check whether this idea really helps our project before we commit to it.",
+            "Run a small baseline versus candidate experiment and tell me go or no-go."
+          ],
+          "negativeTriggers": [
+            "Find what the official docs say about this API: research.",
+            "Mock up two checkout flows I can click through: prototype.",
+            "We decided already, build it: poteto-mode."
+          ]
+        },
+        "th": {
+          "displayName": "ทดลองไอเดียก่อนตัดสินใจ",
+          "description": "ทดสอบไอเดียใหม่หรือ technical decision ในเครื่องเทียบกับหลักการ เป้าหมาย และ skill ของโปรเจกต์ก่อนตัดสินใจ แล้วสรุปว่าควรทำหรือไม่พร้อมหลักฐาน",
+          "shortDescription": "ทดสอบไอเดียใหม่ในเครื่องเทียบกับหลักการและเป้าหมายของโปรเจกต์ก่อนตัดสินใจ",
+          "defaultPrompt": "ทดสอบไอเดียนี้ในเครื่องเทียบกับหลักการและเป้าหมายของโปรเจกต์ แล้วแนะนำว่าควรทำไหม",
+          "triggers": [
+            "/empirical-research ควรเปลี่ยน JSON parser ไหม",
+            "ช่วยลองจริงว่าไอเดียนี้ช่วยโปรเจกต์เราไหม ก่อนจะตกลงทำ"
+          ],
+          "negativeTriggers": [
+            "ขอค้นเอกสารทางการของ API นี้พร้อมอ้างอิง",
+            "ตัดสินใจแล้ว ลงมือทำได้เลย"
+          ]
+        }
+      },
+      "activation": {
+        "allowImplicitInvocation": true
+      },
+      "effectLevel": "workspace_write",
+      "role": "empirical_decision_researcher",
+      "workflow": [
+        {
+          "phase": "frame",
+          "instruction": "State the decision and a falsifiable hypothesis, then check it against the project's existing skills, principles and goals. Locate the last two through docs/agents/artifacts.md when present, then PRINCIPLES.md, DESIGN.md, GOALS.md and PRODUCT.md in docs/ and at the root."
+        },
+        {
+          "phase": "design",
+          "instruction": "Choose the smallest experiment that could change the decision and fix the baseline, candidate, controlled variables, metric, run count and decision rule before any result exists. Reserve judges from another vendor and transcript audits for experiments on prompts or agent behavior."
+        },
+        {
+          "phase": "experiment",
+          "instruction": "Settle whether the question is about HEAD, another revision or the current working tree, and separate shared local changes from the candidate change. Apply the shared changes to both the baseline and candidate arms and vary only the candidate change between them; if the two cannot be separated, report the combined effect. Run both arms in a scratch clone, worktree or temporary branch without touching the user's working tree, and record the base commit SHA, patch status of each arm, commands, raw output, deltas, totals over all runs, failure modes and caveats."
+        },
+        {
+          "phase": "recommend",
+          "instruction": "Apply the fixed rule and recommend go, no-go, conditional or defer with a confidence level and the evidence that would flip it, then remove the scratch state."
+        }
+      ],
+      "artifacts": [
+        "docs/research/YYYY-MM-DD-<slug>.md unless the project's artifact policy names another path"
+      ],
+      "evidence": [
+        "hypothesis and decision rule fixed before the results",
+        "base commit SHA, clean or dirty patch status of each arm and the shared local changes in both",
+        "baseline and candidate commands with raw output and spread",
+        "verdict, confidence and what would flip it",
+        "checks not run and other caveats"
+      ],
+      "guardrails": [
+        "Never report a result that was not observed, and never move the decision rule after seeing results.",
+        "Do not ship the experiment or copy it into the main working tree unless the user explicitly asks.",
+        "Do not run experiments against production, shared systems or paid services without approval for that target.",
+        "Git writes in the user's repository, destructive and external effects require their own approval."
+      ],
+      "autonomyProfile": "afk_local"
     }
   ],
   "autonomyProfiles": {

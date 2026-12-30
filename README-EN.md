@@ -65,7 +65,7 @@ Use one installation method per project to avoid duplicate skills.
 ## Inventory
 
 <!-- SPK-COUNTS:start -->
-**1 subagent** (0 orchestrators + 1 specialist) · **52 skills**
+**1 subagent** (0 orchestrators + 1 specialist) · **55 skills**
 <!-- SPK-COUNTS:end -->
 
 ### Agents
@@ -135,6 +135,9 @@ Use one installation method per project to avoid duplicate skills.
 | `/spk:deepen-task` | direct main-thread workflow | model or typed |
 | `/spk:correct` | direct main-thread workflow | model or typed |
 | `/spk:no-prose` | direct main-thread workflow | model or typed |
+| `/spk:design-principles` | direct main-thread workflow | model or typed |
+| `/spk:project-goals` | direct main-thread workflow | model or typed |
+| `/spk:empirical-research` | direct main-thread workflow | model or typed |
 <!-- SPK-COMMANDS:end -->
 
 ## Source layout

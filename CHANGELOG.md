@@ -1,5 +1,12 @@
 # Apipoj Skills
 
+## Unreleased
+
+- Add `/spk:design-principles` (`$spk:design-principles` in Codex): write a project's decision principles in one file, `docs/PRINCIPLES.md` by default, and score whether they would have predicted past decisions. A principle stays `proposed` until you accept it, and so does any later change to its wording or scope. The file also says which decisions an agent settles alone and which it must ask about.
+- Add `/spk:project-goals` (`$spk:project-goals` in Codex): set measurable goals for the project and each subsystem in `docs/GOALS.md` by default. Every baseline comes from running its command, with the date and commit SHA, or says `unmeasured` with the blocker. Measuring again keeps the old baseline beside the new number.
+- Add `/spk:empirical-research` (`$spk:empirical-research` in Codex): test an idea against those principles and goals with the smallest local experiment, isolated from your working tree but including your uncommitted changes when the question is about them, and get a go, no-go, conditional or defer recommendation. `research` still covers cited external sources.
+- All three can start from a clear request without the command, edit only the workspace, and never commit, push or deploy on their own. The roster is now 55 public commands. The idea comes from a post by Lauren Tan (`@poteto`), 2026-12-28: https://x.com/poteto/status/2137630422595231887
+
 ## 8.4.0 - 2026-12-24
 
 - **New, off by default, Claude Code only:** a stop check. Turn it on for a repository with, for example, `/spk:setup turn on the stop check with npm test`. When the agent then tries to finish while that command fails, it gets the end of the output back and must keep repairing. After three failures in a row it may stop, and you see that the check still fails.
